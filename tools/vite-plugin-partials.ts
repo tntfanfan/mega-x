@@ -324,8 +324,15 @@ export function megaxPartials(opts: MegaxPartialsOptions): Plugin {
     return acc;
   }
 
+  // Resolved build.outDir — `vite build --outDir X` must be honored, not a
+  // hard-coded "dist", or the deployed HTML keeps raw `{{t:KEY}}` tokens.
+  let outDir = path.resolve(root, "dist");
+
   return {
     name: "mega-x-partials",
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
     transformIndexHtml: {
       order: "pre",
       handler(html, ctx) {
@@ -351,7 +358,7 @@ export function megaxPartials(opts: MegaxPartialsOptions): Plugin {
       },
     },
     closeBundle() {
-      const distDir = path.resolve(root, "dist");
+      const distDir = outDir;
       try { statSync(distDir); } catch { return; } // no dist yet
 
       const pages = loadPages();
