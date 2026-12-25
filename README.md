@@ -16,9 +16,7 @@ See [DEPLOY.md](DEPLOY.md) for the AWS Amplify / static-host recipes.
 | `/contact/`                      | Contact form + offices |
 | `/phyntom-x8/`                   | Product: Phyntom X8 (managed AI department) |
 | `/fann-gaming-ai/`               | Product: FannX Gaming AI |
-| `/chipnexus/`                    | Product: ChipNexus Hub (Wi-Fi/IoT silicon) |
 | `/nuclear-fusion-energy/`        | Initiative: nuclear fusion |
-| `/chipnexus/products/{freya,glink,flexv}/` | ChipNexus deep-dive sub-pages |
 | `/console/`                      | Phyntom X8 Console (React SPA) |
 | `/zh/...`                        | Chinese mirror of every page above |
 | `/404.html`                      | Custom error page |
@@ -57,12 +55,6 @@ mega-x/
 ├── contact/index.html        ← /contact/
 ├── phyntom-x8/index.html     ← /phyntom-x8/
 ├── fann-gaming-ai/index.html ← /fann-gaming-ai/
-├── chipnexus/                ← /chipnexus/  (was wifi-iot-chips.html)
-│   ├── index.html
-│   └── products/
-│       ├── freya/index.html
-│       ├── glink/index.html
-│       └── flexv/index.html
 ├── nuclear-fusion-energy/index.html
 │
 ├── partials/                 ← reusable HTML fragments
@@ -76,8 +68,8 @@ mega-x/
 │
 ├── public/                   ← Vite verbatim-copy directory (no hashing, no tracking)
 │   ├── js/main.js            ← single global script (vanilla, defer)
-│   └── assets/               ← ALL static assets — images, video, logos, chipnexus-content, team, etc.
-│       ├── chipnexus-content/  ← imagery for ChipNexus product pages (PPT-derived)
+│   └── assets/               ← ALL static assets — images, video, logos, team, etc.
+│       ├── chipnexus-content/  ← archived product imagery
 │       ├── phyntom-x8/         ← Phyntom X8 product imagery + cropped/ scatter PNGs
 │       ├── team/               ← team photos
 │       └── *.{png,webp,avif,mp4,webm,ico,svg}  ← top-level shared assets
@@ -97,7 +89,7 @@ mega-x/
 
 **Routing model:**
 - `/` → `index.html` (marketing home)
-- `/company/`, `/phyntom-x8/`, `/chipnexus/`, … → per-page directories, each with its own `index.html` (clean extensionless URLs)
+- `/company/`, `/phyntom-x8/`, … → per-page directories, each with its own `index.html` (clean extensionless URLs)
 - `/zh/<page>/` → Chinese mirror, emitted by the partials plugin's `closeBundle` hook
 - `/console/` → `console/index.html` (React SPA shell)
 - `/console/business/dashboard` and other client-side routes → static SPA shells emitted by `vite-plugin-console-spa-paths` (so deep refresh works without a server rewrite). React Router with `basename="/console"` matches the rest.

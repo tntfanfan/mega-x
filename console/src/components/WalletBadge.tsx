@@ -63,7 +63,7 @@ export default function WalletBadge() {
       title={empty ? t("wallet.empty") : t("wallet.title", { used: wallet.used_cny })}
       aria-label={t("wallet.label", { amount: wallet.balance_cny })}
     >
-      ¥{wallet.balance_cny}
+      {t("wallet.name")} · ¥{wallet.balance_cny}
     </span>
   );
 }

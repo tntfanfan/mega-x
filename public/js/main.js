@@ -13,6 +13,36 @@ function currentLang() {
   return m ? m[1] : 'en';
 }
 
+// The public navigation only needs session state. Balance is fetched on demand.
+const accountLinks = document.querySelectorAll('[data-mx-account]');
+if (accountLinks.length) {
+  const cn = currentLang() === 'zh';
+  const account = cn ? '/zh/account/' : '/account/';
+  function renderAccount(signed) {
+    const params = new URLSearchParams({
+      view: signed ? 'account' : 'login',
+      next: location.pathname + location.search + location.hash,
+    });
+    accountLinks.forEach(link => {
+      link.href = account + '?' + params;
+      link.textContent = signed ? (cn ? '账号与钱包' : 'My account')
+        : (cn ? '登录 / 注册' : 'Sign in / Register');
+    });
+  }
+  async function syncAccount() {
+    try {
+      const res = await fetch('/v1/me', { credentials: 'same-origin', cache: 'no-store' });
+      renderAccount(res.ok && !!(await res.json()).user?.id);
+    } catch { renderAccount(false); }
+  }
+  renderAccount(false);
+  syncAccount();
+  window.addEventListener('storage', event => {
+    if (event.key === 'megax.session-change') syncAccount();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) syncAccount(); });
+}
+
 function buildLangUrl(targetLang) {
   const path = window.location.pathname;
   // Strip any existing locale prefix

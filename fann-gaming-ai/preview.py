@@ -1,0 +1,211 @@
+"""Restricted, same-origin Mega X test store. No local admin or password routes."""
+
+import asyncio
+import json
+import os
+from pathlib import Path
+
+import httpx
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import Response, StreamingResponse
+from starlette.concurrency import run_in_threadpool
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from websockets.asyncio.client import connect
+
+from billing import Decision, SandboxBilling, SummaryTask, TopUp
+from exchange import Order, TestWallet
+from games import MEGA, METAL_MAX, metal_max, offline, online, seed
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["180.184.177.162"])
+wallet = TestWallet(Path(os.environ["FANN_DATA"]) / "credits.sqlite")
+billing = SandboxBilling(wallet)
+COOKIE = "phyntom_session"
+# This preview runs one Uvicorn worker. Events contain no identity or balance.
+# Every snapshot still requires a current session and an account match.
+subscribers: dict[str, set[asyncio.Event]] = {}
+
+
+@app.middleware("http")
+async def protect(request: Request, call_next):
+    if request.method not in ("GET", "HEAD") and (
+        request.headers.get("origin") != MEGA or request.headers.get("x-fann") != "1"
+    ):
+        return Response(status_code=403)
+    res = await call_next(request)
+    res.headers["Cache-Control"] = "private, no-store"
+    res.headers["X-Content-Type-Options"] = "nosniff"
+    res.headers["X-Frame-Options"] = "SAMEORIGIN"
+    res.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        "frame-src 'self' "
+        + METAL_MAX
+        + "; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
+    )
+    return res
+
+
+@app.get("/store-api/catalog")
+def catalog():
+    return dict(games=[metal_max(), *seed], identity=True, metal=METAL_MAX, files={})
+
+
+app.get("/demo/{key}")(online)
+app.get("/offline/{key}")(offline)
+
+
+async def platform(request: Request, game=False):
+    token = request.cookies.get(COOKIE)
+    if not token:
+        raise HTTPException(401, "请先登录 Mega X")
+    # NodePort is on this host. Only this cookie reaches the identity service.
+    try:
+        async with httpx.AsyncClient(
+            base_url="http://127.0.0.1:30801",
+            trust_env=False,
+            timeout=6,
+            headers={
+                "Origin": MEGA,
+                "Host": "180.184.177.162",
+                "X-Forwarded-Proto": "https",
+            },
+            cookies={COOKIE: token},
+        ) as client:
+            result = (
+                await client.post("/v1/me/game-login", json={})
+                if game
+                else await client.get("/v1/me")
+            )
+            if result.status_code == 401:
+                raise HTTPException(401, "请重新登录 Mega X")
+            result.raise_for_status()
+            return result.json()
+    except (ValueError, httpx.HTTPError):
+        raise HTTPException(503, "官网账号服务暂不可用") from None
+
+
+async def account(request: Request):
+    return (await platform(request))["user"]["id"]
+
+
+@app.get("/store-api/wallet/{game}")
+def view(game: str, uid: str = Depends(account)):
+    return wallet.view(uid, game)
+
+
+@app.post("/store-api/exchange")
+async def exchange(order: Order, uid: str = Depends(account)):
+    result = await run_in_threadpool(wallet.exchange, uid, order)
+    notify(uid)
+    return result
+
+
+def notify(uid):
+    for changed in subscribers.get(uid, ()):
+        changed.set()
+
+
+@app.get("/store-api/billing")
+def balance(uid: str = Depends(account)):
+    return billing.view(uid)
+
+
+@app.post("/store-api/billing/orders")
+async def checkout(order: TopUp, uid: str = Depends(account)):
+    result = await run_in_threadpool(billing.create, uid, order)
+    notify(uid)
+    return result
+
+
+@app.post("/store-api/billing/orders/{oid}")
+async def settle(oid: str, decision: Decision, uid: str = Depends(account)):
+    result = await run_in_threadpool(billing.decide, uid, oid, decision)
+    notify(uid)
+    return result
+
+
+@app.post("/store-api/billing/ai-native/summary")
+async def summarize(task: SummaryTask, uid: str = Depends(account)):
+    result = await run_in_threadpool(billing.run_ai, uid, task)
+    notify(uid)
+    return result
+
+
+async def changes(uid):
+    changed = asyncio.Event()
+    watchers = subscribers.setdefault(uid, set())
+    watchers.add(changed)
+    try:
+        # Reading a snapshot after subscribing also closes any reconnect gap.
+        yield "data: refresh\n\n"
+        while True:
+            try:
+                await asyncio.wait_for(changed.wait(), 12)
+            except TimeoutError:
+                yield ": heartbeat\n\n"
+            else:
+                changed.clear()
+                yield "data: refresh\n\n"
+    finally:
+        watchers.discard(changed)
+        if not watchers:
+            subscribers.pop(uid, None)
+
+
+@app.get("/store-api/watch/metal-max")
+async def watch(uid: str = Depends(account)):
+    return StreamingResponse(
+        changes(uid),
+        media_type="text/event-stream",
+        headers={"X-Accel-Buffering": "no"},
+    )
+
+
+async def metal_roles(credentials):
+    # Standard account login returns the roster. Never select a player or send
+    # a currency command. Only the existing game server supplies IDs and names.
+    uri = "controller.user.register"
+    async with asyncio.timeout(12), connect(
+        "ws://127.0.0.1:8000/ws", proxy=None, open_timeout=5, close_timeout=2
+    ) as ws:
+        await ws.send(
+            json.dumps(
+                dict(
+                    uri=uri,
+                    method="POST",
+                    data={
+                        "email": credentials["email"],
+                        "crypto_pwd": credentials["password"],
+                    },
+                )
+            )
+        )
+        async for raw in ws:
+            msg = json.loads(raw)
+            if msg.get("uri") != uri:
+                continue
+            if msg.get("code") != 200:
+                raise HTTPException(
+                    409, "游戏账号未匹配，请先从商店进入 Metal Max 并完成建角"
+                )
+            return [
+                (str(r["uid"]), str(r["nickname"])) for r in msg["data"]["characters"]
+            ]
+    raise HTTPException(502, "游戏连接已关闭")
+
+
+@app.post("/store-api/roles/metal-max")
+async def sync(request: Request, uid: str = Depends(account)):
+    credentials = await platform(request, game=True)
+    try:
+        roles = await metal_roles(credentials)
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(502, "暂时无法同步角色，请稍后重试") from None
+    wallet.roster(uid, "metal-max", roles)
+    return wallet.view(uid, "metal-max")
+
+
+app.mount("/", StaticFiles(directory=os.environ["FANN_SITE"], html=True))

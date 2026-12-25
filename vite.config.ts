@@ -62,7 +62,7 @@ export default defineConfig({
   // The React plugin only matters for the console subtree; marketing pages
   // are plain HTML/CSS/JS and pass through untouched.
   plugins: [
-    react({ include: ["console/**/*.{ts,tsx,jsx}"] }),
+    react({ include: ["console/**/*.{ts,tsx,jsx}", "account/**/*.{ts,tsx,jsx}"] }),
     megaxPartials({ root: __dirname }),
     consoleSpaFallback(),   // dev-only: rewrites /console/* to console/index.html
     consoleSpaPaths(),      // build-only: emits dist/console/<route>/index.html for static hosting
@@ -99,11 +99,8 @@ export default defineConfig({
         contact: resolve(__dirname, "contact/index.html"),
         "phyntom-x8": resolve(__dirname, "phyntom-x8/index.html"),
         "fann-gaming-ai": resolve(__dirname, "fann-gaming-ai/index.html"),
-        chipnexus: resolve(__dirname, "chipnexus/index.html"),
         "nuclear-fusion-energy": resolve(__dirname, "nuclear-fusion-energy/index.html"),
-        "chipnexus-freya": resolve(__dirname, "chipnexus/products/freya/index.html"),
-        "chipnexus-glink": resolve(__dirname, "chipnexus/products/glink/index.html"),
-        "chipnexus-flexv": resolve(__dirname, "chipnexus/products/flexv/index.html"),
+        account: resolve(__dirname, "account/index.html"),
         // Console SPA shell
         console: resolve(__dirname, "console/index.html"),
       },

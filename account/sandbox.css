@@ -1,0 +1,86 @@
+.mxTest {
+  --gold:#f6d184;
+  --dim:#a9afbd;
+  --stroke:#ffffff1a;
+  background:radial-gradient(ellipse at 18% 12%,#23201c,transparent 44%),#0a0c11;
+  color:#f9f8f6; min-height:100svh; padding-bottom:68px; line-height:1.55;
+}
+.mxTest button:hover,.mxTest a:hover { color:var(--gold) }
+.mxTest :focus-visible { outline:2px solid var(--gold);outline-offset:3px }
+.mxTest header,.mxTest main { width:min(92%,990px);margin:auto }
+.mxTest header,.mxTitle,.mxServices a,.mxOrder,.mxActivity summary,.mxInput,.mxMethod { display:flex;align-items:center;gap:14px }
+.mxTest header { justify-content:space-between;color:var(--dim);font-size:14px;border-bottom:1px solid var(--stroke);min-height:70px }
+.mxTest header a { flex-shrink:0 }
+.mxTest header span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
+.mxTitle { margin:32px 0 10px }
+.mxTitle h1 { font-size:clamp(24px,3vw,32px);font-weight:630;margin:0;letter-spacing:-.5px }
+.mxTitle span { background:#f6d18410;border:1px solid #f6d18440;color:var(--gold);padding:3px 10px;border-radius:20px;font-size:12px }
+.mxTest p,.mxTest small,.mxOrder { color:var(--dim);font-size:14px;overflow-wrap:anywhere }
+.mxTest h2 { font-size:18px;font-weight:600;line-height:1.4 }
+.mxTest h3 { margin:4px 0 -5px;font-size:14px;font-weight:500;color:#d3d7e2 }
+.mxCols { margin:24px 0 18px;display:grid;grid-template-columns:minmax(0,0.86fr) minmax(0,1.14fr);gap:18px }
+.mxCols>div { display:grid;gap:16px;align-content:start }
+.mxBox { min-width:0;padding:26px;border:1px solid var(--stroke);border-radius:18px;background:linear-gradient(130deg,#191d27,#11141b);box-shadow:0 14px 42px #0001 }
+.mxAvailable { background:radial-gradient(ellipse at 95% 0,#f6d18423,transparent 72%),linear-gradient(130deg,#211e1a,#181920);border-color:#f6d18438 }
+.mxAvailable h2,.mxAvailable div { color:var(--gold) }
+.mxAvailable button { margin-left:auto;padding:5px }
+.mxAvailable div { margin:12px 0 7px }
+.mxAvailable strong,.mxConfirm>strong { font-weight:570;font-size:40px;line-height:1.35;color:white;font-variant-numeric:tabular-nums;overflow-wrap:anywhere }
+.mxServices { padding:3px 24px }
+.mxServices a { width:100%;justify-content:flex-start;padding:19px 0;font-size:16px }
+.mxServices a+a { border-top:1px solid var(--stroke) }
+.mxServices a svg:first-child,.mxTask svg,.mxActivity h2 svg { color:var(--gold) }
+.mxServices a svg:last-child { width:18px;margin-left:auto;color:var(--dim) }
+.mxAmounts,.mxWays { display:grid;grid-template-columns:repeat(4,1fr);gap:9px }
+.mxAmounts button,.mxWays button,.mxInput,.mxTask textarea { background:#0c0f16;border:1px solid var(--stroke);min-height:45px;border-radius:10px }
+.mxTest [aria-pressed=true] { background:#f6d18410;border-color:var(--gold);color:var(--gold) }
+.mxInput { padding:0 14px;gap:5px }
+.mxInput input:not([type=checkbox]) { margin:0;background:none;padding:10px 5px;min-width:0;color:white;font-size:17px;outline:none }
+.mxInput:focus-within { border-color:var(--gold) }
+.mxInput span:last-child { white-space:nowrap;font-size:14px;color:var(--gold) }
+.mxWays { grid-template-columns:1fr 1fr }
+.mxWays button { min-height:58px;font-size:14px;gap:7px }
+.mxChannel { display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#fff;font-size:18px;font-weight:650 }
+.mxChannel.ali { background:#1677ff }
+.mxChannel.wx { background:#09af60 }
+.mxTest .mxPay,.mxTest .mxPay:hover { width:100%;min-height:48px;margin-top:5px;background:var(--gold);border-radius:11px;color:#251b0b;font-weight:650 }
+.mxTest .mxPay:hover:not(:disabled) { background:#ffdf9f }
+.mxTest button:disabled { cursor:default }
+.mxConfirm { min-height:100%;display:grid;justify-items:center;align-content:center;gap:12px;text-align:center }
+.mxConfirm h2 { margin-bottom:6px }
+.mxOrder { width:100%;justify-content:space-between;font-size:13px }
+.mxOrder span { white-space:nowrap }
+.mxTest code { color:#cdd4e5;overflow-wrap:anywhere;font-size:12px }
+.mxCancel { color:var(--dim);font-size:14px;padding:4px 14px }
+.mxSuccess,.mxActivity .in { color:#74dfab }
+.mxActivity h2 { margin-bottom:14px }
+.mxActivity details { border-top:1px solid var(--stroke) }
+.mxActivity summary { padding:12px 0;cursor:pointer;list-style:none }
+.mxActivity summary span { margin-right:auto;overflow-wrap:anywhere }
+.mxActivity summary b,.mxActivity summary>small { flex-shrink:0 }
+.mxActivity details[open] svg { transform:rotate(90deg) }
+.mxActivity code { display:block;margin:-4px 0 12px }
+.mxTask textarea { width:100%;min-height:115px;margin-top:5px;font:inherit;color:white;resize:vertical;padding:10px;font-size:16px }
+.mxOutput,.mxAlert { border-radius:10px;background:#ffffff09;padding:15px;overflow-wrap:anywhere }
+.mxOutput strong,.mxTask a { color:var(--gold) }
+.mxOutput p { color:#ebedf3;margin-top:7px }
+.mxAlert { color:#ffbfba;margin-top:18px }
+.mxAlert button { margin-left:12px;text-decoration:underline }
+@media (max-width:760px) {
+  .mxCols { grid-template-columns:100%;gap:14px;margin:18px 0 14px }
+  .mxCols>div { display:contents }
+  .mxAvailable { order:1 }
+  .mxAction { order:2 }
+  .mxServices { order:3 }
+  .mxBox { padding:18px }
+  .mxServices { padding:0 18px }
+  .mxTest header { min-height:55px }
+  .mxTitle { margin-top:21px }
+  .mxAvailable strong { font-size:33px }
+  .mxAvailable div { margin:7px 0 1px }
+  .mxWays button { font-size:13px;gap:4px }
+  .mxChannel { width:23px;height:23px;font-size:15px }
+  .mxChannel svg { width:17px }
+  .mxOrder { flex-wrap:wrap;gap:4px;justify-content:center }
+}
+@media (max-width:390px) { .mxWays button>svg { display:none } }

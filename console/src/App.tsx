@@ -7,6 +7,7 @@ import LanguageSwitcher from "./components/LanguageSwitcher";
 import RequireAuth from "./components/RequireAuth";
 import RequireAdmin from "./components/RequireAdmin";
 import WalletBadge from "./components/WalletBadge";
+import { accountHref } from "../../account/links";
 
 import LandingChoose from "./pages/Landing";
 import LoginPage from "./pages/Login";
@@ -57,23 +58,32 @@ import { DeptAppRedirect } from "./pages/shared/DeptAppView";
 function UserMenu() {
   const { t } = useTranslation();
   const { me, status, logout } = useAuth();
+  const lang = document.documentElement.lang;
+  const center = accountHref(lang);
   if (status !== "authenticated" || !me) {
     return (
-      <Link to="/login" className="text-sm text-primary hover:underline">
-        {t("auth.login.title")}
-      </Link>
+      <a href={accountHref(lang, "login")} className="text-sm text-primary hover:underline">
+        {t("auth.login.title")} / {t("auth.register.title")}
+      </a>
     );
   }
   const label = me.user.display_name || me.user.email;
   return (
     <div className="flex items-center gap-3 text-sm">
-      <span className="text-body max-w-[10rem] truncate" title={me.user.email}>
+      <a href={center} className="text-body max-w-[10rem] truncate hover:underline" title={me.user.email}>
         {label}
-      </span>
-      <WalletBadge />
+      </a>
+      <a href={accountHref(lang, "wallet")}><WalletBadge /></a>
       <button
         type="button"
-        onClick={() => void logout()}
+        onClick={async () => {
+          try {
+            await logout();
+            window.location.replace(lang.startsWith("zh") ? "/zh/" : "/");
+          } catch {
+            window.alert(t("auth.error.unavailable"));
+          }
+        }}
         className="text-muted hover:text-primary"
       >
         {t("auth.logout")}

@@ -19,5 +19,5 @@
       "@/*": ["./console/src/*"]
     }
   },
-  "include": ["console/src", "tools/vite-plugin-*.ts", "vite.config.ts"]
+  "include": ["account", "console/src", "tools/vite-plugin-*.ts", "vite.config.ts"]
 }

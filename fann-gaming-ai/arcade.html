@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="__LANG__">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>FannX Arcade</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #07111f;
+      color: white;
+      text-align: center;
+      font: 16px system-ui;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      touch-action: none;
+    }
+    aside {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      padding: 20px;
+      background: #04091d66;
+      backdrop-filter: blur(4px);
+    }
+    button {
+      font: inherit;
+      background: #bcf955;
+      font-weight: bold;
+      padding: 13px 30px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    p {
+      max-width: 430px;
+      line-height: 1.7;
+      margin: 0 0 24px;
+    }
+    h1 {
+      font-size: clamp(24px, 5vw, 46px);
+      margin: 10px;
+    }
+  </style>
+  <canvas></canvas>
+  <aside>
+    <small>FANNX　 /　 ARCADE</small>
+    <h1></h1>
+    <p></p>
+    <button></button>
+  </aside>
+  <script>
+    if (window.parent !== window && location.protocol !== "file:") {
+      window.addEventListener("message", (e) => {
+        if (e.origin !== location.origin || e.source !== parent ||
+            e.data?.type !== "fann:player" || typeof e.data.name !== "string") return;
+        document.querySelector("aside small").textContent = "FANNX　 /　 " + e.data.name.slice(0, 32);
+      });
+      parent.postMessage({ type: "fann:ready" }, location.origin);
+    }
+    const game = "__GAME__",
+      t = (a, b) => ("__LANG__" === "en" ? b : a);
+    const [title, hint] = {
+      orbit: [
+        t("星环远征", "Orbital Frontier"),
+        t(
+          "拖动探测艇或用方向键移动，收集蓝色星核，避开陨石。坚持 45 秒。",
+          "Drag or use arrows. Collect blue cores, dodge rocks for 45 seconds.",
+        ),
+      ],
+      drift: [
+        t("霓虹疾驰", "Neon Rush"),
+        t(
+          "点选车道或按左右键，避开车辆，收集能量。",
+          "Tap a lane or use arrows to dodge cars and collect energy.",
+        ),
+      ],
+      blade: [
+        t("赤月无痕", "Crimson Moon"),
+        t(
+          "点击红色剑印得分，避开黑色陷阱。",
+          "Hit red seals. Avoid black traps.",
+        ),
+      ],
+      sky: [
+        t("风之浮岛", "Isles of Wind"),
+        t(
+          "翻开符文，找到 6 对相同的图案。",
+          "Flip tiles and find six matching pairs.",
+        ),
+      ],
+      kick: [
+        t("决胜时刻", "Final Kick"),
+        t(
+          "点击球门射门，避开守门员，共五次机会。",
+          "Aim at the goal. Beat the keeper in five shots.",
+        ),
+      ],
+      crown: [
+        t("余烬王座", "Throne of Embers"),
+        t(
+          "击败守卫。格挡免伤并反击，蓄力使下次攻击伤害翻倍。",
+          "Defeat the guard. Block to counter, charge for double damage.",
+        ),
+      ],
+    }[game];
+    const $ = (s) => document.querySelector(s),
+      c = $("canvas"),
+      ctx = c.getContext("2d"),
+      a = $("aside"),
+      btn = $("button");
+    let w,
+      h,
+      x,
+      y,
+      target,
+      dir = 0,
+      score,
+      hp,
+      enemy,
+      boost,
+      turn,
+      objs,
+      deck,
+      pick,
+      lock,
+      shots,
+      time,
+      last,
+      spawn,
+      playing = false,
+      keeper,
+      ball,
+      lane;
+    const rand = Math.random,
+      sky = game === "sky",
+      road = game === "drift",
+      boss = game === "crown",
+      kick = game === "kick",
+      blade = game === "blade";
+    function resize() {
+      w = c.width = innerWidth;
+      h = c.height = innerHeight;
+      target = x = w / 2;
+      y = h * 0.83;
+    }
+    onresize = resize;
+    resize();
+    function menu(end) {
+      playing = false;
+      a.style.display = "grid";
+      $("h1").textContent = end || title;
+      $("p").textContent =
+        (end ? t("得分 ", "Score ") + score + " · " : "") + hint;
+      btn.textContent = end ? t("再来一局", "Retry") : t("开始挑战", "Start");
+    }
+    menu();
+    btn.onclick = () => {
+      a.style.display = "none";
+      playing = true;
+      score = shots = spawn = turn = 0;
+      hp = boss ? 12 : 3;
+      enemy = 16;
+      time = 45;
+      boost = 1;
+      lane = 1;
+      lock = 0;
+      ball = null;
+      pick = null;
+      deck = Array.from("♠♥♦♣★☀♠♥♦♣★☀")
+        .map((v) => ({ v, sort: rand() }))
+        .sort((a, b) => a.sort - b.sort);
+      objs = [];
+      resize();
+      last = performance.now();
+    };
+    const text = (s, x, y, size = 18, col = "#fff") => {
+      ctx.fillStyle = col;
+      ctx.font = "bold " + size + "px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText(s, x, y);
+    };
+    function circle(x, y, r, col) {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, 7);
+      ctx.fill();
+    }
+    function box(x, y, w, h, col) {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 7);
+      ctx.fill();
+    }
+    function poly(coords, col) {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      for (let p of coords) ctx.lineTo(...p);
+      ctx.closePath();
+      ctx.fill();
+    }
+    const laneX = (i) => (w * (i + 1)) / 4,
+      action = (i) =>
+        [t("攻击", "Strike"), t("格挡", "Block"), t("蓄力", "Charge")][i];
+    const card = (i) => [
+      w * (0.14 + (i % 4) * 0.24),
+      h * (0.29 + Math.floor(i / 4) * 0.25),
+    ];
+    const hit = (o, X, Y) => Math.hypot(X - o.x, Y - o.y) < o.r + 7;
+    c.onpointerdown = (e) => {
+      if (!playing || lock > 0) return;
+      const X = e.clientX,
+        Y = e.clientY;
+      if (road) {
+        lane = Math.floor((X * 3) / w);
+        return;
+      }
+      if (blade) {
+        let o = objs.find((o) => hit(o, X, Y));
+        if (o) {
+          o.bad ? hp-- : (score += 10);
+          objs.splice(objs.indexOf(o), 1);
+        }
+        return;
+      }
+      if (sky) {
+        let i = deck.findIndex(
+          (v, k) =>
+            Math.abs(card(k)[0] - X) < w * 0.105 &&
+            Math.abs(card(k)[1] - Y) < h * 0.11,
+        );
+        if (i < 0 || deck[i].open) return;
+        deck[i].open = true;
+        if (pick === null) pick = i;
+        else {
+          if (deck[pick].v === deck[i].v) {
+            deck[pick].ok = deck[i].ok = true;
+            score += 10;
+          } else lock = 0.65;
+          pick = null;
+        }
+        return;
+      }
+      if (boss) {
+        if (Y < h * 0.7) return;
+        let k = Math.floor((X * 3) / w),
+          d = [3, 0, 5, 2][turn++ % 4];
+        if (k === 0) {
+          enemy -= 3 * boost;
+          boost = 1;
+        }
+        if (k === 2) boost = 2;
+        if (k === 1) enemy -= d ? 1 : 0;
+        else if (enemy > 0) hp -= d;
+        score = 16 - Math.max(0, enemy);
+        return;
+      }
+      if (kick) {
+        if (X < w * 0.1 || X > w * 0.9 || Y < h * 0.25 || Y > h * 0.6) return;
+        let goal = Math.abs(X - keeper) > w * 0.09;
+        ball = { x: X, y: Y, goal };
+        if (goal) score++;
+        shots++;
+        lock = 0.65;
+        return;
+      }
+      target = X;
+      y = Y;
+    };
+    c.onpointermove = (e) => {
+      if (e.buttons && game === "orbit") {
+        target = e.clientX;
+        y = e.clientY;
+      }
+    };
+    onkeydown = (e) => {
+      if (!playing) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        dir = e.key === "ArrowLeft" ? -1 : 1;
+        lane = Math.max(0, Math.min(2, lane + dir));
+      }
+      if (e.key === "ArrowUp") y -= 24;
+      if (e.key === "ArrowDown") y += 24;
+    };
+    onkeyup = () => (dir = 0);
+    function frame(now) {
+      requestAnimationFrame(frame);
+      let dt = Math.min(0.05, (now - last) / 1000) || 0;
+      last = now;
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, sky ? "#226ba9" : kick ? "#104a34" : "#050918");
+      grad.addColorStop(
+        1,
+        boss || blade ? "#6b2026" : road ? "#490d64" : "#16405f",
+      );
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 1; i < 155; i++)
+        circle(
+          (i * 173.29) % w,
+          (i * 59 + now * 0.02 * (1 + (i % 3))) % h,
+          (i % 3) * 0.65,
+          "#ffffff66",
+        );
+      if (!playing) return;
+      if (!boss && !kick) time -= dt;
+      if (lock > 0) {
+        lock -= dt;
+        if (lock <= 0) {
+          deck.forEach((v) => (v.open = v.ok));
+          ball = null;
+        }
+      }
+      if (sky)
+        deck.forEach((v, i) => {
+          let [u, b] = card(i);
+          box(
+            u - w * 0.105,
+            b - h * 0.11,
+            w * 0.21,
+            h * 0.22,
+            v.ok ? "#13766d" : v.open ? "#7868dd" : "#10234f",
+          );
+          text(v.open ? v.v : "?", u, b + 10, 30);
+        });
+      else if (boss) {
+        text("♛", w / 2, h * 0.4, h * 0.22, "#ffbd52");
+        text(
+          t("守卫", "Guardian") + "  " + Math.max(0, enemy) + " / 16",
+          w / 2,
+          h * 0.5,
+        );
+        text(
+          t("即将受到伤害 ", "Incoming damage ") +
+            [3, 0, 5, 2][turn % 4] +
+            "    ×" +
+            boost,
+          w / 2,
+          h * 0.62,
+          16,
+        );
+        for (let i = 0; i < 3; i++) {
+          box((w * i) / 3 + 4, h * 0.7, w / 3 - 8, h * 0.27, "#a2442f");
+          text(action(i), (w * (i + 0.5)) / 3, h * 0.85, 16);
+        }
+      } else if (kick) {
+        if (!ball) keeper = w * (0.5 + 0.31 * Math.sin(now * 0.004));
+        box(w * 0.1, h * 0.25, w * 0.8, h * 0.35, "white");
+        box(w * 0.1 + 5, h * 0.25 + 5, w * 0.8 - 10, h * 0.35 - 10, "#17432f");
+        box(keeper - w * 0.09, h * 0.27, w * 0.18, h * 0.32, "#f8a932");
+        circle(
+          ball ? ball.x : w * 0.5,
+          ball ? ball.y : h * 0.8,
+          12,
+          ball && !ball.goal ? "#ff5353" : "white",
+        );
+        text(shots + " / 5", w / 2, h * 0.94);
+      } else {
+        if (road) {
+          box(w * 0.125, 60, w * 0.75, h, "#10152a");
+          for (let j of [0.375, 0.625])
+            for (let i = 0; i < h / 56; i++)
+              box(w * j, 60 + i * 56 + ((now * 0.32) % 56), 3, 25, "#dd69ff");
+          target = laneX(lane);
+        } else if (dir) target += dir * dt * 440;
+        target = Math.max(18, Math.min(w - 18, target));
+        x += (target - x) * Math.min(1, dt * 18);
+        y = Math.max(84, Math.min(h - 22, y));
+        spawn -= dt;
+        if (spawn <= 0) {
+          objs.push({
+            x: road ? laneX(Math.floor(rand() * 3)) : 30 + rand() * (w - 60),
+            y: blade ? 90 + rand() * (h - 130) : -20,
+            bad: rand() < (blade ? 0.25 : 0.66),
+            r: blade ? 28 : 15,
+            life: 1.35,
+          });
+          spawn = blade ? 0.42 : road ? 0.68 : 0.21 + time * 0.006;
+        }
+        objs = objs.filter((o) => {
+          if (blade) {
+            o.life -= dt;
+            circle(o.x, o.y, o.r, o.bad ? "#110d18" : "#ef303a");
+            text(o.bad ? "×" : "⚔", o.x, o.y + 8, 24);
+            return o.life > 0;
+          }
+          o.y += dt * h * (0.36 + (45 - time) * 0.009);
+          if (hit(o, x, y)) {
+            if (o.bad) hp--;
+            else score += 10;
+            return false;
+          }
+          if (road && o.bad) box(o.x - 14, o.y - 20, 28, 40, "#ff4379");
+          else if (o.bad) {
+            circle(o.x, o.y, 16, "#dd8261");
+            circle(o.x - 3, o.y + 2, 13, "#693d40");
+            circle(o.x + 3, o.y - 3, 5, "#321f30");
+          } else {
+            circle(o.x, o.y, 17, "#38efff44");
+            circle(o.x, o.y, 9, "#6cffff");
+          }
+          return o.y < h + 30;
+        });
+        if (road) {
+          box(x - 15, y - 23, 30, 46, "#fff342");
+          box(x - 12, y - 12, 24, 17, "#122340");
+        } else if (!blade) {
+          poly(
+            [
+              [x - 6, y + 9],
+              [x, y + 26 + rand() * 8],
+              [x + 6, y + 9],
+            ],
+            "#f59035",
+          );
+          poly(
+            [
+              [x, y - 22],
+              [x - 19, y + 16],
+              [x, y + 8],
+              [x + 19, y + 16],
+            ],
+            "#daf8ff",
+          );
+          circle(x, y, 5, "#2376ce");
+        }
+      }
+      box(8, 8, w - 16, 44, "#040913cf");
+      text("✦ " + score, w * 0.2, 36, 18, "#9ffef9");
+      text(title, w * 0.5, 36, 15);
+      text(
+        boss
+          ? "♥ " + hp
+          : sky
+            ? Math.ceil(time) + "s"
+            : kick
+              ? shots + "/5"
+              : "♥ " + hp + "  " + Math.ceil(time) + "s",
+        w * 0.82,
+        36,
+        15,
+      );
+      if (
+        hp <= 0 ||
+        time <= 0 ||
+        enemy <= 0 ||
+        (score === 60 && sky) ||
+        (shots === 5 && lock <= 0)
+      )
+        menu(hp <= 0 ? t("挑战失败", "Defeat") : t("挑战结束", "Finished"));
+    }
+    requestAnimationFrame(frame);
+  </script>
+</html>

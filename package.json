@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Mega X Holding website — unified Vite project. Marketing static pages (MPA) + Phyntom X8 Console SPA (under /console/) + the existing Python image/video tooling.",
   "scripts": {
+    "fann:local": "node fann-gaming-ai/build.mjs && python fann-gaming-ai/local.py",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

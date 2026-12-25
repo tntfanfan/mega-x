@@ -1,6 +1,6 @@
 {
   "_default": {
-    "tagline": "The core hub for AI-native enterprise, gaming intelligence, and integrated computing infrastructure.",
+    "tagline": "AI-native enterprise software and gaming AI.",
     "siteUrl": "https://www.mega-x.ai",
     "ogImage": "assets/hero-bg.png",
     "twitterCard": "summary_large_image"
@@ -8,16 +8,16 @@
   "index.html": {
     "active": "home", "navExtraClass": "home-nav", "homeInNav": false, "homeInMobile": false, "renderFooter": true,
     "title": "Mega X Holding Ltd.",
-    "description": "Mega X Holding Ltd. — Sovereign-grade AI decision-making and value circulation systems. Connectivity. Intelligence. Power.",
+    "description": "Mega X Holding Ltd. develops Phyntom X8 for enterprises and FannX Gaming AI for games.",
     "ogTitle": "Mega X Holding Ltd.",
     "ogDescription": "Know it all. See it all. Decide it all.",
     "canonical": "/"
   },
   "company/index.html": {
     "active": "company", "renderFooter": true,
-    "tagline": "Architecting the means of production for the AI era — autonomy, intelligence, infrastructure.",
+    "tagline": "We build AI systems for businesses and games.",
     "title": "About — Mega X Holding Ltd.",
-    "description": "Mega X Holding Ltd. — Architecting the production revolution of the AI era. Autonomy. Intelligence. Infrastructure.",
+    "description": "Mega X Holding Ltd. builds AI tools for enterprise teams and game creators.",
     "ogTitle": "About Mega X Holding",
     "ogDescription": "Architecting the production revolution of the AI era.",
     "canonical": "/company/"
@@ -46,14 +46,6 @@
     "ogDescription": "Real-time game intelligence and autonomous companions.",
     "canonical": "/fann-gaming-ai/"
   },
-  "chipnexus/index.html": {
-    "active": "chipnexus", "renderFooter": true,
-    "title": "ChipNexus Hub — Wi-Fi & IoT Connectivity | Mega X Holding Ltd.",
-    "description": "ChipNexus Hub — Full-band wireless connectivity chipsets and edge-AI silicon by Mega X.",
-    "ogTitle": "ChipNexus Hub — Connectivity Silicon",
-    "ogDescription": "Full-band wireless connectivity and edge-AI silicon.",
-    "canonical": "/chipnexus/"
-  },
   "nuclear-fusion-energy/index.html": {
     "active": null, "renderNav": false, "renderFooter": false,
     "title": "Nuclear Fusion Energy — Mega X Holding Ltd.",
@@ -65,29 +57,5 @@
   "404.html": {
     "active": null, "renderNav": false, "renderFooter": false,
     "noindex": true
-  },
-  "chipnexus/products/freya/index.html": {
-    "active": null, "renderNav": false, "renderFooter": false,
-    "title": "Freya — High-Performance Programmable RF Transceiver | Mega X",
-    "description": "Freya RF Transceiver — Multi-band wireless front-end by Mega X.",
-    "ogTitle": "Freya RF Transceiver",
-    "ogDescription": "Multi-band wireless front-end.",
-    "canonical": "/chipnexus/products/freya/"
-  },
-  "chipnexus/products/glink/index.html": {
-    "active": null, "renderNav": false, "renderFooter": false,
-    "title": "G-Link — Long-Range, Low-Power Wireless | Mega X",
-    "description": "G-Link Wi-Fi HaLow chip for long-range, low-power IoT.",
-    "ogTitle": "G-Link HaLow",
-    "ogDescription": "Long-range, low-power IoT connectivity.",
-    "canonical": "/chipnexus/products/glink/"
-  },
-  "chipnexus/products/flexv/index.html": {
-    "active": null, "renderNav": false, "renderFooter": false,
-    "title": "FlexV — Software-Defined Radio Platform | Mega X",
-    "description": "FlexV — Software-defined radio platform by Mega X.",
-    "ogTitle": "FlexV SDR Platform",
-    "ogDescription": "Software-defined radio platform.",
-    "canonical": "/chipnexus/products/flexv/"
   }
 }

@@ -6,6 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { signalSession, watchSession } from "../../../account/links";
 import { api, ApiError, type Me } from "./api";
 
 export type AuthStatus =
@@ -64,10 +65,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void reload();
+    return watchSession(() => void reload());
   }, [reload]);
 
   const login = useCallback(async (email: string, password: string) => {
     await api.post("/v1/auth/login", { email, password });
+    signalSession();
     const result = await fetchMe();
     setMe(result.me);
     setStatus(result.status);
@@ -84,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         password,
         display_name: displayName || undefined,
       });
+      signalSession();
       const result = await fetchMe();
       setMe(result.me);
       setStatus(result.status);
@@ -96,11 +100,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    try {
-      await api.post("/v1/auth/logout");
-    } catch {
-      // Still clear local state — Cookie clear is best-effort.
-    }
+    await api.post("/v1/auth/logout");
+    signalSession();
     setMe(null);
     setStatus("anonymous");
     setErrorMessage(null);

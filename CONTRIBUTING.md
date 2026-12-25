@@ -15,9 +15,7 @@ mega-x/
 ├── 404.html                   ← error page at root
 ├── <slug>/index.html          ← every other page is its own directory:
 │                                  company/  contact/  phyntom-x8/  fann-gaming-ai/
-│                                  chipnexus/  nuclear-fusion-energy/
-├── chipnexus/products/<slug>/ ← ChipNexus product detail pages
-│                                  freya/  glink/  flexv/
+│                                  nuclear-fusion-energy/
 │
 ├── partials/                  ← reusable HTML fragments
 │   ├── nav.html
@@ -38,7 +36,7 @@ mega-x/
 ├── public/                    ← Vite verbatim-copy dir (no hashing, no tracking)
 │   ├── js/main.js             ← single global script (loader, nav, scroll, lazy video)
 │   └── assets/                ← ALL static assets live here (since 2026-06-24)
-│       ├── chipnexus-content/ ← imagery for ChipNexus products (PPT-derived)
+│       ├── chipnexus-content/ ← archived product imagery
 │       ├── phyntom-x8/        ← per-product imagery + cropped/ scatter PNGs
 │       ├── team/              ← team photos
 │       ├── fann/
@@ -66,7 +64,7 @@ This is a **strict** project — keep it consistent or future grep / refactors b
 
 ```
 ✅ public/assets/phyntom-x8/hero-x8.mp4
-✅ styles/pages/chipnexus.css
+✅ styles/pages/contact.css
 ✅ partials/mobile-menu.html
 
 ❌ public/assets/PhyntomX8/hero_x8.mp4   (PascalCase folder, snake_case file)
@@ -127,8 +125,6 @@ to relocate it.
 
 ### Section-scoped `<style>` inside `<body>` is OK
 
-Example: `chipnexus/index.html` keeps a small `<style>` inside its `<section
-id="portfolio">` because the rules are local. Don't try to lift those out.
 
 ### Google Fonts loading
 

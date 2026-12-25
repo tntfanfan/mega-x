@@ -67,8 +67,8 @@ const DEFAULT_LOCALE = "en";
 
 /**
  * Map a pages.json key like "company/index.html" or
- * "chipnexus/products/freya/index.html" to the SEO i18n page-id segment:
- * "company", "products.freya", etc. Used to build `seo.<page-id>.title`
+ * "contact/index.html" to the SEO i18n page-id segment:
+ * "company", "contact", etc. Used to build `seo.<page-id>.title`
  * token keys.
  *
  * Per-page-directory layout (since 2026-06-24) means most pages live at
@@ -79,10 +79,7 @@ function pageIdFromRel(rel: string): string {
   if (rel === "index.html") return "home";
   if (rel === "404.html") return "404";
   // <slug>/index.html → <slug>
-  let trimmed = rel.replace(/\/index\.html$/, "").replace(/\.html$/, "");
-  // ChipNexus product subpages: "chipnexus/products/<slug>" → "products.<slug>"
-  // (matches the existing i18n key namespace seo.products.freya.* etc.)
-  trimmed = trimmed.replace(/^chipnexus\/products\//, "products/");
+  const trimmed = rel.replace(/\/index\.html$/, "").replace(/\.html$/, "");
   return trimmed.replace(/[\\/]/g, ".");
 }
 
@@ -256,7 +253,7 @@ export function megaxPartials(opts: MegaxPartialsOptions): Plugin {
   }
 
   /** Inject hreflang alternate links right before </head>. Clean URLs only —
-   *  "chipnexus/index.html" → "/chipnexus/" so hreflang matches canonical. */
+   *  "company/index.html" → "/company/" so hreflang matches canonical. */
   function injectHreflang(html: string, baseUrl: string, relPath: string): string {
     let enPath: string;
     if (relPath === "index.html") {
@@ -336,7 +333,7 @@ export function megaxPartials(opts: MegaxPartialsOptions): Plugin {
     transformIndexHtml: {
       order: "pre",
       handler(html, ctx) {
-        // Dev:   ctx.path = "/index.html", "/products/freya.html", etc.
+        // Dev:   ctx.path = "/index.html", "/contact/index.html", etc.
         // Build: ctx.path is undefined; ctx.filename is the absolute disk path.
         let rel = "";
         if (ctx.path) {

@@ -1,0 +1,30 @@
+services:
+  store:
+    image: human.cycyai.com:5001/lgh:0.0.3
+    pull_policy: never
+    network_mode: host
+    user: "65534:65534"
+    working_dir: /app
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    cpus: 0.35
+    pids_limit: 48
+    restart: unless-stopped
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    environment:
+      FANN_DATA: /data
+      FANN_SITE: /app/site
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
+      - /root/workspace/.container/game-venv:/workspace/LGH2/.container/game-venv:ro
+      - /root/workspace/.container/uv-python:/workspace/LGH2/.container/uv-python:ro
+    entrypoint: ["/workspace/LGH2/.container/game-venv/bin/python","-m","uvicorn"]
+    command: ["preview:app","--host","172.17.0.1","--port","7331","--no-access-log","--no-proxy-headers"]
+    logging:
+      options:
+        max-size: 3m
+        max-file: "2"
