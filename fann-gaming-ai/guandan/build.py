@@ -8,7 +8,7 @@ import tarfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-CLIENT = ROOT / "frontend/phaser3/guandan/public"
+CLIENT = ROOT / "frontend/pixijs/guandan/public"
 SERVER = ROOT / "backend/guandan-server"
 PREFIX = "/store-test/guandan/"
 OUTPUT = HERE.parents[1] / ".cache/guandan"
