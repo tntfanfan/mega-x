@@ -35,6 +35,10 @@ class PreviewTest(unittest.TestCase):
         self.assertTrue(metal["external"])
         self.assertEqual(metal["web"], "https://180.184.177.162:8443")
         self.assertEqual(c.get(metal["cover"]).status_code, 200)
+        table = games.pop(0)
+        self.assertEqual(table["id"], "guandan")
+        self.assertTrue(table["external"] and table["mobile"])
+        self.assertTrue(table["web"].endswith("/#play/guandan"))
         self.assertEqual(len(games), 6)
         for g in games:
             for lang in ["en", "zh"]:

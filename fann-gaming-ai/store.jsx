@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import orbit from "./art/orbit.png";
 import atlas from "./art/atlas.png";
+import guandanArt from "./art/guandan.svg";
 import LiveIsc from "./LiveIsc.jsx";
 import { accountHref, watchSession } from "../account/links";
 import "./store.css";
@@ -116,6 +117,8 @@ async function api(url, data) {
 const log = (g, a) =>
   !hosted && api("event/" + g.id + "/" + a, {}).catch(() => {});
 function Art({ g }) {
+  if (g.id === "guandan")
+    return <div className="art gdArt"><img alt="" draggable="false" src={guandanArt}/></div>;
   if (g.cover === "/assets/metal-nebula.png")
     return <div className="art galaxy" />;
   const sheet = /^[0-3]$/.test(g.cover);
@@ -166,11 +169,11 @@ function launch(g) {
   return g.external
     ? {
         href:
-          g.id === "metal-max" && local
+          ["metal-max", "guandan"].includes(g.id) && local
             ? megaOrigin +
               "/store-test/" +
               root.slice(1) +
-              "fann-gaming-ai/#play/metal-max"
+              "fann-gaming-ai/#play/" + g.id
             : g.web,
         target: "_blank",
         rel: "noopener noreferrer",
@@ -187,7 +190,7 @@ function PlayLink({ g }) {
           {t("开始游戏", "Start game")}
           <ExternalLink size={15} />
         </>
-      ) : g.id === "metal-max" ? (
+      ) : ["metal-max", "guandan"].includes(g.id) ? (
         t("开始游戏", "Start game")
       ) : (
         t("立即游玩", "Play now")
@@ -750,6 +753,7 @@ function Runner({ g, user }) {
     [reload, set] = useState(0),
     [err, fail] = useState("");
   const linked = hosted && g.id === "metal-max" && g.web === metalOrigin;
+  const table = hosted && g.id === "guandan" && g.web === "/store-test/guandan/";
   const sandbox = linked && storeApi === "/store-test";
   const [role, setRole] = useState("");
   const rosterReady = useRef(false);
@@ -777,6 +781,17 @@ function Runner({ g, user }) {
       .catch(() => false);
     const ready = async (e) => {
       if (!live || e.source !== target.contentWindow) return;
+      if (table && e.origin === location.origin) {
+        if (e.data === "guandan:exit") location.hash = "game/guandan";
+        if (e.data === "guandan:login") {
+          api("auth/me").then(({user}) => {
+            if (!live) return;
+            if (!user) location.replace(accountUrl("login"));
+            else fail(t("掼蛋账号暂时无法连接，请重试。","Unable to connect to Guandan. Please retry."));
+          }).catch(() => { if (live) fail(t("账号服务暂不可用","Sign-in unavailable")); });
+        }
+        return;
+      }
       if (sandbox && sent && e.origin === metalOrigin && e.data?.type === "fann:active-role") {
         setRole(/^Player-[1-9]\d*$/.test(e.data.role) ? e.data.role : "");
         return;
@@ -987,7 +1002,7 @@ function Store({ data }) {
   if (v === "play" && g && playable(g) && !g.external) {
     if (user === undefined)
       return <div className="empty">{t("正在连接…", "Connecting…")}</div>;
-    if (hosted && g.id === "metal-max" && !user)
+    if (hosted && ["metal-max","guandan"].includes(g.id) && !user)
       return <GoToAccount />;
     if (g.id === "metal-max" && !user)
       return (
@@ -1227,7 +1242,7 @@ function Store({ data }) {
                   {isDemo(g)
                     ? "FannX Arcade · " + t("试玩版", "Demo")
                     : "FannX Games"}
-                  　{g.id === "metal-max" ? "Live" : "v" + g.version}
+                  {" · "}{g.id === "metal-max" ? "Live" : "v" + g.version}
                 </small>
                 <h1>{label(g)}</h1>
                 <div className="meta">
@@ -1264,6 +1279,11 @@ function Store({ data }) {
                       "本地街机试玩，封面为概念美术。支持触摸和鼠标操作，进入后可查看玩法。",
                       "Arcade demo with concept cover art. Touch and mouse controls. Instructions inside.",
                     )
+                  : g.id === "guandan"
+                    ? t(
+                        "使用 Mega X 账号直登测试服。手机建议横屏。金蛋和钻石仅供游戏测试，不扣官网余额。",
+                        "Sign in with Mega X. Use landscape on mobile. Test eggs and diamonds are separate from your wallet.",
+                      )
                   : g.id === "metal-max"
                     ? t(
                         "使用 Mega X 官网账号进入游戏，首次进入后创建角色。手机建议横屏游玩。",
@@ -1630,7 +1650,7 @@ function App() {
   const [data, set] = useState(null),
     [err, fail] = useState(false);
   async function reload() {
-    set(await api("catalog" + (admin ? "?admin=true" : "")));
+    set(await api("catalog" + (admin ? "?admin=true" : testSite ? "?guandan_client=1" : "")));
   }
   useEffect(() => {
     reload().catch(() => fail(true));

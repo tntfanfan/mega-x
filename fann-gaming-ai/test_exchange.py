@@ -51,6 +51,11 @@ class TestExchange(unittest.TestCase):
         c = self.client
         self.assertEqual(c.get("/zh/fann-gaming-ai/").status_code, 200)
         self.assertTrue(c.get("/store-api/catalog").json()["identity"])
+        current = c.get("/store-api/catalog?guandan_client=1").json()["games"]
+        self.assertEqual([g["id"] for g in current[:2]], ["metal-max","guandan"])
+        self.assertEqual(current[1]["web"], "/store-test/guandan/")
+        self.assertNotIn("guandan", [g["id"] for g in c.get("/store-api/catalog").json()["games"]])
+        self.assertEqual(c.get("/offline/guandan").status_code, 404)
         for p in ["auth/login", "save", "upload", "auth/trial", "revert/orbit"]:
             self.assertIn(c.post("/store-api/" + p).status_code, (404, 405))
         self.assertEqual(c.get("/fann-admin/").status_code, 404)

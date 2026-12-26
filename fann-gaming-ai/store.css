@@ -1122,6 +1122,12 @@ form input[type="file"] {
 }
 
 .mxWallet { color: var(--lime); font-size: 14px; justify-self: start; }
+.gdArt { background: #092e33; }
+.gdArt img { object-position: 83% center; }
+.hero .gdArt img { object-fit: contain; object-position: 98% center; }
+@media (max-width:680px) {
+  .hero .gdArt img { object-position: center top; }
+}
 .testRunner { background: #080d13; }
 .testRunner header {
   position: relative;

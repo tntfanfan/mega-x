@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from exchange import Order, TestWallet, SAMPLE
-from games import seed, demos, online, offline, metal_max, METAL_MAX
+from games import seed, demos, online, offline, guandan, metal_max, METAL_MAX
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, Response
@@ -88,6 +88,8 @@ class Game(BaseModel):
 
 
 def validate(g):
+    if g.id == "guandan":
+        raise HTTPException(409, "掼蛋使用独立游戏服务")
     if not g.name.strip() or not any([g.web, g.pc, g.android, g.ios]):
         raise HTTPException(422, "请填写名称和至少一个发行地址")
     for key in ["web", "pc", "android", "ios", "cover", "shot1", "shot2", "video"]:
@@ -139,6 +141,8 @@ def catalog(admin: bool = False):
                 game["web"] = METAL
                 game["external"] = True
         games.sort(key=lambda game: game["id"] != "metal-max")
+        if not admin and not any(g["id"] == "guandan" for g in games):
+            games.insert(1 if METAL else 0,guandan(local=True))
         files = {
             "/files/" + n: dict(size=s, sha256=h)
             for n, s, h in db.execute("SELECT * FROM files")

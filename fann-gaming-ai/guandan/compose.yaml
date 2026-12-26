@@ -1,0 +1,60 @@
+name: guandan-test
+services:
+  mysql:
+    image: human.cycyai.com:5001/mysql:9.4.0
+    pull_policy: never
+    restart: unless-stopped
+    ports: ["127.0.0.1:7333:3306"]
+    mem_limit: 512m
+    cpus: 0.5
+    command: ["--innodb-buffer-pool-size=64M","--mysqlx=OFF","--max-connections=16","--performance-schema=OFF","--skip-log-bin"]
+    volumes:
+      - db:/var/lib/mysql
+    secrets: [root_password,db_password]
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/root_password
+      MYSQL_DATABASE: guandan_test
+      MYSQL_USER: guandan
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 4s
+      retries: 18
+  game:
+    image: human.cycyai.com:5001/lgh:0.0.3
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    network_mode: host
+    user: "65534:65534"
+    working_dir: /game/guandan-server
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 224m
+    cpus: 0.5
+    pids_limit: 48
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    volumes:
+      - ./app:/game:ro
+      - ./secrets/mysql.json:/config/mysql.json:ro
+      - /root/workspace/.container/game-venv:/workspace/LGH2/.container/game-venv:ro
+      - /root/workspace/.container/uv-python:/workspace/LGH2/.container/uv-python:ro
+    environment:
+      TTIGD_MYSQL_CONFIG: /config/mysql.json
+      PYTHONDONTWRITEBYTECODE: "1"
+    entrypoint: ["/workspace/LGH2/.container/game-venv/bin/python","serve.py"]
+    logging:
+      options:
+        max-size: 3m
+        max-file: "2"
+volumes:
+  db:
+secrets:
+  root_password:
+    file: ./secrets/root_password
+  db_password:
+    file: ./secrets/db_password

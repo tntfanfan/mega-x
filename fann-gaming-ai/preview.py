@@ -15,7 +15,7 @@ from websockets.asyncio.client import connect
 
 from billing import Decision, SandboxBilling, SummaryTask, TopUp
 from exchange import Order, TestWallet
-from games import MEGA, METAL_MAX, metal_max, offline, online, seed
+from games import MEGA, METAL_MAX, guandan, metal_max, offline, online, seed
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["180.184.177.162"])
@@ -47,8 +47,10 @@ async def protect(request: Request, call_next):
 
 
 @app.get("/store-api/catalog")
-def catalog():
-    return dict(games=[metal_max(), *seed], identity=True, metal=METAL_MAX, files={})
+def catalog(guandan_client: bool = False):
+    # Only the test build opts in. The public storefront keeps its existing catalog.
+    tables = [guandan()] if guandan_client else []
+    return dict(games=[metal_max(), *tables, *seed], identity=True, metal=METAL_MAX, files={})
 
 
 app.get("/demo/{key}")(online)

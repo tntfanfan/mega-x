@@ -1,5 +1,17 @@
     # FannX test store only. Existing /v1/ and :8443 stay on their own routes.
     location = /store-test/ { return 302 /store-test/zh/fann-gaming-ai/; }
+    location ^~ /store-test/guandan/ {
+        client_max_body_size 4k;
+        proxy_pass http://host.docker.internal:7332/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Cookie "phyntom_session=$cookie_phyntom_session";
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 75s;
+        proxy_redirect off;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+    }
     location ^~ /store-test/ {
         client_max_body_size 4k;
         proxy_pass http://host.docker.internal:7331/;

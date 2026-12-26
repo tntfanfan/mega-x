@@ -8,6 +8,8 @@ await build({
     outDir,
     emptyOutDir: true,
     copyPublicDir: false,
+    // The test host only permits same-origin images, including small covers.
+    assetsInlineLimit: 0,
     rollupOptions: { input: "fann-gaming-ai/index.html" },
   },
 });

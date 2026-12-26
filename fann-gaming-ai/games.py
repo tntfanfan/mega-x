@@ -15,6 +15,18 @@ MEGA = "https://180.184.177.162"
 METAL_MAX = MEGA + ":8443"
 
 
+def guandan(local=False):
+    return dict(
+        id="guandan", name="掼蛋", en="Guandan",
+        genre="棋牌 · 多人对战", genreEn="Cards · Multiplayer",
+        desc="四人两副牌，与对家配合争上游。邀请好友组桌，或先来一局人机练习。",
+        descEn="Team up across the table in a four-player, two-deck card game. Play with friends or practice against bots.",
+        cover="guandan",
+        web=MEGA + "/store-test/zh/fann-gaming-ai/#play/guandan" if local else "/store-test/guandan/",
+        external=local, mobile=True, published=True, version="0.7.0",
+    )
+
+
 def metal_max(url=METAL_MAX):
     return dict(
         id="metal-max",
