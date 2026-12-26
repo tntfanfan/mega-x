@@ -3,6 +3,8 @@
 import asyncio
 import json
 import os
+import logging
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
 import httpx
@@ -13,11 +15,60 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from websockets.asyncio.client import connect
 
-from billing import Decision, SandboxBilling, SummaryTask, TopUp
+from billing import Decision, DiamondOrder, SandboxBilling, SummaryTask, TopUp
+from diamonds import player_id
 from exchange import Order, TestWallet
 from games import MEGA, METAL_MAX, guandan, metal_max, offline, online, seed
 
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+DIAMOND_SOCKET = Path(os.environ["FANN_DATA"]) / "guandan" / "credit.sock"
+
+
+async def deliver_diamonds(row):
+    if row["delivered"] is not None:
+        return
+    try:
+        transport = httpx.AsyncHTTPTransport(uds=str(DIAMOND_SOCKET))
+        async with httpx.AsyncClient(
+            transport=transport, timeout=5, trust_env=False
+        ) as client:
+            result = await client.post(
+                "http://localhost/credit",
+                json=dict(
+                    id=row["id"],
+                    player=player_id(row["account"]),
+                    points=row["points"],
+                    diamonds=row["diamonds"],
+                ),
+            )
+            result.raise_for_status()
+            await run_in_threadpool(billing.confirm_diamonds, row, result.json())
+        notify(row["account"])
+    except (ValueError, httpx.HTTPError):
+        logging.warning("Guandan delivery pending for %s", row["id"])
+
+
+async def retry_diamonds():
+    while True:
+        await asyncio.sleep(5)
+        try:
+            rows = await run_in_threadpool(billing.pending_diamonds)
+            await asyncio.gather(*(deliver_diamonds(row) for row in rows))
+        except Exception:
+            logging.exception("Guandan delivery sweep failed")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    worker = asyncio.create_task(retry_diamonds())
+    try:
+        yield
+    finally:
+        worker.cancel()
+        with suppress(asyncio.CancelledError):
+            await worker
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["180.184.177.162"])
 wallet = TestWallet(Path(os.environ["FANN_DATA"]) / "credits.sqlite")
 billing = SandboxBilling(wallet)
@@ -50,7 +101,9 @@ async def protect(request: Request, call_next):
 def catalog(guandan_client: bool = False):
     # Only the test build opts in. The public storefront keeps its existing catalog.
     tables = [guandan()] if guandan_client else []
-    return dict(games=[metal_max(), *tables, *seed], identity=True, metal=METAL_MAX, files={})
+    return dict(
+        games=[metal_max(), *tables, *seed], identity=True, metal=METAL_MAX, files={}
+    )
 
 
 app.get("/demo/{key}")(online)
@@ -111,6 +164,21 @@ def notify(uid):
 @app.get("/store-api/billing")
 def balance(uid: str = Depends(account)):
     return billing.view(uid)
+
+
+@app.get("/store-api/billing/guandan")
+def diamond_status(request_id: str | None = None, uid: str = Depends(account)):
+    return billing.diamond_status(uid, request_id)
+
+
+@app.post("/store-api/billing/guandan")
+async def diamond_order(order: DiamondOrder, uid: str = Depends(account)):
+    if not DIAMOND_SOCKET.is_socket():
+        raise HTTPException(503, "掼蛋服务暂不可用，请稍后再试")
+    row = await run_in_threadpool(billing.reserve_diamonds, uid, order)
+    notify(uid)
+    await deliver_diamonds(row)
+    return await run_in_threadpool(billing.diamond_status, uid, order.request_id)
 
 
 @app.post("/store-api/billing/orders")

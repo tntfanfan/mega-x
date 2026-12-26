@@ -14,6 +14,8 @@ from tornado.ioloop import PeriodicCallback
 
 from game_server import guandan_server as gd
 from game_server.accounts import Session
+from game_server.game_service import clone
+from diamonds import DIAMONDS_PER_POINT, MAX_POINTS, player_id
 
 HOST = "180.184.177.162"
 ORIGIN = "https://" + HOST
@@ -46,7 +48,7 @@ class Portal:
             uid = orjson.loads(res.body)["user"]["id"]
             if not isinstance(uid, str) or not 0 < len(uid) <= 256:
                 raise ValueError()
-            return gd.identity("mega-x:guandan:" + uid)
+            return player_id(uid)
         except HTTPClientError as exc:
             if exc.code in (401, 403):
                 return None
@@ -169,6 +171,63 @@ class ReturnScript(web.RequestHandler):
         )
 
 
+class DiamondCredit(web.RequestHandler):
+    """Private Unix socket only. The web application never registers this handler."""
+
+    async def post(self):
+        try:
+            order = orjson.loads(self.request.body)
+            uid, oid, n = order["player"], order["id"], order["points"]
+            if (
+                not re.fullmatch("[a-f0-9]{64}", uid)
+                or not re.fullmatch("[a-f0-9]{32}", oid)
+                or type(n) is not int
+                or not 1 <= n <= MAX_POINTS
+                or type(order["diamonds"]) is not int
+                or order["diamonds"] != n * DIAMONDS_PER_POINT
+            ):
+                raise ValueError()
+        except (KeyError, TypeError, ValueError):
+            raise web.HTTPError(400) from None
+        await self.credit(self.settings["game"], uid, oid, n)
+        self.finish(dict(id=oid, player=uid, diamonds=n * DIAMONDS_PER_POINT))
+
+    @staticmethod
+    async def credit(game, uid, oid, points):
+        event = "megax/" + oid
+        amount = points * DIAMONDS_PER_POINT
+        async with game.locks[uid]:
+            old = await game.db.call(game.db.receipt, uid, event)
+            if old:
+                if old["delta"]["diamonds"] != amount:
+                    raise web.HTTPError(409)
+                return
+            current = await game.load(uid)
+            updated = clone(current)
+            updated["rev"] += 1
+            updated["account"]["diamonds"] += amount
+            receipt = game.ledger(
+                uid,
+                updated,
+                current["account"],
+                "Mega X 测试点兑换",
+                {"points": points},
+                event,
+            )
+            await game.db.write([("u", uid, 0, updated), receipt])
+            game.users[uid] = updated
+
+
+def delivery_server(game, path):
+    from tornado.netutil import bind_unix_socket
+
+    server = HTTPServer(
+        web.Application([(r"/credit", DiamondCredit)], game=game), max_body_size=1024
+    )
+    server.add_socket(bind_unix_socket(path, mode=0o600))
+    return server
+
+
 class Health(web.RequestHandler):
     def get(self):
         if self.settings["game"].db.failed:
@@ -197,6 +256,7 @@ async def run():
     game = gd.Game("guandan")
     accounts = Portal()
     server = HTTPServer(application(game, accounts), max_body_size=8192)
+    credit = delivery_server(game, "/delivery/credit.sock")
     server.listen(7332, address="172.17.0.1")
     for fn, interval in [
         (accounts.sweep, 25000),
@@ -208,6 +268,7 @@ async def run():
     try:
         await asyncio.Event().wait()
     finally:
+        credit.stop()
         server.stop()
         game.db.close()
 

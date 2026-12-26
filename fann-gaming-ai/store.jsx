@@ -29,6 +29,7 @@ import orbit from "./art/orbit.png";
 import atlas from "./art/atlas.png";
 import guandanArt from "./art/guandan.svg";
 import LiveIsc from "./LiveIsc.jsx";
+import Diamonds from "./Diamonds.jsx";
 import { accountHref, watchSession } from "../account/links";
 import "./store.css";
 
@@ -754,6 +755,7 @@ function Runner({ g, user }) {
     [err, fail] = useState("");
   const linked = hosted && g.id === "metal-max" && g.web === metalOrigin;
   const table = hosted && g.id === "guandan" && g.web === "/store-test/guandan/";
+  const [diamonds, showDiamonds] = useState(false);
   const sandbox = linked && storeApi === "/store-test";
   const [role, setRole] = useState("");
   const rosterReady = useRef(false);
@@ -782,6 +784,7 @@ function Runner({ g, user }) {
     const ready = async (e) => {
       if (!live || e.source !== target.contentWindow) return;
       if (table && e.origin === location.origin) {
+        if (e.data === "guandan:diamonds") showDiamonds(true);
         if (e.data === "guandan:exit") location.hash = "game/guandan";
         if (e.data === "guandan:login") {
           api("auth/me").then(({user}) => {
@@ -862,6 +865,9 @@ function Runner({ g, user }) {
           {t("返回", "Back")}
         </a>
         <b>{label(g)}</b>
+        {table && <button className="walletLink" onClick={()=>showDiamonds(true)}>
+          <WalletCards size={17}/>{t("兑换钻石","Diamonds")}
+        </button>}
         {sandbox ? (
           <LiveIsc key={reload + "-" + role} {...{ user, role, frame, api, t }} prefix={storeApi}
             rosterReady={rosterReady.current}
@@ -891,11 +897,15 @@ function Runner({ g, user }) {
           title={t("全屏", "Fullscreen")}
           onClick={() => document.fullscreenElement
             ? document.exitFullscreen?.()
-            : (sandbox ? frame.current.parentElement : frame.current).requestFullscreen?.()}
+            : (sandbox || table ? frame.current.parentElement : frame.current).requestFullscreen?.()}
         >
           <Maximize />
         </button>
       </header>
+      {table && diamonds && <Modal close={()=>showDiamonds(false)}>
+        <Diamonds {...{user,t,api,home}} close={()=>showDiamonds(false)}
+          onPaid={()=>frame.current?.contentWindow?.postMessage("guandan:refresh",location.origin)}/>
+      </Modal>}
       {err && (
         <div className="empty" role="alert">
           {err}
@@ -983,14 +993,16 @@ function Store({ data }) {
     document.title = (g ? label(g) : views[v] || "Store") + " · FannX Games";
   }, [route]);
   useEffect(() => {
-    if (v !== "exchange" || user === undefined) return;
+    if ((v !== "exchange" && !(testSite && v === "diamonds")) || user === undefined) return;
     if (user) {
-      history.replaceState(null, "", home);
-      nav("store");
-      open("wallet");
+      const gd = v === "diamonds";
+      history.replaceState(null, "", gd ? home+"#game/guandan" : home);
+      nav(gd ? "game/guandan" : "store");
+      open(gd ? "diamonds" : "wallet");
     }
   }, [v, user]);
   if (hosted && v === "exchange" && user === null) return <GoToAccount />;
+  if (testSite && v === "diamonds" && user === null) return <GoToAccount />;
   if (testSite && (v === "wallet" || v === "ai-native")) {
     if (user === null) return <GoToAccount />;
     const loading = <div className="empty">{t("正在连接钱包…", "Loading wallet…")}</div>;
@@ -1056,6 +1068,11 @@ function Store({ data }) {
     return (
       <div className="actions">
         <PlayLink g={i} />
+        {testSite && i.id === "guandan" && (
+          <a className="secondary coinAction" href="#diamonds">
+            <WalletCards size={18}/>{t("兑换钻石","Diamonds")}
+          </a>
+        )}
         {i.id === "metal-max" && (
           <button className="secondary coinAction" onClick={wallet}>
             <WalletCards size={18} />
@@ -1281,8 +1298,8 @@ function Store({ data }) {
                     )
                   : g.id === "guandan"
                     ? t(
-                        "使用 Mega X 账号直登测试服。手机建议横屏。金蛋和钻石仅供游戏测试，不扣官网余额。",
-                        "Sign in with Mega X. Use landscape on mobile. Test eggs and diamonds are separate from your wallet.",
+                        "使用 Mega X 账号直登，手机建议横屏。1 个测试点兑换 100 颗测试钻石，不扣正式余额。",
+                        "Sign in with Mega X. Landscape recommended. Exchange 1 test point for 100 test diamonds. No live charges.",
                       )
                   : g.id === "metal-max"
                     ? t(
@@ -1418,7 +1435,11 @@ function Store({ data }) {
           </a>
         )}
       </footer>
-      {modal === "wallet" && user ? (
+      {modal === "diamonds" && user ? (
+        <Modal close={()=>open(null)}>
+          <Diamonds {...{user,t,api,home}} close={()=>open(null)}/>
+        </Modal>
+      ) : modal === "wallet" && user ? (
         <Wallet
           game={exchangeGame}
           user={user}

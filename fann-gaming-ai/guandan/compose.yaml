@@ -40,6 +40,7 @@ services:
     tmpfs: ["/tmp:size=16m,noexec,nosuid"]
     volumes:
       - ./app:/game:ro
+      - /srv/fann-test/data/guandan:/delivery
       - ./secrets/mysql.json:/config/mysql.json:ro
       - /root/workspace/.container/game-venv:/workspace/LGH2/.container/game-venv:ro
       - /root/workspace/.container/uv-python:/workspace/LGH2/.container/uv-python:ro

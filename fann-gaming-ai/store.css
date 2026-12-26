@@ -910,6 +910,42 @@ form input[type="file"] {
 .wallet h2 {
   line-height: 1.15;
 }
+.diamondInfo, .diamondAction {
+  display: grid;
+  gap: inherit;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.diamondLinks {
+  display: flex;
+  justify-content: space-around;
+  gap: 12px;
+}
+.diamondWallet .primary:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+@media (min-width: 550px) and (max-height: 540px) {
+  .modal:has(.diamondWallet) {
+    width: min(94vw, 680px);
+    padding: 36px 22px 22px;
+  }
+  .modal:has(.diamondWallet) .close {
+    top: 10px;
+    right: 12px;
+  }
+  .diamondWallet {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 20px;
+  }
+  .diamondInfo, .diamondAction { gap: 10px; }
+  .diamondInfo h2 { font-size: 21px; }
+  .diamondWallet .balance { padding: 10px 14px; }
+  .diamondWallet .receipt { padding: 12px; }
+  .diamondWallet .receipt strong, .diamondWallet .summary strong { font-size: 20px; }
+  .diamondWallet .receipt p { margin: 6px 0 0; }
+}
 .wallet .badge {
   color: var(--lime);
   font-weight: 600;

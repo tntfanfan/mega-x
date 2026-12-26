@@ -182,6 +182,7 @@ function TopUp({ wallet, t, send, busy, names }) {
 function Activity({ wallet, t, names, english }) {
   const state = {
     pending: t("待付款", "Pending"),
+    delivering: t("钻石到账中","Delivering diamonds"),
     cancelled: t("已取消", "Cancelled"),
     expired: t("已过期", "Expired"),
   };
@@ -204,7 +205,7 @@ function Activity({ wallet, t, names, english }) {
           <summary>
             <span>
               {names[row.kind] || row.kind}
-              {row.target && " · " + row.target}
+              {row.target && " · " + row.target + (row.kind === "guandan" ? " ♦" : "")}
               <small>
                 {new Date(row.stamp * 1000).toLocaleString(
                   english ? "en-GB" : "zh-CN",
@@ -225,7 +226,7 @@ function Activity({ wallet, t, names, english }) {
               </b>
             ) : (
               <small>
-                {state[row.state]} · ¥{row.points}
+                {state[row.state]} · {row.state==="delivering" ? row.points : "¥"+row.points}
               </small>
             )}
             <ChevronRight size={15} />
@@ -250,6 +251,7 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
     alipay: t("支付宝", "Alipay"),
     ai: t("AI Native · 摘要", "AI Native · Summary"),
     "metal-max": "Metal Max",
+    guandan: t("掼蛋","Guandan"),
   };
   function accept(data) {
     if (data?.test !== true || data.account !== user.id) {
@@ -366,8 +368,8 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
                   </div>
                   <p>
                     {t(
-                      "1 元 = 1 测试点 = 10 测试 ISC",
-                      "¥1 = 1 test pt = 10 test ISC",
+                      "1 元 = 1 测试点",
+                      "¥1 = 1 test point",
                     )}
                   </p>
                 </section>
@@ -394,12 +396,19 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
                       {t("游戏商店", "Game store")}
                       <small>
                         {t(
-                          "Metal Max · 兑换测试 ISC",
-                          "Metal Max · Exchange for test ISC",
+                          "Metal Max · 1 点兑换 10 测试 ISC",
+                          "Metal Max · 10 test ISC per point",
                         )}
                       </small>
                     </span>
                     <ChevronRight />
+                  </a>
+                  <a href="#diamonds">
+                    <Gamepad2/>
+                    <span>{t("掼蛋 · 兑换钻石","Guandan · Diamonds")}
+                      <small>{t("1 点兑换 ","Per point · ")}{wallet.diamond_rate}{t(" 颗测试钻石"," test diamonds")}</small>
+                    </span>
+                    <ChevronRight/>
                   </a>
                 </section>
               </div>

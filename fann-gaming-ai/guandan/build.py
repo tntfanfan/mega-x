@@ -31,6 +31,28 @@ def hosted(path):
         text = text.replace("退出登录", "返回商店").replace(
             "本机测试账号", "Mega X 测试账号"
         )
+        locked = "locked('diamonds','sky','','钻石充值')"
+        if locked not in text or "case 'wallet':{" not in text:
+            raise ValueError("Guandan wallet changed")
+        text = text.replace(
+            locked, "button('megaxDiamonds','Mega X 点数兑换钻石','sky')"
+        )
+        text = text.replace(
+            "case 'wallet':{",
+            """case 'megaxDiamonds':
+      close()
+      if(parent===window)window.open('/store-test/zh/fann-gaming-ai/#diamonds','_blank','noopener')
+      else parent.postMessage('guandan:diamonds',location.origin)
+      break
+    case 'wallet':{""",
+        )
+    if path.name == "app.mjs":
+        text += """
+// Do not trust a client-supplied amount. Fetch the authoritative game snapshot.
+window.addEventListener('message',event=>{
+  if(event.source===parent&&event.origin===location.origin&&event.data==='guandan:refresh')sync()
+})
+"""
     text = URL.sub(PREFIX, text)
     text = text.replace('href="/"', f'href="{PREFIX}"')
     for action in ("assign", "replace"):
@@ -55,6 +77,7 @@ def build(out):
         (SERVER / "config.json", "guandan-server/config.json"),
         (SERVER / "tools/local_mysql.py", "guandan-server/tools/local_mysql.py"),
         (HERE / "serve.py", "guandan-server/serve.py"),
+        (HERE.parent / "diamonds.py", "guandan-server/diamonds.py"),
     ]
     for group, glob in [("game_server", "*.py"), ("data", "*.json")]:
         files.extend(

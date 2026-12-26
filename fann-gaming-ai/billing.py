@@ -10,6 +10,7 @@ from typing import Literal
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+from diamonds import DIAMONDS_PER_POINT, MAX_POINTS, player_id
 
 
 class RequestKey(BaseModel):
@@ -31,6 +32,10 @@ class Decision(BaseModel):
 
 class SummaryTask(RequestKey):
     text: str = Field(min_length=1, max_length=700)
+
+
+class DiamondOrder(RequestKey):
+    points: int = Field(ge=1, le=MAX_POINTS)
 
 
 class SandboxCashier:
@@ -93,6 +98,13 @@ class SandboxBilling:
                     account TEXT, request_id TEXT, digest TEXT NOT NULL,
                     points INTEGER NOT NULL CHECK(points>0), created REAL NOT NULL,
                     PRIMARY KEY(account,request_id));
+                CREATE TABLE IF NOT EXISTS test_guandan (
+                    id TEXT PRIMARY KEY, account TEXT NOT NULL, request_id TEXT NOT NULL,
+                    points INTEGER NOT NULL CHECK(points>0), diamonds INTEGER NOT NULL CHECK(diamonds>0),
+                    created REAL NOT NULL, checked REAL NOT NULL DEFAULT 0,
+                    delivered REAL, UNIQUE(account,request_id));
+                CREATE UNIQUE INDEX IF NOT EXISTS one_delivery ON test_guandan(account)
+                    WHERE delivered IS NULL;
             """)
 
     @staticmethod
@@ -120,9 +132,12 @@ class SandboxBilling:
             FROM test_topups WHERE account=?
             UNION ALL SELECT 'ai',request_id,-points,'paid',created,NULL,'' FROM test_ai_usage WHERE account=?
             UNION ALL SELECT game,request_id,-points,'paid',created,NULL,name FROM test_orders WHERE account=?
+            UNION ALL SELECT 'guandan',id,-points,
+                CASE WHEN delivered IS NULL THEN 'delivering' ELSE 'paid' END,
+                created,NULL,diamonds FROM test_guandan WHERE account=?
             ORDER BY stamp DESC, id LIMIT 25
         """,
-            (uid, uid, uid),
+            (uid, uid, uid, uid),
         ).fetchall()
         pending = db.execute(
             """SELECT id,channel AS kind,yuan AS points,expires FROM test_topups
@@ -134,9 +149,82 @@ class SandboxBilling:
             account=uid,
             points=points,
             ai_cost=cls.AI_COST,
+            diamond_rate=DIAMONDS_PER_POINT,
             pending=dict(pending) if pending else None,
             history=[dict(r) for r in rows],
         )
+
+    def reserve_diamonds(self, uid, order):
+        """Persist the debit and the delivery request in one SQLite transaction."""
+        with self.wallet.database() as db:
+            now = self.begin(db, uid, order.account)
+            old = db.execute(
+                "SELECT * FROM test_guandan WHERE account=? AND request_id=?",
+                (uid, order.request_id),
+            ).fetchone()
+            if old:
+                if old["points"] != order.points:
+                    raise HTTPException(409, "订单点数已变更")
+                return dict(old)
+            if db.execute(
+                "SELECT 1 FROM test_guandan WHERE account=? AND delivered IS NULL",
+                (uid,),
+            ).fetchone():
+                raise HTTPException(409, "上一笔钻石仍在到账中，请稍后查看")
+            if not db.execute(
+                "UPDATE test_wallet SET points=points-? WHERE account=? AND points>=?",
+                (order.points, uid, order.points),
+            ).rowcount:
+                raise HTTPException(409, "可用测试点不足")
+            oid = secrets.token_hex(16)
+            db.execute(
+                """INSERT INTO test_guandan(id,account,request_id,points,diamonds,created)
+                        VALUES(?,?,?,?,?,?)""",
+                (
+                    oid,
+                    uid,
+                    order.request_id,
+                    order.points,
+                    order.points * DIAMONDS_PER_POINT,
+                    now,
+                ),
+            )
+            return dict(
+                db.execute("SELECT * FROM test_guandan WHERE id=?", (oid,)).fetchone()
+            )
+
+    def pending_diamonds(self):
+        with self.wallet.database() as db:
+            rows = db.execute("""SELECT * FROM test_guandan WHERE delivered IS NULL
+                ORDER BY checked,created LIMIT 12""").fetchall()
+            db.executemany(
+                "UPDATE test_guandan SET checked=? WHERE id=?",
+                [(time.time(), r["id"]) for r in rows],
+            )
+            return [dict(r) for r in rows]
+
+    def confirm_diamonds(self, row, receipt):
+        if receipt != dict(
+            id=row["id"], player=player_id(row["account"]), diamonds=row["diamonds"]
+        ):
+            raise ValueError("Guandan receipt mismatch")
+        with self.wallet.database() as db:
+            db.execute(
+                """UPDATE test_guandan SET delivered=?
+                    WHERE id=? AND account=? AND diamonds=? AND delivered IS NULL""",
+                (time.time(), row["id"], row["account"], row["diamonds"]),
+            )
+
+    def diamond_status(self, uid, request_id=None):
+        with self.wallet.database() as db:
+            self.begin(db, uid, uid)
+            sql = "SELECT request_id,points,diamonds,delivered FROM test_guandan WHERE account=?"
+            row = (
+                db.execute(sql + " AND request_id=?", (uid, request_id))
+                if request_id
+                else db.execute(sql + " AND delivered IS NULL", (uid,))
+            ).fetchone()
+            return dict(self.snapshot(db, uid), delivery=dict(row) if row else None)
 
     def view(self, uid):
         with self.wallet.database() as db:

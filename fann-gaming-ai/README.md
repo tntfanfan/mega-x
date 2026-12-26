@@ -38,9 +38,10 @@ local.py 只监听 127.0.0.1。运营接口没有正式角色鉴权，禁止将�
 1. 用官网账号打开[测试钱包](https://180.184.177.162/store-test/zh/fann-gaming-ai/#wallet)。首次访问测试钱包会得到 100 个测试点，已有账号保留原测试余额。选择微信支付或支付宝，输入 1 到 1000 的整数金额。模拟收银台不会调用商户接口、展示收款码或产生真实扣款。
 2. 确认模拟付款后每元增加 1 个测试点。待付款订单会保留 15 分钟，同一账号一次只能有一笔，可刷新恢复或取消。服务端生成并校验模拟回执，同一事务内完成入账与订单状态更新。重复确认不会重复入账。
 3. 在 [AI Native 测试页](https://180.184.177.162/store-test/zh/fann-gaming-ai/#ai-native) 提取一句摘要。每次成功扣 1 个测试点，原文不入库，不调用付费模型或正式工作台。
-4. 在[游戏兑换](https://180.184.177.162/store-test/zh/fann-gaming-ai/#exchange)选择已有角色。每个测试点兑换 10 测试 ISC。回到钱包可核对充值、摘要任务和游戏兑换的最近 25 条记录。
+4. 在 [Metal Max 兑换页](https://180.184.177.162/store-test/zh/fann-gaming-ai/#exchange)选择已有角色。每个测试点兑换 10 测试 ISC。
+5. 在[掼蛋兑换页](https://180.184.177.162/store-test/zh/fann-gaming-ai/#diamonds)输入要使用的测试点，核对当前账号并确认。每点增加 100 颗测试钻石，金蛋余额不变。也可从掼蛋大厅点击钻石旁的加号，再点「Mega X 点数兑换钻石」。回到钱包可核对充值、摘要任务和游戏兑换的最近 25 条记录。
 
-测试服务额外包含 billing.py。它与 exchange.py 共用 credits.sqlite，禁止将模拟付款连接到任何正式账本。部署前备份测试站和 SQLite，先同步 Python 文件与带哈希的静态资源，再重启测试容器，确认未登录访问 /store-test/store-api/billing 返回 401 后更新两个语言的测试入口。回退保留现有账本，不覆盖之后产生的用户记录。
+测试服务需同步 billing.py 和 diamonds.py。billing.py 与 exchange.py 共用 credits.sqlite，禁止将模拟付款连接到任何正式账本。部署前备份测试站和 SQLite，按[掼蛋接入说明](guandan/README.md)配置发钻服务。先同步 Python 文件与带哈希的静态资源，再重启测试容器，确认未登录访问 /store-test/store-api/billing 返回 401 后更新两个语言的测试入口。回退保留现有账本，不覆盖之后产生的用户记录。
 
 ### 构建与验证
 

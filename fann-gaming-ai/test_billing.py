@@ -9,7 +9,8 @@ import sqlite3
 
 from fastapi import HTTPException
 from pydantic import ValidationError
-from billing import SandboxBilling, Decision, SummaryTask, TopUp
+from billing import SandboxBilling, Decision, DiamondOrder, SummaryTask, TopUp
+from diamonds import player_id
 from exchange import TestWallet, Order
 
 
@@ -34,6 +35,57 @@ class BillingTest(unittest.TestCase):
 
     def create(self):
         return self.bill.create("a", self.order)["order_id"]
+
+    def test_diamond_amount_and_owner_checked_before_debit(self):
+        data = dict(account="a", request_id="x" * 16, points=1)
+        for points in (0, -1, True, 1.1, "1", 1001):
+            with self.assertRaises(ValidationError):
+                DiamondOrder(**dict(data, points=points))
+        for extra in (dict(diamonds=999), dict(player="b")):
+            with self.assertRaises(ValidationError):
+                DiamondOrder(**data, **extra)
+        for change in (dict(account="b"), dict(points=101)):
+            with self.assertRaises(HTTPException) as exc:
+                self.bill.reserve_diamonds("a", DiamondOrder(**dict(data, **change)))
+            self.assertEqual(exc.exception.status_code, 409)
+        self.assertEqual(self.bill.view("a")["points"], 100)
+        self.assertEqual(self.bill.pending_diamonds(), [])
+
+    def test_diamond_retry_preserves_one_debit_and_one_delivery(self):
+        order = DiamondOrder(account="a", request_id="x" * 16, points=2)
+        with ThreadPoolExecutor(4) as pool:
+            rows = list(
+                pool.map(lambda _: self.bill.reserve_diamonds("a", order), range(4))
+            )
+        self.assertEqual(len({row["id"] for row in rows}), 1)
+        self.assertEqual(rows[0]["diamonds"], 200)
+        self.assertEqual(self.wallet.view("a", "metal-max")["points"], 98)
+        for change in (dict(points=1), dict(request_id="y" * 16)):
+            with self.assertRaises(HTTPException):
+                self.bill.reserve_diamonds("a", order.model_copy(update=change))
+        self.assertIsNone(self.bill.diamond_status("b", order.request_id)["delivery"])
+        restored = SandboxBilling(TestWallet(self.path))
+        (row,) = restored.pending_diamonds()
+        receipt = dict(id=row["id"], player=player_id("a"), diamonds=200)
+        for change in (
+            dict(id="other"),
+            dict(player=player_id("b")),
+            dict(diamonds=100),
+        ):
+            with self.assertRaises(ValueError):
+                restored.confirm_diamonds(row, dict(receipt, **change))
+        self.assertEqual(restored.view("a")["history"][0]["state"], "delivering")
+        restored.confirm_diamonds(row, receipt)
+        restored.confirm_diamonds(row, receipt)
+        self.assertTrue(restored.reserve_diamonds("a", order)["delivered"])
+        self.assertEqual(restored.pending_diamonds(), [])
+        view = restored.diamond_status("a", order.request_id)
+        self.assertEqual(view["points"], 98)
+        self.assertEqual(view["delivery"]["diamonds"], 200)
+        (record,) = view["history"]
+        self.assertEqual(
+            (record["state"], record["points"], record["target"]), ("paid", -2, 200)
+        )
 
     def test_both_channels_and_both_consumers(self):
         self.assertEqual(self.wallet.view("a", "metal-max")["points"], 100)
