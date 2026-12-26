@@ -2,10 +2,10 @@
 
 ## 检出和构建
 
-从 lgh 根目录检出两个独立 Git 子模块。客户端位于 frontend/guandan，服务端位于 backend/guandan-server。两个仓库的 main 分支均来自 202.108.31.39:8086 下的 lgh 组，实际版本以父仓库固定的提交为准。
+从 lgh 根目录检出两个独立 Git 子模块。客户端位于 `frontend/phaser3/guandan`，服务端位于 `backend/guandan-server`。两个仓库的 main 分支均来自 202.108.31.39:8086 下的 lgh 组，实际版本以父仓库固定的提交为准。
 
 ```powershell
-git -C frontend submodule update --init -- guandan
+git -C frontend submodule update --init -- phaser3/guandan
 git -C backend submodule update --init -- guandan-server
 Set-Location frontend/mega-x
 python -X utf8 fann-gaming-ai/guandan/build.py

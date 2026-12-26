@@ -8,7 +8,7 @@ import tarfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-CLIENT = ROOT / "frontend/guandan/public"
+CLIENT = ROOT / "frontend/phaser3/guandan/public"
 SERVER = ROOT / "backend/guandan-server"
 PREFIX = "/store-test/guandan/"
 OUTPUT = HERE.parents[1] / ".cache/guandan"
@@ -93,7 +93,7 @@ def build(out):
         not (CLIENT / "index.html").is_file()
         or not (CLIENT / "skin/layouts.json").is_file()
     ):
-        raise ValueError("Initialize frontend/guandan first")
+        raise ValueError(f"Initialize {CLIENT.parent.relative_to(ROOT).as_posix()} first")
     with tarfile.open(out / "guandan.tgz", "w:gz", compresslevel=2) as tar:
         for src, key in files:
             dst = app / key
