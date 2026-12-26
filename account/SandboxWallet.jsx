@@ -205,7 +205,7 @@ function Activity({ wallet, t, names, english }) {
           <summary>
             <span>
               {names[row.kind] || row.kind}
-              {row.target && " · " + row.target + (row.kind === "guandan" ? " ♦" : "")}
+              {row.target && " · " + row.target + (row.kind === "guandan" ? " ♦" : row.kind === "wyqxx" ? t(" 仙玉"," jade") : "")}
               <small>
                 {new Date(row.stamp * 1000).toLocaleString(
                   english ? "en-GB" : "zh-CN",
@@ -252,6 +252,7 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
     ai: t("AI Native · 摘要", "AI Native · Summary"),
     "metal-max": "Metal Max",
     guandan: t("掼蛋","Guandan"),
+    wyqxx: t("我要去修行","Cultivation Journey"),
   };
   function accept(data) {
     if (data?.test !== true || data.account !== user.id) {
@@ -410,6 +411,13 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
                     </span>
                     <ChevronRight/>
                   </a>
+                  {wallet.jade_rate && <a href="#jade">
+                    <Gamepad2/>
+                    <span>{t("我要去修行 · 兑换仙玉","Cultivation Journey · Jade")}
+                      <small>{t("1 点兑换 ","Per point · ")}{wallet.jade_rate}{t(" 测试仙玉"," test jade")}</small>
+                    </span>
+                    <ChevronRight/>
+                  </a>}
                 </section>
               </div>
               <section className="mxBox mxAction" aria-busy={busy}>

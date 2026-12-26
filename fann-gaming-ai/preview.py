@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -18,7 +18,8 @@ from websockets.asyncio.client import connect
 from billing import Decision, DiamondOrder, SandboxBilling, SummaryTask, TopUp
 from diamonds import player_id
 from exchange import Order, TestWallet
-from games import MEGA, METAL_MAX, guandan, metal_max, offline, online, seed
+from games import MEGA, METAL_MAX, guandan, metal_max, offline, online, seed, wyqxx
+from cultivation import Cultivation, JadeOrder, Progress
 
 DIAMOND_SOCKET = Path(os.environ["FANN_DATA"]) / "guandan" / "credit.sock"
 
@@ -72,6 +73,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["180.184.177.162"])
 wallet = TestWallet(Path(os.environ["FANN_DATA"]) / "credits.sqlite")
 billing = SandboxBilling(wallet)
+sects = Cultivation(billing, os.environ.get("FANN_WYQXX", Path(__file__).parent))
 COOKIE = "phyntom_session"
 # This preview runs one Uvicorn worker. Events contain no identity or balance.
 # Every snapshot still requires a current session and an account match.
@@ -94,13 +96,21 @@ async def protect(request: Request, call_next):
         + METAL_MAX
         + "; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
     )
+    if request.url.path == "/store-api/wyqxx/play":
+        res.headers["Content-Security-Policy"] = (
+            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+            "img-src data:; font-src data:; connect-src 'self'; frame-ancestors 'self'; "
+            "base-uri 'none'; form-action 'none'"
+        )
     return res
 
 
 @app.get("/store-api/catalog")
-def catalog(guandan_client: bool = False):
+def catalog(guandan_client: bool = False, wyqxx_client: bool = False):
     # Only the test build opts in. The public storefront keeps its existing catalog.
     tables = [guandan()] if guandan_client else []
+    if wyqxx_client and sects.client.is_file() and sects.rules.is_file():
+        tables.append(wyqxx())
     return dict(
         games=[metal_max(), *tables, *seed], identity=True, metal=METAL_MAX, files={}
     )
@@ -164,6 +174,37 @@ def notify(uid):
 @app.get("/store-api/billing")
 def balance(uid: str = Depends(account)):
     return billing.view(uid)
+
+
+@app.get("/store-api/wyqxx/play")
+def wyqxx_client(uid: str = Depends(account)):
+    if not sects.client.is_file():
+        raise HTTPException(503, "试玩服务尚未就绪")
+    return FileResponse(
+        sects.client, media_type="text/html", headers={"Content-Encoding": "gzip"}
+    )
+
+
+@app.get("/store-api/wyqxx/state")
+def cultivation_state(uid: str = Depends(account)):
+    return sects.state(uid)
+
+
+@app.post("/store-api/wyqxx/save")
+def save_sect(update: Progress, uid: str = Depends(account)):
+    return sects.state(uid, update)
+
+
+@app.get("/store-api/billing/wyqxx")
+def jade_balance(request_id: str | None = None, uid: str = Depends(account)):
+    return sects.jade(uid, request_id)
+
+
+@app.post("/store-api/billing/wyqxx")
+async def jade_exchange(order: JadeOrder, uid: str = Depends(account)):
+    result = await run_in_threadpool(sects.jade, uid, order.request_id, order)
+    notify(uid)
+    return result
 
 
 @app.get("/store-api/billing/guandan")

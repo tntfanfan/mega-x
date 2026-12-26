@@ -1159,6 +1159,19 @@ form input[type="file"] {
 
 .mxWallet { color: var(--lime); font-size: 14px; justify-self: start; }
 .gdArt { background: #092e33; }
+.wyArt { background: #3a564c; }
+.wyArt img:first-child { object-position: center 52%; }
+.wyArt img.wyTitle { object-fit: contain; width: 60%; height: 58%; inset: 19% 20% auto; object-position: center; }
+.hero .wyArt img.wyTitle { inset: 16% 6% auto auto; width: 42%; }
+.sectRunner { position: relative; background:#172723; }
+.sectRunner iframe { background:#253d33; }
+.sectLoading { position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:#fff7d1; background:#173127e8; padding:12px 18px; border-radius:12px; pointer-events:none; white-space:nowrap; }
+@media (max-width:680px) {
+  .hero .wyArt img.wyTitle { inset: 6% 16% auto; width:68%; height:34%; }
+  .sectRunner header { padding:8px; gap:10px; }
+  .sectRunner header b { font-size:13px; }
+  .sectRunner header button { white-space:nowrap; }
+}
 .gdArt img { object-position: 83% center; }
 .hero .gdArt img { object-fit: contain; object-position: 98% center; }
 @media (max-width:680px) {

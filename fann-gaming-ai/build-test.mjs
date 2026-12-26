@@ -1,5 +1,6 @@
 import { build } from "vite";
 import { readFile, writeFile, copyFile, mkdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
 const outDir = "node_modules/.fann-test";
 await build({
   configFile: false,
@@ -14,6 +15,13 @@ await build({
   },
 });
 await mkdir(outDir + "/zh/fann-gaming-ai", { recursive: true });
+// The authenticated game and replay rules stay outside the public site.
+const wy = ".cache/wyqxx/build";
+if (existsSync(wy + "/wyqxx.html.gz")) {
+  for (const art of ["wyqxx-login.png","wyqxx-title.png"]) {
+    await copyFile(wy + "/" + art, outDir + "/assets/" + art);
+  }
+}
 const entry = outDir + "/fann-gaming-ai/index.html";
 const page = (await readFile(entry, "utf8")).replace(
   "<head>",

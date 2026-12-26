@@ -118,6 +118,11 @@ async function api(url, data) {
 const log = (g, a) =>
   !hosted && api("event/" + g.id + "/" + a, {}).catch(() => {});
 function Art({ g }) {
+  if (g.id === "wyqxx")
+    return <div className="art wyArt">
+      <img alt="" draggable="false" src={g.cover}/>
+      <img alt="" draggable="false" className="wyTitle" src="/store-test/assets/wyqxx-title.png"/>
+    </div>;
   if (g.id === "guandan")
     return <div className="art gdArt"><img alt="" draggable="false" src={guandanArt}/></div>;
   if (g.cover === "/assets/metal-nebula.png")
@@ -191,7 +196,7 @@ function PlayLink({ g }) {
           {t("开始游戏", "Start game")}
           <ExternalLink size={15} />
         </>
-      ) : ["metal-max", "guandan"].includes(g.id) ? (
+      ) : ["metal-max", "guandan", "wyqxx"].includes(g.id) ? (
         t("开始游戏", "Start game")
       ) : (
         t("立即游玩", "Play now")
@@ -755,6 +760,8 @@ function Runner({ g, user }) {
     [err, fail] = useState("");
   const linked = hosted && g.id === "metal-max" && g.web === metalOrigin;
   const table = hosted && g.id === "guandan" && g.web === "/store-test/guandan/";
+  const sect = testSite && g.id === "wyqxx" && g.web === "/store-test/store-api/wyqxx/play";
+  const [loading, setLoading] = useState(sect);
   const [diamonds, showDiamonds] = useState(false);
   const sandbox = linked && storeApi === "/store-test";
   const [role, setRole] = useState("");
@@ -783,6 +790,13 @@ function Runner({ g, user }) {
       .catch(() => false);
     const ready = async (e) => {
       if (!live || e.source !== target.contentWindow) return;
+      if (sect && e.origin === location.origin) {
+        if (e.data === "wyqxx:jade") showDiamonds(true);
+        if (e.data === "wyqxx:exit") location.hash = "game/wyqxx";
+        if (e.data === "wyqxx:ready") {sent=true;setLoading(false);}
+        if (e.data === "wyqxx:stopped") {sent=true;setLoading(false); fail(t("存档或账号已变化，请重新载入。","Your save or account changed. Please reload."));}
+        return;
+      }
       if (table && e.origin === location.origin) {
         if (e.data === "guandan:diamonds") showDiamonds(true);
         if (e.data === "guandan:exit") location.hash = "game/guandan";
@@ -844,7 +858,7 @@ function Runner({ g, user }) {
       }
     };
     const timeout =
-      linked &&
+      (linked || sect) &&
       setTimeout(() => {
         if (!sent)
           fail(t("游戏加载超时，请重试", "The game timed out. Please retry."));
@@ -858,13 +872,21 @@ function Runner({ g, user }) {
     };
   }, [reload, src, user]);
   return (
-    <div className={sandbox ? "runner testRunner" : "runner"}>
+    <div className={sandbox ? "runner testRunner" : sect ? "runner sectRunner" : "runner"}>
       <header>
-        <a href={"#game/" + g.id}>
+        <a href={"#game/" + g.id} onClick={e=>{
+          if (sect && !loading && !err) {
+            e.preventDefault();
+            frame.current.contentWindow.postMessage("wyqxx:leave",location.origin);
+          }
+        }}>
           <ArrowLeft />
           {t("返回", "Back")}
         </a>
         <b>{label(g)}</b>
+        {sect && <button className="walletLink" onClick={()=>showDiamonds(true)}>
+          <WalletCards size={17}/>{t("兑换仙玉","Jade")}
+        </button>}
         {table && <button className="walletLink" onClick={()=>showDiamonds(true)}>
           <WalletCards size={17}/>{t("兑换钻石","Diamonds")}
         </button>}
@@ -878,6 +900,7 @@ function Runner({ g, user }) {
           onClick={() => {
             fail("");
             setRole("");
+            if (sect) setLoading(true);
             set(reload + 1);
           }}
         >
@@ -897,14 +920,15 @@ function Runner({ g, user }) {
           title={t("全屏", "Fullscreen")}
           onClick={() => document.fullscreenElement
             ? document.exitFullscreen?.()
-            : (sandbox || table ? frame.current.parentElement : frame.current).requestFullscreen?.()}
+            : (sandbox || table || sect ? frame.current.parentElement : frame.current).requestFullscreen?.()}
         >
           <Maximize />
         </button>
       </header>
-      {table && diamonds && <Modal close={()=>showDiamonds(false)}>
-        <Diamonds {...{user,t,api,home}} close={()=>showDiamonds(false)}
-          onPaid={()=>frame.current?.contentWindow?.postMessage("guandan:refresh",location.origin)}/>
+      {sect && loading && !err && <div className="sectLoading" role="status">{t("正在载入宗门…","Loading your sect…")}</div>}
+      {(table || sect) && diamonds && <Modal close={()=>showDiamonds(false)}>
+        <Diamonds {...{user,t,api,home}} jade={sect} close={()=>showDiamonds(false)}
+          onPaid={()=>frame.current?.contentWindow?.postMessage(sect?"wyqxx:refresh":"guandan:refresh",location.origin)}/>
       </Modal>}
       {err && (
         <div className="empty" role="alert">
@@ -915,6 +939,13 @@ function Runner({ g, user }) {
         </div>
       )}
       <iframe
+        onLoad={e=>{
+          if (!sect || !e.currentTarget.getAttribute("src")) return;
+          const doc=e.currentTarget.contentDocument;
+          if (doc?.URL!=="about:blank" && !doc?.getElementById("world")){
+            fail(t("暂时无法进入宗门，请检查登录状态后重试。","Unable to load. Check your session and retry."));
+          }
+        }}
         hidden={!!err}
         ref={frame}
         key={reload}
@@ -993,16 +1024,16 @@ function Store({ data }) {
     document.title = (g ? label(g) : views[v] || "Store") + " · FannX Games";
   }, [route]);
   useEffect(() => {
-    if ((v !== "exchange" && !(testSite && v === "diamonds")) || user === undefined) return;
+    if ((v !== "exchange" && !(testSite && ["diamonds","jade"].includes(v))) || user === undefined) return;
     if (user) {
-      const gd = v === "diamonds";
-      history.replaceState(null, "", gd ? home+"#game/guandan" : home);
-      nav(gd ? "game/guandan" : "store");
-      open(gd ? "diamonds" : "wallet");
+      const target = v==="jade" ? "game/wyqxx" : v==="diamonds" ? "game/guandan" : "";
+      history.replaceState(null, "", target ? home+"#"+target : home);
+      nav(target || "store");
+      open(target ? v : "wallet");
     }
   }, [v, user]);
   if (hosted && v === "exchange" && user === null) return <GoToAccount />;
-  if (testSite && v === "diamonds" && user === null) return <GoToAccount />;
+  if (testSite && ["diamonds","jade"].includes(v) && user === null) return <GoToAccount />;
   if (testSite && (v === "wallet" || v === "ai-native")) {
     if (user === null) return <GoToAccount />;
     const loading = <div className="empty">{t("正在连接钱包…", "Loading wallet…")}</div>;
@@ -1014,7 +1045,7 @@ function Store({ data }) {
   if (v === "play" && g && playable(g) && !g.external) {
     if (user === undefined)
       return <div className="empty">{t("正在连接…", "Connecting…")}</div>;
-    if (hosted && ["metal-max","guandan"].includes(g.id) && !user)
+    if (hosted && ["metal-max","guandan","wyqxx"].includes(g.id) && !user)
       return <GoToAccount />;
     if (g.id === "metal-max" && !user)
       return (
@@ -1068,6 +1099,11 @@ function Store({ data }) {
     return (
       <div className="actions">
         <PlayLink g={i} />
+        {testSite && i.id === "wyqxx" && (
+          <a className="secondary coinAction" href="#jade">
+            <WalletCards size={18}/>{t("兑换仙玉","Jade")}
+          </a>
+        )}
         {testSite && i.id === "guandan" && (
           <a className="secondary coinAction" href="#diamonds">
             <WalletCards size={18}/>{t("兑换钻石","Diamonds")}
@@ -1256,8 +1292,8 @@ function Store({ data }) {
               </div>
               <div>
                 <small>
-                  {isDemo(g)
-                    ? "FannX Arcade · " + t("试玩版", "Demo")
+                  {isDemo(g) || g.id==="wyqxx"
+                    ? (g.id==="wyqxx" ? "FannX Games · " : "FannX Arcade · ") + t("试玩版", "Demo")
                     : "FannX Games"}
                   {" · "}{g.id === "metal-max" ? "Live" : "v" + g.version}
                 </small>
@@ -1296,6 +1332,8 @@ function Store({ data }) {
                       "本地街机试玩，封面为概念美术。支持触摸和鼠标操作，进入后可查看玩法。",
                       "Arcade demo with concept cover art. Touch and mouse controls. Instructions inside.",
                     )
+                  : g.id === "wyqxx"
+                    ? t("竖屏网页试玩，每个 Mega X 账号可建一个宗门，自动保存修行进度。1 个测试点兑换 10 仙玉，通关锁妖塔后可用于扫荡。仅限测试服。","Portrait web trial in Chinese. One sect and cloud save per Mega X account. Exchange 1 test point for 10 jade to sweep cleared tower floors.")
                   : g.id === "guandan"
                     ? t(
                         "使用 Mega X 账号直登，手机建议横屏。1 个测试点兑换 100 颗测试钻石，不扣正式余额。",
@@ -1435,9 +1473,9 @@ function Store({ data }) {
           </a>
         )}
       </footer>
-      {modal === "diamonds" && user ? (
+      {(modal === "diamonds" || modal === "jade") && user ? (
         <Modal close={()=>open(null)}>
-          <Diamonds {...{user,t,api,home}} close={()=>open(null)}/>
+          <Diamonds {...{user,t,api,home}} jade={modal==="jade"} close={()=>open(null)}/>
         </Modal>
       ) : modal === "wallet" && user ? (
         <Wallet
@@ -1671,7 +1709,7 @@ function App() {
   const [data, set] = useState(null),
     [err, fail] = useState(false);
   async function reload() {
-    set(await api("catalog" + (admin ? "?admin=true" : testSite ? "?guandan_client=1" : "")));
+    set(await api("catalog" + (admin ? "?admin=true" : testSite ? "?guandan_client=1&wyqxx_client=1" : "")));
   }
   useEffect(() => {
     reload().catch(() => fail(true));

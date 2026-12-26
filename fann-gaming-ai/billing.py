@@ -12,6 +12,8 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from diamonds import DIAMONDS_PER_POINT, MAX_POINTS, player_id
 
+JADE_PER_POINT = 10
+
 
 class RequestKey(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
@@ -105,6 +107,14 @@ class SandboxBilling:
                     delivered REAL, UNIQUE(account,request_id));
                 CREATE UNIQUE INDEX IF NOT EXISTS one_delivery ON test_guandan(account)
                     WHERE delivered IS NULL;
+                CREATE TABLE IF NOT EXISTS test_wyqxx_orders (
+                    account TEXT NOT NULL, request_id TEXT NOT NULL, created REAL NOT NULL,
+                    points INTEGER NOT NULL CHECK(points>0), jade INTEGER NOT NULL CHECK(jade>0),
+                    PRIMARY KEY(account,request_id));
+                CREATE TABLE IF NOT EXISTS test_wyqxx_save (
+                    account TEXT PRIMARY KEY, revision INTEGER NOT NULL, game TEXT NOT NULL,
+                    spent INTEGER NOT NULL CHECK(spent>=0), created REAL NOT NULL,
+                    last_update TEXT NOT NULL);
             """)
 
     @staticmethod
@@ -135,9 +145,11 @@ class SandboxBilling:
             UNION ALL SELECT 'guandan',id,-points,
                 CASE WHEN delivered IS NULL THEN 'delivering' ELSE 'paid' END,
                 created,NULL,diamonds FROM test_guandan WHERE account=?
+            UNION ALL SELECT 'wyqxx',request_id,-points,'paid',created,NULL,jade
+                FROM test_wyqxx_orders WHERE account=?
             ORDER BY stamp DESC, id LIMIT 25
         """,
-            (uid, uid, uid, uid),
+            (uid, uid, uid, uid, uid),
         ).fetchall()
         pending = db.execute(
             """SELECT id,channel AS kind,yuan AS points,expires FROM test_topups
@@ -150,6 +162,7 @@ class SandboxBilling:
             points=points,
             ai_cost=cls.AI_COST,
             diamond_rate=DIAMONDS_PER_POINT,
+            jade_rate=JADE_PER_POINT,
             pending=dict(pending) if pending else None,
             history=[dict(r) for r in rows],
         )

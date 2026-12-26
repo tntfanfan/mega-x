@@ -21,6 +21,8 @@ local.py 只监听 127.0.0.1。运营接口没有正式角色鉴权，禁止将�
 
 ## 官网同域测试
 
+[我要去修行](https://180.184.177.162/store-test/zh/fann-gaming-ai/#game/wyqxx)提供竖屏网页试玩，登录 Mega X 后可创建宗门，进度按账号保存。每个测试点兑换 10 仙玉。构建、试玩限制和验收流程见[修行接入说明](wyqxx/README.md)。
+
 掼蛋的[详情页](https://180.184.177.162/store-test/zh/fann-gaming-ai/#game/guandan)和[开始游戏](https://180.184.177.162/store-test/zh/fann-gaming-ai/#play/guandan)在测试商店可用。使用官网账号进入，支持电脑和手机横屏。游戏自带的金蛋、钻石和练习存档仅存在于独立的掼蛋测试库中。子模块和服务的构建、验收、回退见[掼蛋接入说明](guandan/README.md)。
 
 - [官网测试商店](https://180.184.177.162/store-test/zh/fann-gaming-ai/) 提供固定目录、在线试玩、离线包、模拟充值和测试兑换。没有管理、上传或注册测试身份的接口。

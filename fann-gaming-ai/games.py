@@ -15,6 +15,17 @@ MEGA = "https://180.184.177.162"
 METAL_MAX = MEGA + ":8443"
 
 
+def wyqxx():
+    return dict(
+        id="wyqxx", name="我要去修行", en="Cultivation Journey",
+        genre="修仙 · 宗门养成", genreEn="Cultivation · RPG",
+        desc="从仙历元年开宗立派，收徒、炼丹、闯锁妖塔。竖屏网页试玩，进度跟随 Mega X 账号。",
+        descEn="Found a sect, train disciples and climb the Demon Tower. Portrait web trial in Chinese, with Mega X cloud saves.",
+        cover="/store-test/assets/wyqxx-login.png", web="/store-test/store-api/wyqxx/play",
+        mobile=True, published=True, version="0.0.1689 · Web",
+    )
+
+
 def guandan(local=False):
     return dict(
         id="guandan", name="掼蛋", en="Guandan",

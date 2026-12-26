@@ -2,8 +2,17 @@ import React, { useEffect, useRef, useState } from "react";
 import { Gem } from "lucide-react";
 
 // Shared by the game runner and its store detail page.
-export default function Diamonds({ user, t, api, home, close, onPaid }) {
-  const key = "guandan:order:" + user.id;
+export default function Diamonds({
+  user,
+  t,
+  api,
+  home,
+  close,
+  onPaid,
+  jade = false,
+}) {
+  const game = jade ? "wyqxx" : "guandan";
+  const key = game + ":order:" + user.id;
   const [data, set] = useState(null);
   const [amount, enter] = useState("1");
   const [order, review] = useState(null);
@@ -12,12 +21,16 @@ export default function Diamonds({ user, t, api, home, close, onPaid }) {
   const sending = useRef(false);
   const version = useRef(0);
   const paid = useRef(null);
-  const endpoint = "billing/guandan";
+  const endpoint = "billing/" + game;
+  const rate = jade ? data?.jade_rate : data?.diamond_rate;
+  const symbol = jade ? t("仙玉", "jade") : "♦";
   const delivery = data?.delivery;
   const points = /^[1-9][0-9]{0,3}$/.test(amount) ? Number(amount) : 0;
   const valid = data && points > 0 && points <= Math.min(data.points, 1000);
   const unit = t("测试点", "test pts");
-  const gem = t("测试钻石", "test diamonds");
+  const gem = jade
+    ? t("测试仙玉", "test jade")
+    : t("测试钻石", "test diamonds");
 
   function accept(info) {
     if (info.account !== user.id || info.test !== true)
@@ -93,7 +106,10 @@ export default function Diamonds({ user, t, api, home, close, onPaid }) {
           {t("仅限测试服 · 不扣正式余额", "TEST SERVER · NO LIVE CHARGE")}
         </small>
         <h2>
-          <Gem size={22} /> {t("掼蛋 · 兑换钻石", "Guandan · Diamonds")}
+          <Gem size={22} />{" "}
+          {jade
+            ? t("我要去修行 · 兑换仙玉", "Cultivation Journey · Jade")
+            : t("掼蛋 · 兑换钻石", "Guandan · Diamonds")}
         </h2>
         <p className="walletNote">
           {t("到账账号", "Recipient")}　{user.display_name || user.email}
@@ -105,8 +121,10 @@ export default function Diamonds({ user, t, api, home, close, onPaid }) {
               <strong>{data.points}</strong>
             </div>
             <div>
-              {t("每点可兑换", "Diamonds per point")}
-              <strong>{data.diamond_rate} ♦</strong>
+              {t("每点可兑换", "Per point")}
+              <strong>
+                {rate} {symbol}
+              </strong>
             </div>
           </div>
         )}
@@ -127,18 +145,21 @@ export default function Diamonds({ user, t, api, home, close, onPaid }) {
                 <div className="receipt">
                   <strong>
                     {delivery.delivered ? "+" : ""}
-                    {delivery.diamonds} {gem}
+                    {jade ? delivery.jade : delivery.diamonds} {gem}
                   </strong>
                   <p>
-                    {delivery.delivered
-                      ? t(
-                          "已发至当前账号的掼蛋钱包。",
-                          "Delivered to your Guandan wallet.",
-                        )
-                      : t(
-                          "已扣测试点，等待游戏确认到账。无需重复提交。",
-                          "Points debited. Waiting for game confirmation. No need to submit again.",
-                        )}
+                    {jade
+                      ? t("已到账，当前仙玉余额 ", "Delivered. Jade balance ") +
+                        data.jade
+                      : delivery.delivered
+                        ? t(
+                            "已发至当前账号的掼蛋钱包。",
+                            "Delivered to your Guandan wallet.",
+                          )
+                        : t(
+                            "已扣测试点，等待游戏确认到账。无需重复提交。",
+                            "Points debited. Waiting for game confirmation. No need to submit again.",
+                          )}
                   </p>
                 </div>
                 <button className="primary" onClick={close}>
@@ -150,8 +171,7 @@ export default function Diamonds({ user, t, api, home, close, onPaid }) {
                 <div className="summary">
                   {t("请确认兑换", "Confirm exchange")}
                   <strong>
-                    {order.points} {unit} → {order.points * data.diamond_rate}{" "}
-                    {gem}
+                    {order.points} {unit} → {order.points * rate} {gem}
                   </strong>
                 </div>
                 <button className="primary" disabled={busy} onClick={submit}>
@@ -184,7 +204,9 @@ export default function Diamonds({ user, t, api, home, close, onPaid }) {
                     maxLength={4}
                     onChange={(e) => enter(e.target.value)}
                   />
-                  <b>→ {points * data.diamond_rate} ♦</b>
+                  <b>
+                    → {points * rate} {symbol}
+                  </b>
                 </div>
                 <button
                   className="primary"
