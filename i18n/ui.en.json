@@ -2447,5 +2447,6 @@
   "等待服务就绪": "Waiting for services",
   "手动重启：容器重建中": "Manual restart: rebuilding workspace",
   "02 / 发布设置": "02 / Publication settings",
-  "我已核对以上正文和价格，确认有权向所有 Mega X 用户公开这些章节。": "I have reviewed the chapters and prices and confirm that I may publish them to all Mega X users."
+  "我已核对以上正文和价格，确认有权向所有 Mega X 用户公开这些章节。": "I have reviewed the chapters and prices and confirm that I may publish them to all Mega X users.",
+  "第{{v0}}集 {{v1}}点": "Episode {{v0}} · {{v1}} points"
 }
