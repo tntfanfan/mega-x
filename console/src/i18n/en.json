@@ -1368,5 +1368,7 @@
   "dept.dept-series.member.story-reviewer": "Story Reviewer",
   "dept.dept-series.member.continuity-reviewer": "Continuity Reviewer",
   "dept.dept-investment.name": "Equity research department",
-  "dept.dept-investment.desc": "Stock research, valuation, and risk reports"
+  "dept.dept-investment.desc": "Stock research, valuation, and risk reports",
+"dept.dept-memory.name": "Memory & Knowledge",
+"dept.dept-memory.desc": "Knowledge generation, retrieval, conversation memory, and evaluation"
 }

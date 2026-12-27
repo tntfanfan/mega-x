@@ -21,7 +21,7 @@ import { resolveDeptDisplay } from "../../lib/depts";
 import { companyScope, lineScope, type WorkspaceScope } from "../../lib/workspaceScope";
 import { ResearchChatPanel } from "../business/company/ResearchChatPanel";
 import DeptAppView from "./DeptAppView";
-import { GameChatPanel } from "./GameChatPanel";
+import { GameDepartmentPanel } from "./GameDepartmentPanel";
 
 export default function TenantChatView() {
   const { companyId, lineId } = useParams<{ companyId?: string; lineId?: string }>();
@@ -59,7 +59,7 @@ export default function TenantChatView() {
       <DeptBar scope={scope} depts={depts} current={current.id} locked={locked} onChoose={choose} />
       {hasNativeView(scope, current.id)
         ? current.id === "dept-game"
-          ? <GameChatPanel />
+          ? <GameDepartmentPanel creative={isAppDept(current)} />
           : <ResearchChatPanel company={tenant} page={params.get("page")} />
         : isAppDept(current)
           ? <DeptAppView key={current.id} deptId={current.id} />

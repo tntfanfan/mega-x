@@ -20,6 +20,7 @@ function useTenantChat(scope: WorkspaceScope, tenant: Company) {
   const navigate = useNavigate();
   const [selection, setSelection] = useState({ dept: params.get("dept") || "", session: params.get("session") || "" });
   useEffect(() => { if (params.has("dept")) setSelection({ dept: params.get("dept") || "", session: params.get("session") || "" }); }, [params.get("dept"), params.get("session")]);
+  const [appStatus, setAppStatus] = useState<{ dept: string; ready: boolean } | null>(null);
   const [depts, setDepts] = useState<DeptCatalogItem[]>([]);
   const [userId, setUserId] = useState("");
   const [sessions, setSessions] = useState<TryChatSession[]>([]);
@@ -163,7 +164,7 @@ function useTenantChat(scope: WorkspaceScope, tenant: Company) {
     finally { setCreatingSession(false); }
   };
   const draft = useMemo(() => ({ id: deptId, name: label.name, emoji: label.emoji } as BuilderDraft), [deptId, label.name, label.emoji]);
-  return { scope, draft, workspaceKey, sessionId, sessions, messages, onSend, onRecoverSubmission,
+  return { scope, appStatus, setAppStatus, selectedDept: params.get("dept") || selection.dept, draft, workspaceKey, sessionId, sessions, messages, onSend, onRecoverSubmission,
     onCancel: () => client.current?.cancel(), busy, ready, connectError, toolStatus,
     tenantState: tenant.state, startup: tenant.startup, deptsLoaded, userLoaded: !!userId, progress,
     retry: () => { setConnectedIdentity(""); setConnectError(null); setRetryAttempt(value => value + 1); },
@@ -173,7 +174,12 @@ function useTenantChat(scope: WorkspaceScope, tenant: Company) {
 }
 
 export function useTenantWorkspaceReady() {
-  return useContext(Context)?.ready ?? false;
+  const chat = useContext(Context);
+  return !!chat && chat.tenantState === "running" && (chat.appStatus?.dept === chat.selectedDept ? chat.appStatus.ready : chat.ready);
+}
+
+export function useReportDeptAppStatus() {
+  return useContext(Context)?.setAppStatus;
 }
 
 /** For the chat page's department bar: the dept last opened in this shell (any dept, app ones included) and whether the default chat is mid-turn. */

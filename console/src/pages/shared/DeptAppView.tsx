@@ -18,6 +18,8 @@ import { resolveDeptDisplay } from "../../lib/depts";
 import { companyScope, lineScope } from "../../lib/workspaceScope";
 import { WorkspaceAvailabilityGate } from "../../components/ui/WorkspaceAvailabilityGate";
 
+import { useReportDeptAppStatus } from "../../components/chat/TenantWorkspace";
+
 const RETRY_MS = 5000;
 
 type Probe = { kind: "checking" } | { kind: "up" } | { kind: "down"; status: number; message: string };
@@ -49,20 +51,23 @@ export default function DeptAppView({ deptId }: { deptId: string }) {
   const appBase = deptAppBase(scope, deptId);
   const App = appId ? appComponent(appId) : null;
   const [probe, setProbe] = useState<Probe>({ kind: "checking" });
+  const reportStatus = useReportDeptAppStatus();
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    setProbe({ kind: "checking" });
+    reportStatus?.({ dept: deptId, ready: false });
     if (!App || tenant.state !== "running") return;
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    api.get(`${appBase}/health`).then(() => { if (alive) setProbe({ kind: "up" }); }).catch(e => {
+    api.get(`${appBase}/health`).then(() => { if (alive) { setProbe({ kind: "up" }); reportStatus?.({ dept: deptId, ready: true }); } }).catch(e => {
       if (!alive) return;
       const status = e instanceof ApiError ? e.status : 0;
       setProbe({ kind: "down", status, message: apiErrorMessage(e, "部门应用暂时连不上") });
       if (status !== 404 && status !== 403) timer = setTimeout(() => setAttempt(n => n + 1), RETRY_MS);
     });
-    return () => { alive = false; if (timer) clearTimeout(timer); };
-  }, [App, appBase, tenant.state, attempt]);
+    return () => { alive = false; reportStatus?.(null); if (timer) clearTimeout(timer); };
+  }, [App, appBase, tenant.state, attempt, deptId, reportStatus]);
 
   if (!deptsLoaded) return <p className="p-6 text-sm text-muted">加载中…</p>;
   if (error) return <Notice title="加载部门失败" detail={apiErrorMessage(error)} onRetry={retry} />;

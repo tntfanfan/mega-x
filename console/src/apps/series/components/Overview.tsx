@@ -18,12 +18,13 @@ import { dragRef } from "../drag";
 import {
   NOTE_FILES, bullets, isBlank, parseFields, parseLog, parseSections, sectionBody, splitFrontmatter, type Field, type NoteId,
 } from "../notes";
-import { STAGES, hasNewer, itemRef, itemState, sectionOf, shortLabel, shortVersion, stageItems, type StageId } from "../stages";
+import { projectStages, STAGES, hasNewer, itemRef, itemState, sectionOf, shortLabel, shortVersion, stageItems, type StageId } from "../stages";
 import { KindIcon, StatusPill } from "./bits";
 import { LogTimeline, MdBody, PreferenceCards, RefText, ThreadsTable } from "./Doc";
 import { FinalPicker, canFinal, type Notice } from "./FinalPicker";
 
 type Props = {
+  game?: boolean;
   api: SeriesApi;
   status: ProjectStatus;
   refreshKey: number;
@@ -76,6 +77,7 @@ const PROJECT_SECTIONS = new Set(["Snapshot", "Canonical", "Defaults", "In progr
 
 export function Overview(props: Props) {
   const { api, status, refreshKey, width, onShow, onSuggest } = props;
+  const availableStages = projectStages(props.game);
   const pid = status.project_id;
   const notes = useNotes(api, pid, refreshKey);
   const items = status.items;
@@ -119,8 +121,8 @@ export function Overview(props: Props) {
         {!notes ? <div className="h-4 w-2/3 animate-pulse rounded bg-surface-2" />
           : isBlank(snapshot) ? (
             <div className="flex flex-wrap items-center gap-2 text-xs text-dim">
-              还没写现状：一两句话说这部剧现在到哪了。
-              <button type="button" onClick={() => onSuggest("用一两句话把这部剧现在到哪了写进 PROJECT.md 的现状（Snapshot）。")}
+              还没写现状：一两句话说这个项目现在到哪了。
+              <button type="button" onClick={() => onSuggest("用一两句话把这个项目现在到哪了写进 PROJECT.md 的现状（Snapshot）。")}
                 className="inline-flex items-center gap-1 text-primary/80 hover:text-primary"><Sparkles size={11} aria-hidden />让主创写</button>
             </div>
           ) : <div className="text-[13px] leading-relaxed text-body"><MdBody text={snapshot} /></div>}
@@ -137,7 +139,7 @@ export function Overview(props: Props) {
   const stages = (
     <Block title="进度" icon={<ListChecks size={14} />}>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2">
-        {STAGES.map(s => <StageTile key={s.id} stage={s.id} items={stageItems(status, s.id)} onClick={() => props.onStage(s.id)} />)}
+        {availableStages.map(s => <StageTile game={props.game} key={s.id} stage={s.id} items={stageItems(status, s.id)} onClick={() => props.onStage(s.id)} />)}
       </div>
     </Block>
   );
@@ -177,7 +179,7 @@ export function Overview(props: Props) {
     <Block title="定稿一览" icon={<CheckCircle2 size={14} />} hint="每一项最终使用哪一版，点版本号就能换">
       {!finalable.length ? <p className="text-xs text-dim">还没有产出物。</p> : (
         <div className="space-y-3">
-          {STAGES.map(s => {
+          {availableStages.map(s => {
             const list = stageItems(status, s.id).filter(i => canFinal(i) && itemState(i) !== "deprecated");
             if (!list.length) return null;
             const live = list.filter(i => itemState(i) === "canonical").length;
@@ -220,7 +222,7 @@ export function Overview(props: Props) {
       {!notes ? <Skeleton /> : (
         <div className="space-y-3">
           <NoteList title="默认约定" items={defaults} status={status} onOpen={props.onOpen}
-            empty="还没有。比如统一的画幅、配音风格、每集结尾怎么收。" ask={() => onSuggest("记一个这部剧的默认约定：")} />
+            empty="还没有。比如项目风格、叙事边界和交付要求。" ask={() => onSuggest("记一个这个项目的默认约定：")} />
           {doing.length > 0 && <NoteList title="手头在做" items={doing} status={status} onOpen={props.onOpen} />}
           {others.map(s => (
             <div key={s.heading}>
@@ -356,8 +358,8 @@ function BibleFacts({ fields }: { fields: Field[] }) {
   );
 }
 
-function StageTile({ stage, items, onClick }: { stage: StageId; items: StatusItem[]; onClick: () => void }) {
-  const s = STAGES.find(x => x.id === stage)!;
+function StageTile({ game, stage, items, onClick }: { game?: boolean; stage: StageId; items: StatusItem[]; onClick: () => void }) {
+  const s = projectStages(game).find(x => x.id === stage)!;
   const finals = items.filter(i => canFinal(i) && itemState(i) !== "deprecated");
   const live = finals.filter(i => itemState(i) === "canonical").length;
   const stale = finals.filter(i => itemState(i) === "stale").length;

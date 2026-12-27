@@ -277,14 +277,14 @@ export function ChatPane(props: {
 }
 
 function EmptyChat({ title, hasProject, onPick }: { title: string; hasProject: boolean; onPick: (text: string) => void }) {
-  const ideas = hasProject
+  const ideas = title.includes("游戏") ? ["创建一个游戏项目，先选世界设定和角色", "用已选知识设计一个支线任务", "整理新增角色与剧情，保存草稿供审核"] : hasProject
     ? ["现在做到哪了？还差什么？", "写第 1 集剧本", "把主要人物整理出来，给主角出 3 张概念图", "看看哪些东西过期了，帮我更新"]
-    : ["我想做一部 60 集的都市悬疑短剧", "先帮我想 3 个故事方向，我来挑", "我有一个小说想改编成网剧"];
+    : title.includes("游戏") ? ["创建一个游戏项目，先选世界设定和角色", "用已选知识设计一个支线任务", "整理新增角色与剧情，保存草稿供审核"] : [`我想创作一部${title.includes("动画") ? "原创动画短片" : "60 集的都市悬疑短剧"}`, "先帮我想 3 个故事方向，我来挑", `我有一个小说想改编成${title.includes("动画") ? "动画" : "网剧"}`];
   return (
     <div className="flex flex-col items-center pt-16 text-center">
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary"><Sparkles size={20} aria-hidden /></span>
-      <p className="mt-3 font-display text-2xl text-heading">{hasProject ? "接着做点什么？" : "想做一部什么样的剧？"}</p>
-      <p className="mt-1 max-w-sm text-xs text-muted">{title}会写、会画、会拍，也会先问你几个问题。右边的产出物随时可以拖进来接着聊。</p>
+      <p className="mt-3 font-display text-2xl text-heading">{hasProject ? "接着做点什么？" : title.includes("游戏") ? "想创作什么样的游戏世界？" : `想做一部什么样的${title.includes("动画") ? "动画" : "剧"}？`}</p>
+      <p className="mt-1 max-w-sm text-xs text-muted">{title.includes("游戏") ? "围绕世界、角色与任务共同创作，已有知识可直接选用。" : `${title}会写、会画、会拍，也会先问你几个问题。`}右边的产出物随时可以拖进来接着聊。</p>
       <div className="mt-6 flex max-w-lg flex-wrap justify-center gap-2">
         {ideas.map(t => (
           <button key={t} type="button" onClick={() => onPick(t)}

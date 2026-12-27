@@ -471,6 +471,7 @@ export const DEPT_CATALOG: DeptCatalogItem[] = [
   { id: "dept-ad",         name: "广告部",            emoji: "💰", short_desc: "买量 + 计费 + 投放",        source_type: "builtin", price_monthly: 0, role_count: 9,  tier_breakdown: { HIGH: 2, MEDIUM: 6, LOW: 1 }, category: "marketing" },
   { id: "dept-organic",    name: "社媒部",         emoji: "🌱", short_desc: "X/Reddit/小红书养号",      source_type: "builtin", price_monthly: 0, role_count: 6,  tier_breakdown: { HIGH: 2, MEDIUM: 4, LOW: 0 }, category: "marketing" },
   // ── 自家垂直业务（仅行业模板） ──
+  { id: "dept-memory", name: "记忆与知识部", emoji: "📚", short_desc: "世界档案 + NPC 知识 + 对话记忆与评测", source_type: "recruited", price_monthly: 0, role_count: 1, tier_breakdown: { HIGH: 1, MEDIUM: 0, LOW: 0 }, category: "research" },
   { id: "dept-series",     name: "网剧部",           emoji: "📺", short_desc: "分集故事 + 锁资产 + 成片", source_type: "builtin", price_monthly: 0, role_count: 8, tier_breakdown: { HIGH: 4, MEDIUM: 4, LOW: 0 }, category: "creative" },
   { id: "dept-cinematic",  name: "动画部",            emoji: "🎬", short_desc: "开场 CG / 剧情动画",       source_type: "builtin", price_monthly: 0, role_count: 10, tier_breakdown: { HIGH: 2, MEDIUM: 7, LOW: 1 }, category: "creative" },
   { id: "dept-game",       name: "游戏部",         emoji: "🎮", short_desc: "玩法 + 关卡 + 平衡",        source_type: "builtin", price_monthly: 0, role_count: 8,  tier_breakdown: { HIGH: 2, MEDIUM: 5, LOW: 1 }, category: "creative" },

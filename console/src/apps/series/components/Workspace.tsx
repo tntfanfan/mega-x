@@ -1,4 +1,5 @@
 import { ReferenceLibrary } from "./ReferenceLibrary";
+import { KnowledgePanel } from "./KnowledgePanel";
 import { ConceptSettings } from "./ConceptSettings";
 import { VideoSettings } from "./VideoSettings";
 import { StoryboardSettings } from "./StoryboardSettings";
@@ -6,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, FolderTree, LayoutGrid, MessageSquarePlus, Sparkles, Video, X } from "lucide-react";
 import type { ChatRef, ProjectStatus, SeriesApi, StatusItem, Version } from "../api";
 import { dragRef } from "../drag";
-import { STAGES, hasNewer, itemRef, itemState, sectionOf, shortLabel, shortVersion, stageItems, type TabId } from "../stages";
+import { projectStages, STAGES, hasNewer, itemRef, itemState, sectionOf, shortLabel, shortVersion, stageItems, type TabId } from "../stages";
 import { ArtifactView } from "./ArtifactView";
 import { KindIcon, StatusDot, StatusPill } from "./bits";
 import { FilesView } from "./FilesView";
@@ -17,6 +18,7 @@ import { Overview } from "./Overview";
 export type SeriesView = "structured" | "files";
 
 type Props = {
+  game?: boolean;
   sessionId: string;
   onGenerate: (text: string, requests: string[]) => boolean;
   view: SeriesView;
@@ -84,12 +86,12 @@ function sections(items: StatusItem[]): { name: string; items: StatusItem[] }[] 
 export function Workspace(props: Props) {
   const { status, stage, onStage, selected, onSelect, onSuggest, view, filePath } = props;
   const [activeVersion, setActiveVersion] = useState<Version | null>(null);
-  const [panel, setPanel] = useState<"concept" | "video" | "storyboard" | null>(null);
+  const [panel, setPanel] = useState<"concept" | "video" | "storyboard" | "knowledge" | null>(null);
   const [box, width] = useWidth<HTMLDivElement>();
   const [reveal, setReveal] = useState<{ path: string; tick: number } | null>(null);
   const [notice, setNotice] = useState<(Notice & { tick: number }) | null>(null);
   const items = useMemo(() => (stage === "overview" ? [] : stageItems(status, stage)), [status, stage]);
-  const current = STAGES.find(s => s.id === stage) || STAGES[0];
+  const current = projectStages(props.game).find(s => s.id === stage) || projectStages(props.game)[0];
   const onNotice = useCallback((n: Notice) => setNotice(prev => ({ ...n, tick: (prev?.tick || 0) + 1 })), []);
   // A notice stays a few seconds; one with something to do stays longer.
   useEffect(() => {
@@ -107,7 +109,8 @@ export function Workspace(props: Props) {
     ask(`「${label}」改用了 ${shortVersion(ref)}，把因此过期的下游按它更新一下。`, { ref, label, project_id: status?.project_id });
   const wide = width >= 760;
 
-  const counts = useMemo(() => Object.fromEntries(STAGES.map(s => {
+  const stages = projectStages(props.game);
+  const counts = useMemo(() => Object.fromEntries(stages.map(s => {
     const list = stageItems(status, s.id);
     return [s.id, { total: list.length, live: list.filter(i => itemState(i) === "canonical").length, stale: list.some(i => itemState(i) === "stale"), newer: list.some(hasNewer) }];
   })), [status]);
@@ -134,7 +137,7 @@ export function Workspace(props: Props) {
               {stage === "overview" && <span aria-hidden className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" />}
             </button>
             <span aria-hidden className="my-2.5 w-px shrink-0 bg-border-solid" />
-            {STAGES.map(s => {
+            {stages.map(s => {
               const c = counts[s.id];
               const on = s.id === stage;
               return (
@@ -154,6 +157,7 @@ export function Workspace(props: Props) {
       </div>
 
       {status && view === "structured" && <div className="flex flex-wrap justify-end gap-2 border-b border-border-solid px-3 py-2">
+        <button type="button" onClick={() => setPanel("knowledge")} className="rounded-lg border border-primary/50 px-3 py-1.5 text-xs text-primary">知识与记忆</button>
         {stage === "boards" && <button type="button" onClick={() => setPanel("storyboard")} className="rounded-lg border border-border-solid px-3 py-1.5 text-xs text-primary">{open?.kind === "storyboard" ? "调整分镜形式" : "规划分镜"}</button>}
         {open && ["profile", "concept"].includes(open.kind) && <button type="button" onClick={() => setPanel("concept")} className="rounded-lg border border-primary/50 px-3 py-1.5 text-xs text-primary">生成概念图</button>}
         {(stage === "boards" || stage === "clips") && status.items.some(i => i.kind === "storyboard") && <button type="button" onClick={() => setPanel("video")} className="rounded-lg bg-primary px-3 py-1.5 text-xs text-bg">{open?.kind === "storyboard" ? "选择参考并生成视频" : "批量生成视频"}</button>}
@@ -161,6 +165,7 @@ export function Workspace(props: Props) {
       {status && panel === "concept" && open && <ConceptSettings api={props.api} status={status} item={versionItem!} onSend={props.onSend} onClose={() => setPanel(null)} />}
       {status && panel === "storyboard" && <StoryboardSettings status={status} item={versionItem?.kind === "storyboard" ? versionItem : undefined} onSend={props.onSend} onClose={() => setPanel(null)} />}
       {status && panel === "video" && <VideoSettings api={props.api} status={status} boards={versionItem?.kind === "storyboard" ? [versionItem] : status.items.filter(i => i.kind === "storyboard")} sessionId={props.sessionId} onGenerate={props.onGenerate} disabled={props.busy || !props.connected} onClose={() => setPanel(null)} />}
+      {status && panel === "knowledge" && <KnowledgePanel key={status.project_id} api={props.api} status={status} busy={props.busy} onClose={() => setPanel(null)} />}
       {view === "structured" && stage === "references" ? (
         <ReferenceLibrary api={props.api} status={status} onSelect={onSelect} onRef={props.onRef} onChanged={props.onChanged} onCreateProject={props.onCreateProject} busy={props.busy}>
           {open && status && <>
@@ -172,12 +177,12 @@ export function Workspace(props: Props) {
           </>}
         </ReferenceLibrary>
       ) : !status ? (
-        <Empty text="还没选项目。" hint="可以先在参考素材里创建项目、上传素材，也可以在左边描述你想做的剧。" action={{ label: "去参考素材上传", run: () => { props.onView("structured"); onStage("references"); } }} />
+        <Empty text="还没选项目。" hint="可以先在参考素材里创建项目、上传素材，也可以在左边描述你想做的项目。" action={{ label: "去参考素材上传", run: () => { props.onView("structured"); onStage("references"); } }} />
       ) : view === "files" ? (
         <FilesView api={props.api} status={status} refreshKey={props.refreshKey} path={filePath} onPath={props.onFilePath}
           reveal={reveal} wide={wide} onRef={props.onRef} onStructured={props.onStructured} />
       ) : stage === "overview" ? (
-        <Overview api={props.api} status={status} refreshKey={props.refreshKey} width={width} onStage={onStage} onShow={props.onShow}
+        <Overview game={props.game} api={props.api} status={status} refreshKey={props.refreshKey} width={width} onStage={onStage} onShow={props.onShow}
           onOpen={props.onOpen} onOpenFile={props.onOpenFile} onSuggest={onSuggest} onAsk={ask} onRef={props.onRef}
           onChanged={props.onChanged} onNotice={onNotice} onUpdateDownstream={updateDownstream} />
       ) : !items.length ? (

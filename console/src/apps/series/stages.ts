@@ -12,7 +12,7 @@ export type Stage = { id: StageId; label: string; kinds: string[]; empty: string
 
 export const STAGES: Stage[] = [
   { id: "references", label: "参考素材", kinds: ["reference"], empty: "上传图片、视频、文字或 ZIP，保存在当前项目中。", suggest: "整理项目参考素材。" },
-  { id: "setting", label: "设定", kinds: ["bible", "outline", "arc"], empty: "还没有世界观和大纲。", suggest: "先帮我把这部剧的 bible 和总纲定下来。" },
+  { id: "setting", label: "设定", kinds: ["bible", "outline", "arc", "game-design"], empty: "还没有世界观和大纲。", suggest: "先帮我把这部剧的 bible 和总纲定下来。" },
   { id: "story", label: "剧本", kinds: ["novel", "script"], empty: "还没有剧本。", suggest: "写第 1 集剧本。" },
   { id: "assets", label: "资产", kinds: ["profile", "abilities", "concept"], empty: "还没有人物、地点、道具。", suggest: "把主要人物的设定整理出来，再给主角出概念图。" },
   { id: "boards", label: "分镜", kinds: ["storyboard", "shot-list"], empty: "还没有分镜。", suggest: "给第 1 集拆镜头、出分镜。" },
@@ -26,7 +26,7 @@ export function stageOf(kind: string): StageId {
 }
 
 export const KIND_LABEL: Record<string, string> = {
-  bible: "Bible", outline: "总纲", arc: "分段大纲", novel: "正文", script: "剧本", profile: "设定", abilities: "能力",
+  "game-design": "游戏设计", bible: "Bible", outline: "总纲", arc: "分段大纲", novel: "正文", script: "剧本", profile: "设定", abilities: "能力",
   concept: "概念图", storyboard: "分镜", "shot-list": "镜头名单", clip: "视频", cut: "成片", reference: "参考", review: "审查",
 };
 const ASSET: Record<string, string> = { character: "人物", location: "地点", prop: "道具" };
@@ -120,3 +120,10 @@ export function timeLabel(at?: string | null, now = Date.now()): string {
 }
 
 export const LAYOUT_LABEL: Record<string, string> = { "three-view": "三视图", "four-view": "四视图", "face-closeup": "脸部特写", "half-body": "半身", "full-body": "全身", expressions: "表情组", main: "主视图", panorama: "全景", turnaround: "四向环视", detail: "局部细节", single: "单视图", custom: "自定义" };
+
+export function projectStages(game = false): Stage[] {
+  if (!game) return STAGES;
+  return STAGES.filter(s => ["references", "setting", "assets", "review"].includes(s.id)).map(s => s.id === "setting"
+    ? { ...s, label: "世界与任务", empty: "还没有游戏世界、角色或任务设计。", suggest: "沿用已选知识，设计游戏世界、角色和任务，保存为 game-design 草稿。" }
+    : s);
+}

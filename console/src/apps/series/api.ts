@@ -172,9 +172,21 @@ async function refusable<T>(call: Promise<T>): Promise<T> {
   }
 }
 
+export type KnowledgeSource = {archive_id: string; revision: number; kind: string; name: string; description: string; memory_source: {world_id: string; kind: string; id: string; session_id?: string}};
+export type KnowledgeState = {world_id: string; revision: number; snapshots: KnowledgeSource[]};
+export type KnowledgeItem = {kind: 'scene' | 'character' | 'memory'; name: string; description: string; evidence: string; selected: boolean};
+export type KnowledgeReceipt = {id: string; revision: number; state: string; source: {text: string; artifact_ref: string}; items: KnowledgeItem[]; results: {status: string; archive_id?: string}[]};
+
 export function seriesApi(appBase: string) {
   const q = encodeURIComponent;
   return {
+    knowledge: (pid: string) => refusable(api.get<KnowledgeState>(`${appBase}/projects/${q(pid)}/knowledge`)),
+    knowledgeWorlds: () => refusable(api.get<{items: {world_id: string}[]}>(`${appBase}/knowledge/worlds`)),
+    knowledgeSources: (world: string, kind: string, query: string, offset = 0) => refusable(api.get<{items: KnowledgeSource[]; total: number}>(`${appBase}/knowledge/sources?world_id=${q(world)}&kind=${q(kind)}&query=${q(query)}&offset=${offset}`)),
+    selectKnowledge: (pid: string, world_id: string, revision: number, sources: unknown[]) => refusable(api.post<KnowledgeState>(`${appBase}/projects/${q(pid)}/knowledge`, {world_id, revision, sources})),
+    knowledgeReturn: (pid: string, world: string, ref: string) => refusable(api.get<KnowledgeReceipt | null>(`${appBase}/projects/${q(pid)}/knowledge/return?world_id=${q(world)}&ref=${q(ref)}`)),
+    prepareKnowledge: (pid: string, world_id: string, ref: string) => refusable(api.post<KnowledgeReceipt>(`${appBase}/projects/${q(pid)}/knowledge/prepare`, {world_id, ref})),
+    reviewKnowledge: (pid: string, world_id: string, ref: string, revision: number, items: KnowledgeItem[]) => refusable(api.post<KnowledgeReceipt>(`${appBase}/projects/${q(pid)}/knowledge/review`, {world_id, ref, revision, items})),
     capabilities: () => api.get<Capabilities>(`${appBase}/capabilities`),
     references: (pid: string) => api.get<{ items: ReferenceFile[] }>(`${appBase}/projects/${q(pid)}/references`).then(r => r.items),
     previewVideo: (pid: string, selection: VideoSelection) => refusable(api.post<VideoManifest>(`${appBase}/projects/${q(pid)}/video-inputs/preview`, selection)),

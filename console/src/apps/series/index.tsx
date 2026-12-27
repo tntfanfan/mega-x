@@ -345,7 +345,7 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
 
   const project = projects.find(p => p.project_id === projectId);
   const workspace = (
-    <Workspace key={projectId} sessionId={sid} onGenerate={(text, ids) => chat.send(text, [], undefined, ids)} api={api} status={status} view={view} onView={changeView} filePath={filePath} onFilePath={setFilePath}
+    <Workspace game={dept.id === "dept-game"} key={projectId} sessionId={sid} onGenerate={(text, ids) => chat.send(text, [], undefined, ids)} api={api} status={status} view={view} onView={changeView} filePath={filePath} onFilePath={setFilePath}
       onStructured={ref => openRef(ref, "structured")} onCreateProject={createReferenceProject}
       stage={stage} onStage={changeStage} selected={selected} focusRef={focusRef}
       onShow={item => { if (leaveEdit()) { show(item.logical, item.kind); setView("structured"); } }}
@@ -359,7 +359,7 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <header className="relative z-30 flex shrink-0 items-center gap-2 border-b border-border-solid bg-surface/60 px-2 py-1.5 text-sm">
-        <a className="shrink-0 rounded px-2 py-1 text-primary hover:bg-primary/10" href="/zh/shorts/?view=creator" target="_blank" rel="noopener noreferrer">发行与收益 ↗</a>
+        {dept.id !== "dept-game" && <a className="shrink-0 rounded px-2 py-1 text-primary hover:bg-primary/10" href="/zh/shorts/?view=creator" target="_blank" rel="noopener noreferrer">发行与收益 ↗</a>}
         <Popover label="切换项目" disabled={chat.busy} title={chat.busy ? "正在回复，等这一轮结束再切换项目" : "切换项目"} className="max-w-[8.5rem] sm:max-w-[16rem]"
           trigger={<>
             <FolderOpen size={15} aria-hidden className="shrink-0 text-primary" />

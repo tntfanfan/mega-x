@@ -24,5 +24,7 @@ export type DeptAppProps = {
 export type DeptAppModule = { default: ComponentType<DeptAppProps> };
 
 export const DEPT_APPS: Record<string, () => Promise<DeptAppModule>> = {
+  novel: () => import("./novel"),
+  memory: () => import("./memory"),
   series: () => import("./series"),
 };
