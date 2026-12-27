@@ -35,3 +35,5 @@ html[dir="rtl"] .novels-app .account { margin-left: 0; margin-right: auto; }
 
 .shorts-app .desktop-nav > a { display:flex; align-items:center; white-space:nowrap; color:var(--muted); }
 @media(max-width:1400px) { .shorts-app .search { display:none; } }
+
+@media(max-width:700px) { .shorts-app .topbar { height:auto; min-height:66px; flex-wrap:wrap; padding:10px 16px; gap:8px; } .shorts-app .shorts-brand { flex:1 0 100%; } .shorts-app .main { padding-top:24px; } }
