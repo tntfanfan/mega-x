@@ -63,7 +63,7 @@ export default defineConfig({
   // The React plugin only matters for the console subtree; marketing pages
   // are plain HTML/CSS/JS and pass through untouched.
   plugins: [
-    react({ include: ["console/**/*.{ts,tsx,jsx}", "account/**/*.{ts,tsx,jsx}", "shorts/**/*.{ts,tsx,jsx}"] }),
+    react({ include: ["console/**/*.{ts,tsx,jsx}", "account/**/*.{ts,tsx,jsx}", "shorts/**/*.{ts,tsx,jsx}", "novels/**/*.{ts,tsx,jsx}"] }),
     megaxPartials({ root: __dirname }),
     consoleSpaFallback(),   // dev-only: rewrites /console/* to console/index.html
     accountPages(),         // dev-only: localized account + short-drama entry points
@@ -104,6 +104,7 @@ export default defineConfig({
         "nuclear-fusion-energy": resolve(__dirname, "nuclear-fusion-energy/index.html"),
         account: resolve(__dirname, "account/index.html"),
         shorts: resolve(__dirname, "shorts/index.html"),
+        novels: resolve(__dirname, "novels/index.html"),
         // Console SPA shell
         console: resolve(__dirname, "console/index.html"),
       },

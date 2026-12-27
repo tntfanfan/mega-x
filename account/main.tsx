@@ -2,7 +2,7 @@ import React, { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight,
-  Copy, Eye, EyeOff, Film, Gamepad2, Globe2, LogOut, Mail, RefreshCw, WalletCards, X,
+  BookOpen, Copy, Eye, EyeOff, Film, Gamepad2, Globe2, LogOut, Mail, RefreshCw, WalletCards, X,
 } from "lucide-react";
 import { AuthProvider, useAuth } from "../console/src/lib/auth";
 import { api, ApiError, type Me, type Wallet } from "../console/src/lib/api";
@@ -203,6 +203,8 @@ function Dashboard({ user }: { user: Me["user"] }) {
     </section>
     <h2>{t("我的服务","My services")}</h2>
     <section className="products">
+      <a className="panel" href={root + "novels/"}><BookOpen/><div><strong>{t("Mega X 小说", "Mega X Novels")}</strong><p>{t("阅读原创小说，收藏与续读你的下一章。", "Read original novels, save favorites and continue your next chapter.")}</p></div><ChevronRight/></a>
+      <a className="panel" href={root + "novels/#view=creator"}><BookOpen/><div><strong>{t("小说创作者中心", "Novel Creator Studio")}</strong><p>{t("发布定稿章节，设置免费试读和章节价格。", "Publish approved chapters and set previews and chapter prices.")}</p></div><ChevronRight/></a>
       <a className="panel" href={root + "shorts/?view=creator"}><Film/><div><strong>{t("短剧创作者中心", "Short Drama Creator Studio")}</strong><p>{t("管理上架、每集定价与分账收益。", "Manage publication, episode prices and earnings.")}</p></div><ChevronRight/></a>
       <a className="panel" href={root + "shorts/"}><Film/><div><strong>{t("Mega X 短剧", "Mega X Short Drama")}</strong><p>{t("发现原创故事，继续你的追剧。", "Discover original stories and continue watching.")}</p></div><ChevronRight/></a>
       <a className="panel" href={consoleLink}><BriefcaseBusiness/><div><strong>AI Native · Phyntom X8</strong><p>{t("进入工作台，使用 Mega X 余额。","Open your workspace with Mega X billing.")}</p></div><ChevronRight/></a>

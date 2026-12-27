@@ -118,6 +118,7 @@ function ConsoleShell() {
             >
               <Link to="/business/" className="hover:text-primary">{t("shell.nav.business")}</Link>
               <Link to="/solo/" className="hover:text-primary">{t("shell.nav.solo")}</Link>
+              <a href="/novels/" className="hover:text-primary">小说</a>
               <Link to="/dev/" className="hover:text-primary">{t("shell.nav.builders")}</Link>
               {isAdmin && (
                 <Link to="/admin/" className="hover:text-primary">{t("shell.nav.admin")}</Link>

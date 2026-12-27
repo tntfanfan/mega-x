@@ -8,7 +8,7 @@ export function accountPages(): Plugin {
       server.middlewares.use((req, _res, next) => {
         if (req.url) {
           const url = new URL(req.url, "http://localhost");
-          const match = /^\/zh\/(account|shorts)\/(?:index\.html)?$/.exec(url.pathname);
+          const match = /^\/zh\/(account|shorts|novels)\/(?:index\.html)?$/.exec(url.pathname);
           if (match) req.url = `/${match[1]}/index.html${url.search}`;
         }
         next();
