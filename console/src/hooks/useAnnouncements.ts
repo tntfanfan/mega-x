@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../i18n/runtime.ts";
 import {useState,useEffect,useCallback,useRef} from 'react';
 import type {AnnClient,AnnCapabilities,AnnPage,Watch,Announcement} from '../lib/research/announcements';
 import {apiErrorMessage} from '../lib/api';
@@ -26,7 +27,7 @@ export function useAnnouncements(company:string,client:AnnClient,active:boolean)
       setData(list);setWatches(watch.items);setError('');
       if(filters.code&&!watch.items.some(w=>w.stock_code===filters.code))setFilters(previous=>({...previous,page:1,code:''}));
       setSelected(previous=>{if(!previous)return null;const current=list.items.find(r=>r.id===previous.id);return current?{...previous,...current}:previous;});
-    }catch(e){if(!signal?.aborted&&version===epoch.current&&mounted.current)setError('公告暂时无法加载，请刷新重试。');}
+    }catch(e){if(!signal?.aborted&&version===epoch.current&&mounted.current)setError(__ui("公告暂时无法加载，请刷新重试。"));}
     finally{if(version===epoch.current&&mounted.current)setLoading(false);}
   },[company,client,filters]);
   useEffect(()=>{
@@ -42,7 +43,7 @@ export function useAnnouncements(company:string,client:AnnClient,active:boolean)
     catch(error){if(mounted.current){
       const detail=apiErrorMessage(error);
       const messages:Record<string,string>={announcement_collect_paused:'自动采集已暂停，请联系管理员开启。',announcement_analyze_paused:'公告分析已暂停，请联系管理员开启。',announcement_personal_model_required:'分析待配置：需要个人模型账户。',only_followed_stocks_allowed:'只能采集或分析当前关注股票，请刷新后重试。'};
-      setError(messages[detail]||'操作未完成，请重试。');
+      setError(messages[detail]||__ui("操作未完成，请重试。"));
     }return false;}
     finally{if(mounted.current)setBusy(false);}
   }

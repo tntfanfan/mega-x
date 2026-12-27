@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 import { useEffect, useState, type ReactNode } from "react";
 import { CircleAlert, LoaderCircle, RefreshCw } from "lucide-react";
 
@@ -33,12 +34,10 @@ export function WorkspaceAvailabilityGate({ ready, title, detail, waiting = true
           : <CircleAlert size={64} strokeWidth={1.5} aria-hidden className="mb-6 text-muted" />}
         <p className="text-lg font-medium text-heading">{title}</p>
         <p className="mt-3 text-sm leading-6 text-muted">{detail}</p>
-        {waiting && <p data-workspace-wait aria-live="off" className="mt-3 text-xs tabular-nums text-muted">
-          本阶段已等待 {elapsed} 秒{attempt ? ` · 第 ${attempt} 次连接` : ""}
+        {waiting && <p data-workspace-wait aria-live="off" className="mt-3 text-xs tabular-nums text-muted">{__ui("本阶段已等待 ")}{elapsed}{__ui(" 秒")}{attempt ? __ui(" · 第 {{v0}} 次连接", { v0: (attempt) }) : ""}
         </p>}
         {onRetry && <button type="button" onClick={onRetry} className="mt-5 inline-flex items-center gap-2 rounded-md border border-border-solid bg-surface px-4 py-2 text-sm text-body hover:bg-surface-2 hover:text-heading">
-          <RefreshCw size={15} aria-hidden />重新检查
-        </button>}
+          <RefreshCw size={15} aria-hidden />{__ui("重新检查")}</button>}
       </div>
     </div>}
   </div>;

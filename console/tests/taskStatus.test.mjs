@@ -1,3 +1,4 @@
+import { ui, locale } from "../../i18n/runtime.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -8,7 +9,7 @@ const compiled = ts.transpileModule(
   readFileSync(new URL("../src/lib/tasks.ts", import.meta.url), "utf8"),
   { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } },
 ).outputText;
-const context = vm.createContext({ exports: {}, Intl, Date });
+const context = vm.createContext({ exports: {}, Intl, Date, require: name => { assert.match(name, /i18n\/runtime\.ts$/); return { ui, locale }; } });
 vm.runInContext(compiled, context);
 const { taskStatusLabel, taskScheduleLabel, taskListState } = context.exports;
 const schedule = { mode: "scheduled", enabled: true, type: "cron", preset: { type: "daily", time: "08:00" }, tz: "Asia/Shanghai", next_run_at: "2026-10-03T00:00:00Z" };

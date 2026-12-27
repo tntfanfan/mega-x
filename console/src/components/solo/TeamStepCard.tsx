@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 /**
  * TeamStepCard — 一项任务的"步骤进度"卡片（Solo 端代替 Business 的 timeline）。
  *
@@ -28,7 +29,7 @@ function defaultSteps(task: Task): { state: "done" | "active" | "pending"; label
   const progress = task.progress;
   // 简单 5 步映射 progress 区间
   return [
-    { state: progress >= 0.1 ? "done" : "active", label: `选题：${t}` },
+    { state: progress >= 0.1 ? "done" : "active", label: __ui("选题：{{v0}}", { v0: (t) }) },
     { state: progress >= 0.3 ? "done" : progress >= 0.1 ? "active" : "pending", label: "调研中" },
     { state: progress >= 0.7 ? "done" : progress >= 0.3 ? "active" : "pending", label: "起草初稿" },
     { state: isReview || isDone ? (isDone ? "done" : "active") : "pending", label: "审稿" },

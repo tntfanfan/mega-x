@@ -1,3 +1,4 @@
+import { ui as __ui } from "../i18n/runtime";
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import {
   ArrowLeft,
@@ -20,7 +21,7 @@ function PaymentIcon({ kind }) {
       <MessagesSquare size={20} />
     </span>
   ) : (
-    <span className="mxChannel ali">支</span>
+    <span className="mxChannel ali">{__ui("支")}</span>
   );
 }
 
@@ -31,7 +32,7 @@ function TopUp({ wallet, t, send, busy, names }) {
   const attempt = useRef(null);
   const ready = /^(?:[1-9][0-9]{0,2}|1000)$/.test(amount);
   const order = wallet.pending;
-  const pt = t("测试点", "test pts");
+  const pt = __ui("测试点");
   async function create(e) {
     e.preventDefault();
     if (busy || !ready) return;
@@ -54,21 +55,21 @@ function TopUp({ wallet, t, send, busy, names }) {
   if (order)
     return (
       <div className="mxConfirm">
-        <h2>{t("模拟收银台", "Test checkout")}</h2>
+        <h2>{__ui("模拟收银台")}</h2>
         <div className="mxMethod">
           <PaymentIcon kind={order.kind} />
           {names[order.kind]}
         </div>
         <strong>¥{order.points}.00</strong>
         <p>
-          {t("确认后到账", "Receive")} {order.points} {pt}
+          {__ui("确认后到账")} {order.points} {pt}
         </p>
         <div className="mxOrder">
-          <span>{t("订单号", "Order")}</span>
+          <span>{__ui("订单号")}</span>
           <code>{order.id}</code>
         </div>
         <div className="mxOrder">
-          <span>{t("有效期至", "Expires")}</span>
+          <span>{__ui("有效期至")}</span>
           {new Date(order.expires * 1000).toLocaleTimeString()}
         </div>
         <button
@@ -76,14 +77,14 @@ function TopUp({ wallet, t, send, busy, names }) {
           disabled={busy}
           onClick={() => decide("simulate")}
         >
-          {t("确认模拟付款", "Simulate payment")} · ¥{order.points}
+          {__ui("确认模拟付款")} · ¥{order.points}
         </button>
         <button
           className="mxCancel"
           disabled={busy}
           onClick={() => decide("cancel")}
         >
-          {t("取消订单", "Cancel order")}
+          {__ui("取消订单")}
         </button>
       </div>
     );
@@ -91,29 +92,26 @@ function TopUp({ wallet, t, send, busy, names }) {
     return (
       <div className="mxConfirm" role="status">
         <CheckCircle2 className="mxSuccess" size={42} />
-        <h2>{t("模拟充值成功", "Test top-up complete")}</h2>
+        <h2>{__ui("模拟充值成功")}</h2>
         <strong>
           +{receipt.credited} {pt}
         </strong>
         <p>
-          {t(
-            "AI Native 和游戏商店都可以使用这笔余额。",
-            "Use these points in AI Native and the game store.",
-          )}
+          {__ui("AI Native 和游戏商店都可以使用这笔余额。")}
         </p>
         <button className="mxPay" onClick={() => show(null)}>
-          {t("继续充值", "Add more points")}
+          {__ui("继续充值")}
         </button>
       </div>
     );
   return (
     <form onSubmit={create} className="mxAdd">
-      <h2>{t("自助充值", "Add test funds")}</h2>
+      <h2>{__ui("自助充值")}</h2>
       {receipt && (
         <p role="status">
           {receipt.state === "cancelled"
-            ? t("已取消，余额未变。", "Order cancelled. No changes.")
-            : t("订单已过期，请重新下单。", "Order expired. Try again.")}
+            ? __ui("已取消，余额未变。")
+            : __ui("订单已过期，请重新下单。")}
         </p>
       )}
       <div className="mxAmounts">
@@ -136,7 +134,7 @@ function TopUp({ wallet, t, send, busy, names }) {
         <span>¥</span>
         <input
           inputMode="numeric"
-          aria-label={t("充值金额", "Top-up amount")}
+          aria-label={__ui("充值金额")}
           autoComplete="off"
           maxLength={4}
           disabled={busy}
@@ -149,10 +147,10 @@ function TopUp({ wallet, t, send, busy, names }) {
         <span>
           {ready
             ? "+" + amount + " " + pt
-            : t("1 至 1000 整数", "1–1,000 whole")}
+            : __ui("1 至 1000 整数")}
         </span>
       </label>
-      <h3>{t("选择模拟支付方式", "Choose a simulated method")}</h3>
+      <h3>{__ui("选择模拟支付方式")}</h3>
       <div className="mxWays">
         {["wechat", "alipay"].map((k) => (
           <button
@@ -172,7 +170,7 @@ function TopUp({ wallet, t, send, busy, names }) {
         ))}
       </div>
       <button className="mxPay" disabled={busy || !ready}>
-        {t("前往模拟收银台", "Test checkout")}
+        {__ui("前往模拟收银台")}
         {ready && " · ¥" + amount}
       </button>
     </form>
@@ -181,23 +179,20 @@ function TopUp({ wallet, t, send, busy, names }) {
 
 function Activity({ wallet, t, names, english }) {
   const state = {
-    pending: t("待付款", "Pending"),
-    delivering: t("钻石到账中","Delivering diamonds"),
-    cancelled: t("已取消", "Cancelled"),
-    expired: t("已过期", "Expired"),
+    pending: __ui("待付款"),
+    delivering: __ui("钻石到账中"),
+    cancelled: __ui("已取消"),
+    expired: __ui("已过期"),
   };
   return (
     <section className="mxBox mxActivity">
       <h2>
         <History size={20} />
-        {t("最近明细", "Recent activity")}
+        {__ui("最近明细")}
       </h2>
       {!wallet.history.length && (
         <p>
-          {t(
-            "充值和消费记录将显示在这里。",
-            "Top-ups and usage will appear here.",
-          )}
+          {__ui("充值和消费记录将显示在这里。")}
         </p>
       )}
       {wallet.history.map((row) => (
@@ -205,7 +200,7 @@ function Activity({ wallet, t, names, english }) {
           <summary>
             <span>
               {names[row.kind] || row.kind}
-              {row.target && " · " + row.target + (row.kind === "guandan" ? " ♦" : row.kind === "wyqxx" ? t(" 仙玉"," jade") : "")}
+              {row.target && " · " + row.target + (row.kind === "guandan" ? " ♦" : row.kind === "wyqxx" ? __ui(" 仙玉") : "")}
               <small>
                 {new Date(row.stamp * 1000).toLocaleString(
                   english ? "en-GB" : "zh-CN",
@@ -245,19 +240,19 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
   const seq = useRef(0),
     posting = useRef(false);
   const isAI = page === "ai-native";
-  const title = isAI ? "AI Native" : t("Mega X 钱包", "Mega X Wallet");
+  const title = isAI ? "AI Native" : __ui("Mega X 钱包");
   const names = {
-    wechat: t("微信支付", "WeChat Pay"),
-    alipay: t("支付宝", "Alipay"),
-    ai: t("AI Native · 摘要", "AI Native · Summary"),
+    wechat: __ui("微信支付"),
+    alipay: __ui("支付宝"),
+    ai: __ui("AI Native · 摘要"),
     "metal-max": "Metal Max",
-    guandan: t("掼蛋","Guandan"),
-    wyqxx: t("我要去修行","Cultivation Journey"),
+    guandan: __ui("掼蛋"),
+    wyqxx: __ui("我要去修行"),
   };
   function accept(data) {
     if (data?.test !== true || data.account !== user.id) {
       update(null);
-      throw Error(t("账号已变更，请刷新", "Account changed. Reload the page."));
+      throw Error(__ui("账号已变更，请刷新"));
     }
     update(data);
   }
@@ -275,7 +270,7 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
     }
   }, [user.id]);
   useEffect(() => {
-    document.title = title + t(" · 测试环境", " · Sandbox");
+    document.title = title + __ui(" · 测试环境");
   }, [title]);
   useEffect(() => {
     let stream;
@@ -314,7 +309,7 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
       return data;
     } catch (e) {
       fail(
-        e.message + " " + t("请刷新核对明细。", "Refresh to check activity."),
+        e.message + " " + __ui("请刷新核对明细。"),
       );
     } finally {
       posting.current = false;
@@ -326,27 +321,24 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
       <header>
         <a href={home}>
           <ArrowLeft size={17} />
-          {t("游戏商店", "Game store")}
+          {__ui("游戏商店")}
         </a>
         <span>{user.display_name || user.email}</span>
       </header>
       <main>
         <div className="mxTitle">
           <h1>{title}</h1>
-          <span>{t("测试环境", "SANDBOX")}</span>
+          <span>{__ui("测试环境")}</span>
         </div>
         <p>
-          {t(
-            "仅模拟支付，无需扫码。不会扣款或改变正式余额。",
-            "Simulated payments only. No real charges or changes to your live balance.",
-          )}
+          {__ui("仅模拟支付，无需扫码。不会扣款或改变正式余额。")}
         </p>
         {error && (
           <div className="mxAlert" role="alert">
-            {error} <button onClick={refresh}>{t("刷新", "Refresh")}</button>
+            {error} <button onClick={refresh}>{__ui("刷新")}</button>
           </div>
         )}
-        {!wallet && !error && <p>{t("正在连接钱包…", "Loading wallet…")}</p>}
+        {!wallet && !error && <p>{__ui("正在连接钱包…")}</p>}
         {wallet && (
           <>
             <div className="mxCols">
@@ -354,10 +346,10 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
                 <section className="mxBox mxAvailable">
                   <h2>
                     <WalletCards size={20} />
-                    {t("通用测试余额", "Shared test balance")}
+                    {__ui("通用测试余额")}
                     <button
                       disabled={busy}
-                      aria-label={t("刷新余额", "Refresh balance")}
+                      aria-label={__ui("刷新余额")}
                       onClick={refresh}
                     >
                       <RefreshCw size={16} />
@@ -365,28 +357,25 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
                   </h2>
                   <div>
                     <strong data-testid="points">{wallet.points}</strong>{" "}
-                    {t("测试点", "test pts")}
+                    {__ui("测试点")}
                   </div>
                   <p>
-                    {t(
-                      "1 元 = 1 测试点",
-                      "¥1 = 1 test point",
-                    )}
+                    {__ui("1 元 = 1 测试点")}
                   </p>
                 </section>
                 <section className="mxBox mxServices">
                   <a href={isAI ? "#wallet" : "#ai-native"}>
                     {isAI ? <WalletCards /> : <Sparkles />}
                     <span>
-                      {isAI ? t("钱包充值", "Add funds") : "AI Native"}
+                      {isAI ? __ui("钱包充值") : "AI Native"}
                       <small>
                         {isAI
-                          ? t("微信支付 · 支付宝", "WeChat Pay · Alipay")
-                          : t("提取摘要", "Extract a summary") +
+                          ? __ui("微信支付 · 支付宝")
+                          : __ui("提取摘要") +
                             " · " +
                             wallet.ai_cost +
                             " " +
-                            t("点 / 次", "pt / run")}
+                            __ui("点 / 次")}
                       </small>
                     </span>
                     <ChevronRight />
@@ -394,27 +383,24 @@ export default function SandboxWallet({ user, api, t, english, home, page }) {
                   <a href="#exchange">
                     <Gamepad2 />
                     <span>
-                      {t("游戏商店", "Game store")}
+                      {__ui("游戏商店")}
                       <small>
-                        {t(
-                          "Metal Max · 1 点兑换 10 测试 ISC",
-                          "Metal Max · 10 test ISC per point",
-                        )}
+                        {__ui("Metal Max · 1 点兑换 10 测试 ISC")}
                       </small>
                     </span>
                     <ChevronRight />
                   </a>
                   <a href="#diamonds">
                     <Gamepad2/>
-                    <span>{t("掼蛋 · 兑换钻石","Guandan · Diamonds")}
-                      <small>{t("1 点兑换 ","Per point · ")}{wallet.diamond_rate}{t(" 颗测试钻石"," test diamonds")}</small>
+                    <span>{__ui("掼蛋 · 兑换钻石")}
+                      <small>{__ui("1 点兑换 ")}{wallet.diamond_rate}{__ui(" 颗测试钻石")}</small>
                     </span>
                     <ChevronRight/>
                   </a>
                   {wallet.jade_rate && <a href="#jade">
                     <Gamepad2/>
-                    <span>{t("我要去修行 · 兑换仙玉","Cultivation Journey · Jade")}
-                      <small>{t("1 点兑换 ","Per point · ")}{wallet.jade_rate}{t(" 测试仙玉"," test jade")}</small>
+                    <span>{__ui("我要去修行 · 兑换仙玉")}
+                      <small>{__ui("1 点兑换 ")}{wallet.jade_rate}{__ui(" 测试仙玉")}</small>
                     </span>
                     <ChevronRight/>
                   </a>}

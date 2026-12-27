@@ -1,6 +1,6 @@
 // Shared by the website, the Console hash router and both store builds.
-const pages = /^\/(?:zh\/)?(?:(?:company|contact|nuclear-fusion-energy|phyntom-x8|fann-gaming-ai|shorts|novels)\/)?$/;
-const store = /^\/store-test\/(?:zh\/)?fann-gaming-ai\/$/;
+const pages = /^\/(?:(?:zh|ar)\/)?(?:(?:company|contact|nuclear-fusion-energy|phyntom-x8|fann-gaming-ai|shorts|novels)\/)?$/;
+const store = /^\/store-test\/(?:(?:zh|ar)\/)?fann-gaming-ai\/$/;
 
 export function safeReturn(raw: string | null): string {
   if (!raw || raw.length > 3000 || !raw.startsWith("/") || /[\\\u0000-\u001f]/.test(raw)) return "";
@@ -20,7 +20,7 @@ export function accountHref(
   locale: string, view: "login" | "register" | "wallet" | "account" = "account",
   next = location.pathname + location.search + location.hash,
 ) {
-  const path = locale.startsWith("zh") ? "/zh/account/" : "/account/";
+  const path = locale.startsWith("zh") ? "/zh/account/" : locale.startsWith("ar") ? "/ar/account/" : "/account/";
   const params = new URLSearchParams({ view });
   const safe = safeReturn(next);
   if (safe) params.set("next", safe);

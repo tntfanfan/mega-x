@@ -1,3 +1,4 @@
+import { ui as __ui } from "../i18n/runtime";
 import React, { useEffect, useRef, useState } from "react";
 import { Gem } from "lucide-react";
 
@@ -23,18 +24,18 @@ export default function Diamonds({
   const paid = useRef(null);
   const endpoint = "billing/" + game;
   const rate = jade ? data?.jade_rate : data?.diamond_rate;
-  const symbol = jade ? t("仙玉", "jade") : "♦";
+  const symbol = jade ? __ui("仙玉") : "♦";
   const delivery = data?.delivery;
   const points = /^[1-9][0-9]{0,3}$/.test(amount) ? Number(amount) : 0;
   const valid = data && points > 0 && points <= Math.min(data.points, 1000);
-  const unit = t("测试点", "test pts");
+  const unit = __ui("测试点");
   const gem = jade
-    ? t("测试仙玉", "test jade")
-    : t("测试钻石", "test diamonds");
+    ? __ui("测试仙玉")
+    : __ui("测试钻石");
 
   function accept(info) {
     if (info.account !== user.id || info.test !== true)
-      throw Error(t("账号已变更，请刷新", "Account changed. Please reload."));
+      throw Error(__ui("账号已变更，请刷新"));
     const d = info.delivery;
     if (d) {
       review(null);
@@ -103,25 +104,25 @@ export default function Diamonds({
     <div className="wallet diamondWallet">
       <div className="diamondInfo">
         <small className="badge">
-          {t("仅限测试服 · 不扣正式余额", "TEST SERVER · NO LIVE CHARGE")}
+          {__ui("仅限测试服 · 不扣正式余额")}
         </small>
         <h2>
           <Gem size={22} />{" "}
           {jade
-            ? t("我要去修行 · 兑换仙玉", "Cultivation Journey · Jade")
-            : t("掼蛋 · 兑换钻石", "Guandan · Diamonds")}
+            ? __ui("我要去修行 · 兑换仙玉")
+            : __ui("掼蛋 · 兑换钻石")}
         </h2>
         <p className="walletNote">
-          {t("到账账号", "Recipient")}　{user.display_name || user.email}
+          {__ui("到账账号")}　{user.display_name || user.email}
         </p>
         {data && (
           <div className="balance">
             <div>
-              {t("可用测试点", "Test points")}
+              {__ui("可用测试点")}
               <strong>{data.points}</strong>
             </div>
             <div>
-              {t("每点可兑换", "Per point")}
+              {__ui("每点可兑换")}
               <strong>
                 {rate} {symbol}
               </strong>
@@ -134,7 +135,7 @@ export default function Diamonds({
           <div role="alert">
             {error}{" "}
             <button className="link" onClick={refresh}>
-              {t("核对订单", "Check order")}
+              {__ui("核对订单")}
             </button>
           </div>
         )}
@@ -149,35 +150,29 @@ export default function Diamonds({
                   </strong>
                   <p>
                     {jade
-                      ? t("已到账，当前仙玉余额 ", "Delivered. Jade balance ") +
+                      ? __ui("已到账，当前仙玉余额 ") +
                         data.jade
                       : delivery.delivered
-                        ? t(
-                            "已发至当前账号的掼蛋钱包。",
-                            "Delivered to your Guandan wallet.",
-                          )
-                        : t(
-                            "已扣测试点，等待游戏确认到账。无需重复提交。",
-                            "Points debited. Waiting for game confirmation. No need to submit again.",
-                          )}
+                        ? __ui("已发至当前账号的掼蛋钱包。")
+                        : __ui("已扣测试点，等待游戏确认到账。无需重复提交。")}
                   </p>
                 </div>
                 <button className="primary" onClick={close}>
-                  {t("完成", "Done")}
+                  {__ui("完成")}
                 </button>
               </div>
             ) : order ? (
               <div className="step">
                 <div className="summary">
-                  {t("请确认兑换", "Confirm exchange")}
+                  {__ui("请确认兑换")}
                   <strong>
                     {order.points} {unit} → {order.points * rate} {gem}
                   </strong>
                 </div>
                 <button className="primary" disabled={busy} onClick={submit}>
                   {busy
-                    ? t("正在兑换…", "Sending…")
-                    : t("确认兑换", "Confirm exchange")}
+                    ? __ui("正在兑换…")
+                    : __ui("确认兑换")}
                 </button>
                 <button
                   disabled={busy}
@@ -188,13 +183,13 @@ export default function Diamonds({
                     refresh();
                   }}
                 >
-                  {t("返回修改", "Edit")}
+                  {__ui("返回修改")}
                 </button>
               </div>
             ) : (
               <>
                 <label htmlFor="diamond-points">
-                  {t("兑换点数", "Points to spend")}
+                  {__ui("兑换点数")}
                 </label>
                 <div className="amount">
                   <input
@@ -220,10 +215,10 @@ export default function Diamonds({
                   }
                 >
                   {!points || points > 1000
-                    ? t("请输入 1 至 1000 的整数", "Enter 1–1,000 whole points")
+                    ? __ui("请输入 1 至 1000 的整数")
                     : points > data.points
-                      ? t("可用点数不足", "Insufficient points")
-                      : t("核对兑换", "Review exchange")}
+                      ? __ui("可用点数不足")
+                      : __ui("核对兑换")}
                 </button>
                 <div className="diamondLinks">
                   <a
@@ -232,10 +227,10 @@ export default function Diamonds({
                     target="_blank"
                     rel="noopener"
                   >
-                    {t("去钱包充值测试点", "Top up test points")}
+                    {__ui("去钱包充值测试点")}
                   </a>
                   <button className="link" onClick={refresh}>
-                    {t("刷新余额", "Refresh balance")}
+                    {__ui("刷新余额")}
                   </button>
                 </div>
               </>

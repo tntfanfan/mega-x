@@ -1,3 +1,5 @@
+import { locale } from "../../../../i18n/runtime";
+import { ui as __ui } from "../../../../i18n/runtime";
 import { useState } from "react";
 import { catalogForLanguage } from "../../lib/research/catalog";
 import type { ResearchLanguage } from "../../lib/research/types";
@@ -20,15 +22,15 @@ export function InvestorCatalog({
       id="investors"
       title={tr("流派与人物")}
       description={
-        language === "en"
+        locale === "en"
           ? "Explore UZI investment approaches and research profiles. Chat-enabled profiles open a conversation; other profiles are used for research review."
-          : "浏览 UZI 的投资思路与评审角色。可对话人物可直接进入讨论，其余角色用于研究评审。"
+          : __ui("浏览 UZI 的投资思路与评审角色。可对话人物可直接进入讨论，其余角色用于研究评审。")
       }
       action={
         <span className="text-xs text-primary" role="status">
-          {language === "en"
+          {locale === "en"
             ? `${visible.length} schools · ${visible.reduce((n, g) => n + g.members.length, 0)} profiles`
-            : `${visible.length} 个流派 · ${visible.reduce((n, g) => n + g.members.length, 0)} 个角色`}
+            : __ui("{{v0}} 个流派 · {{v1}} 个角色", { v0: (visible.length), v1: (visible.reduce((n, g) => n + g.members.length, 0)) })}
         </span>
       }
     >
@@ -71,7 +73,7 @@ export function InvestorCatalog({
                         {p.name}
                       </strong>
                       <small className="mt-1 block text-muted">
-                        {language === "en" ? "Chat available" : "可对话"}
+                        {locale === "en" ? "Chat available" : __ui("可对话")}
                       </small>
                     </button>
                   ) : (
@@ -80,9 +82,9 @@ export function InvestorCatalog({
                         {p.name}
                       </strong>
                       <small className="mt-1 block text-muted">
-                        {language === "en"
+                        {locale === "en"
                           ? "Research review only"
-                          : "仅研究评审"}
+                          : __ui("仅研究评审")}
                       </small>
                     </div>
                   )}
@@ -93,9 +95,9 @@ export function InvestorCatalog({
         ))}
       </div>
       <p className="border-t border-border-solid px-5 py-4 text-xs text-muted">
-        {language === "en"
+        {locale === "en"
           ? "Named people and groups represent simulated research perspectives, not the views of the individuals or organizations."
-          : "人物和群体名称用于模拟研究视角，不代表本人或相关机构的观点。"}
+          : __ui("人物和群体名称用于模拟研究视角，不代表本人或相关机构的观点。")}
       </p>
     </Section>
   );

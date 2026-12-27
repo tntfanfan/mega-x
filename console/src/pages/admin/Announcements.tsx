@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {api} from '../../lib/api';
@@ -9,9 +10,9 @@ export default function Announcements(){
   const client=useMemo(()=>createAnnouncementsClient(api),[]);
   const [controls,setControls]=useState<AnnCapabilities|null>(null),[jobs,setJobs]=useState<AnnJob[]>([]),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[announcementId,setAnnouncementId]=useState('');
   const refresh=useCallback(async()=>{const [c,j]=await Promise.all([client.controls(),client.jobs()]);setControls(c);setJobs(j.items);},[client]);
-  useEffect(()=>{let live=true;async function load(){try{const [c,j]=await Promise.all([client.controls(),client.jobs()]);if(live){setControls(c);setJobs(j.items);setError('');}}catch{if(live)setError('公告中心不可用，请检查功能配置或刷新重试。');}}void load();const timer=setInterval(()=>{if(document.visibilityState==='visible')void load();},10000);return()=>{live=false;clearInterval(timer);};},[client]);
-  async function act(operation:()=>Promise<unknown>){if(busy)return;setBusy(true);setError('');setNotice('');try{const result=await operation() as {job_ids?:string[]};setNotice(result?.job_ids?.length===0?'没有需要处理的关注股票或公告。':'操作已提交。');await refresh();}catch{setError('操作未完成，请重试。');}finally{setBusy(false);}}
-  const labels:Record<string,string>={queued:'排队中',retry:'等待重试',running:'运行中',completed:'已完成',failed:'失败'};
+  useEffect(()=>{let live=true;async function load(){try{const [c,j]=await Promise.all([client.controls(),client.jobs()]);if(live){setControls(c);setJobs(j.items);setError('');}}catch{if(live)setError(__ui("公告中心不可用，请检查功能配置或刷新重试。"));}}void load();const timer=setInterval(()=>{if(document.visibilityState==='visible')void load();},10000);return()=>{live=false;clearInterval(timer);};},[client]);
+  async function act(operation:()=>Promise<unknown>){if(busy)return;setBusy(true);setError('');setNotice('');try{const result=await operation() as {job_ids?:string[]};setNotice(result?.job_ids?.length===0?__ui("没有需要处理的关注股票或公告。"):__ui("操作已提交。"));await refresh();}catch{setError(__ui("操作未完成，请重试。"));}finally{setBusy(false);}}
+  const labels:Record<string,string>={queued:__ui("排队中"),retry:'等待重试',running:'运行中',completed:'已完成',failed:'失败'};
   return <section className="container py-8 space-y-6">
     <header><h1 className="text-3xl text-heading">{tr('公告采集与分析中心')}</h1><p className="mt-2 text-sm text-body">{tr('仅处理有效关注股票。公告和分析结果由平台共享，个人关注与收藏独立保存。')}</p></header>
     {error&&<p role="alert" className="text-fusion text-sm">{tr(error)}</p>}{notice&&<p role="status" className="text-primary text-sm">{tr(notice)}</p>}

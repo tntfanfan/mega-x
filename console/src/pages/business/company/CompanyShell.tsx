@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../../i18n/runtime";
 /**
  * /business/c/:companyId/* — Single-company shell.
  *
@@ -83,7 +84,7 @@ export default function CompanyShell() {
   const { state, refresh } = useCompany(companyId);
 
   if (state.kind === "loading") {
-    return <div className="container py-10"><p className="text-body text-sm">Loading…</p></div>;
+    return <div className="container py-10"><p className="text-body text-sm">{__ui("正在加载…")}</p></div>;
   }
   if (state.kind === "not-found") {
     return <Navigate to="/business/overview" replace />;
@@ -139,7 +140,7 @@ function CompanyHeader({
   }, [company.id, company.name, t, toast, onRefresh]);
 
   const stateBadge = {
-    running: { label: workspaceReady ? t("business.company.subtitle.running") : "等待服务就绪", color: workspaceReady ? "text-spark-mint" : "text-muted" },
+    running: { label: workspaceReady ? t("business.company.subtitle.running") : __ui("等待服务就绪"), color: workspaceReady ? "text-spark-mint" : "text-muted" },
     paused: { label: t("business.company.subtitle.paused"), color: "text-spark-flare" },
     provisioning: { label: t("business.overview.company.state.provisioning"), color: "text-spark-blue" },
     error: { label: t("business.overview.company.state.error"), color: "text-fusion" },

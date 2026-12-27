@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../../i18n/runtime";
 import { useEffect, useState } from "react";
 import { Check, CornerDownLeft, PenLine, RefreshCw } from "lucide-react";
 import { ASK_PENDING, ASK_REFRESH, askQuestions } from "../api";
@@ -112,13 +113,13 @@ export function AskCard({ ask, answerable, answer, onAnswer }: {
             </span>
           </div>
         ))}
-        <p className="flex items-center gap-1 pt-0.5 text-[11px] text-dim">{chosen.some(parts => parts.includes(ASK_REFRESH)) ? <><RefreshCw size={12} aria-hidden className="text-primary" />已请求更换选项</> : <><Check size={12} aria-hidden className="text-spark-mint" />已回答</>}</p>
+        <p className="flex items-center gap-1 pt-0.5 text-[11px] text-dim">{chosen.some(parts => parts.includes(ASK_REFRESH)) ? <><RefreshCw size={12} aria-hidden className="text-primary" />{__ui("已请求更换选项")}</> : <><Check size={12} aria-hidden className="text-spark-mint" />{__ui("已回答")}</>}</p>
       </div>
     );
   }
 
   const chip = (selected: boolean, block: boolean) =>
-    `group/opt inline-flex items-start gap-2 rounded-lg border text-left text-sm transition-all ${block ? "w-full px-3 py-2" : "px-3 py-1.5"} ${selected
+    `group/opt inline-flex items-start gap-2 rounded-lg border text-start text-sm transition-all ${block ? "w-full px-3 py-2" : "px-3 py-1.5"} ${selected
       ? "border-primary bg-primary/15 text-heading"
       : "border-border-solid bg-surface text-body hover:border-primary/70 hover:bg-primary/5 hover:text-heading"} disabled:cursor-default`;
   const badge = (n: number, selected: boolean) => active
@@ -137,7 +138,7 @@ export function AskCard({ ask, answerable, answer, onAnswer }: {
             <legend className="mb-2 text-sm text-heading">
               {questions.length > 1 && <span className="me-1.5 text-[11px] text-muted">{i + 1}/{questions.length}{q.header ? ` · ${q.header}` : ""}</span>}
               {q.question}
-              {q.multi && <span className="ms-1 text-[11px] text-muted">（可多选）</span>}
+              {q.multi && <span className="ms-1 text-[11px] text-muted">{__ui("（可多选）")}</span>}
             </legend>
             <div className={block ? "space-y-1.5" : "flex flex-wrap gap-1.5"}>
               {q.options.map((o, n) => (
@@ -151,20 +152,19 @@ export function AskCard({ ask, answerable, answer, onAnswer }: {
                 </button>
               ))}
               <div className={block ? "flex flex-wrap gap-1.5 pt-0.5" : "contents"}>
-                <button type="button" aria-pressed={a.action === "refresh"} title="选中后点「确认」更换这一题的候选，保留其他题已选的答案"
+                <button type="button" aria-pressed={a.action === "refresh"} title={__ui("选中后点「确认」更换这一题的候选，保留其他题已选的答案")}
                   onClick={() => refresh(i)} className={chip(a.action === "refresh", false)}>
                   {badge(q.options.length + 1, a.action === "refresh")}<RefreshCw size={13} aria-hidden className="mt-0.5" />{ASK_REFRESH}
                 </button>
                 <button type="button" aria-pressed={writing}
                   onClick={() => toggleOther(i)}
                   className={chip(writing || Boolean(a.text?.trim()), false)}>
-                  <PenLine size={13} aria-hidden className="mt-0.5" />自己写…
-                </button>
+                  <PenLine size={13} aria-hidden className="mt-0.5" />{__ui("自己写…")}</button>
               </div>
             </div>
             {writing && active && (
               <div className="mt-2 flex gap-2 animate-in fade-in slide-in-from-top-1">
-                <input autoFocus aria-label={`${q.header || q.question}：自己写`} value={a.text || ""}
+                <input autoFocus aria-label={__ui("{{v0}}：自己写", { v0: (q.header || q.question) })} value={a.text || ""}
                   onChange={e => write(i, q, e.target.value)}
                   onKeyDown={e => {
                     if (e.key === "Enter" && !e.nativeEvent.isComposing) {
@@ -172,7 +172,7 @@ export function AskCard({ ask, answerable, answer, onAnswer }: {
                       send();
                     }
                   }}
-                  placeholder="写下你的想法，Enter 确认"
+                  placeholder={__ui("写下你的想法，Enter 确认")}
                   className="min-w-0 flex-1 rounded-md border border-border-solid bg-surface px-2.5 py-1.5 text-sm text-body outline-none focus:border-primary/60" />
               </div>
             )}
@@ -180,12 +180,11 @@ export function AskCard({ ask, answerable, answer, onAnswer }: {
         );
       })}
       <div className="space-y-2">
-        {active && refreshing && <p className="text-[11px] text-muted">点「确认」后统一更换，其他题已选的答案会保留</p>}
+        {active && refreshing && <p className="text-[11px] text-muted">{__ui("点「确认」后统一更换，其他题已选的答案会保留")}</p>}
         <div className="flex items-center justify-end gap-3">
-          <span className="text-[11px] tabular-nums text-muted">已选 {done}/{questions.length}</span>
+          <span className="text-[11px] tabular-nums text-muted">{__ui("已选 {{v0}}/{{v1}}", { v0: (done), v1: (questions.length) })}</span>
           <button type="button" disabled={!canSend} onClick={send}
-            className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-bg transition-colors hover:bg-accent disabled:opacity-40">
-            确认<CornerDownLeft size={12} aria-hidden />
+            className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-bg transition-colors hover:bg-accent disabled:opacity-40">{__ui("确认")}<CornerDownLeft size={12} aria-hidden />
           </button>
         </div>
       </div>

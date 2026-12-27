@@ -1,3 +1,5 @@
+import { localizedHref } from "../../../../i18n/runtime";
+import { ui as __ui } from "../../../../i18n/runtime";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,7 +19,7 @@ type GitSync = {
 type LagResponse = { items?: unknown[]; count?: number };
 
 export default function AdminLanding() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [sync, setSync] = useState<GitSync | null>(null);
   const [lagCount, setLagCount] = useState<number | null>(null);
 
@@ -62,8 +64,8 @@ export default function AdminLanding() {
         </h1>
         <p className="text-body max-w-2xl">{t("admin.landing.body")}</p>
         <div className="pt-4 flex flex-wrap gap-3">
-          <a href="/zh/shorts/?view=admin" className="rounded-md border border-border-solid px-5 py-2 text-sm text-heading hover:text-primary">{i18n.language.startsWith("zh") ? "短剧管理与分账" : "Short drama operations and revenue"}</a>
-          <Link to="/admin/announcements" className="rounded-md border border-border-solid px-5 py-2 text-sm text-heading hover:text-primary">{i18n.language.startsWith("zh") ? "公告采集与分析中心" : "Announcement collection and analysis"}</Link>
+          <a href={localizedHref("/zh/shorts/?view=admin")} className="rounded-md border border-border-solid px-5 py-2 text-sm text-heading hover:text-primary">{__ui("短剧管理与分账")}</a>
+          <Link to="/admin/announcements" className="rounded-md border border-border-solid px-5 py-2 text-sm text-heading hover:text-primary">{__ui("公告采集与分析中心")}</Link>
           <Link
             to="/admin/review-queue"
             className="rounded-md bg-primary text-bg px-5 py-2 text-sm font-medium hover:bg-accent transition"

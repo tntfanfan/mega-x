@@ -1,3 +1,5 @@
+import { localizedHref } from "../../i18n/runtime";
+import { ui as __ui } from "../../i18n/runtime";
 import { Routes, Route, Navigate, Link, Outlet, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -79,7 +81,7 @@ function UserMenu() {
         onClick={async () => {
           try {
             await logout();
-            window.location.replace(lang.startsWith("zh") ? "/zh/" : "/");
+            window.location.replace(localizedHref("/"));
           } catch {
             window.alert(t("auth.error.unavailable"));
           }
@@ -118,7 +120,7 @@ function ConsoleShell() {
             >
               <Link to="/business/" className="hover:text-primary">{t("shell.nav.business")}</Link>
               <Link to="/solo/" className="hover:text-primary">{t("shell.nav.solo")}</Link>
-              <a href="/novels/" className="hover:text-primary">小说</a>
+              <a href={localizedHref("/novels/")} className="hover:text-primary">{__ui("小说")}</a>
               <Link to="/dev/" className="hover:text-primary">{t("shell.nav.builders")}</Link>
               {isAdmin && (
                 <Link to="/admin/" className="hover:text-primary">{t("shell.nav.admin")}</Link>

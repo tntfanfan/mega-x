@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../../i18n/runtime";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import { isImage, isVideo, type ChatRef, type MediaItem } from "../api";
@@ -33,13 +34,13 @@ export function MediaGrid({ media, src, large = false, pickedUrl, onPick, refOf,
               className={`group relative overflow-hidden rounded-lg border bg-surface ${picked ? "border-primary ring-1 ring-primary" : "border-border-solid"}`}>
               {isVideo(item)
                 ? <video src={url} controls playsInline preload="metadata" className="aspect-video w-full bg-black object-contain" />
-                : item.mime?.startsWith("audio/") ? <div className="p-3"><p className="mb-2 text-xs text-muted">音频素材</p><audio src={url} controls preload="metadata" className="w-full" /></div>
-                : item.mime === "application/pdf" ? <div className="p-3"><iframe src={url} title={`PDF 素材 ${index+1}`} className="h-60 w-full rounded" /><a href={url} target="_blank" rel="noreferrer" className="text-xs text-primary">打开或下载 PDF</a></div>
-                : item.mime === "application/zip" ? <div className="p-4"><p className="mb-2 text-sm">ZIP 素材包</p><a href={url} download className="text-xs text-primary">下载 ZIP</a></div>
-                : !isImage(item) ? <div className="p-4"><p className="mb-2 text-sm">文字 / 文档素材</p><a href={url} target="_blank" rel="noreferrer" className="text-xs text-primary">打开原文件</a></div>
+                : item.mime?.startsWith("audio/") ? <div className="p-3"><p className="mb-2 text-xs text-muted">{__ui("音频素材")}</p><audio src={url} controls preload="metadata" className="w-full" /></div>
+                : item.mime === "application/pdf" ? <div className="p-3"><iframe src={url} title={__ui("PDF 素材 {{v0}}", { v0: (index+1) })} className="h-60 w-full rounded" /><a href={url} target="_blank" rel="noreferrer" className="text-xs text-primary">{__ui("打开或下载 PDF")}</a></div>
+                : item.mime === "application/zip" ? <div className="p-4"><p className="mb-2 text-sm">{__ui("ZIP 素材包")}</p><a href={url} download className="text-xs text-primary">{__ui("下载 ZIP")}</a></div>
+                : !isImage(item) ? <div className="p-4"><p className="mb-2 text-sm">{__ui("文字 / 文档素材")}</p><a href={url} target="_blank" rel="noreferrer" className="text-xs text-primary">{__ui("打开原文件")}</a></div>
                 : (
-                  <button type="button" onClick={() => setOpen(index)} className="block w-full cursor-zoom-in" aria-label={`看大图 ${index + 1}`}>
-                    <img src={url} alt={`候选 ${index + 1}`} loading="lazy" draggable={false}
+                  <button type="button" onClick={() => setOpen(index)} className="block w-full cursor-zoom-in" aria-label={__ui("看大图 {{v0}}", { v0: (index + 1) })}>
+                    <img src={url} alt={__ui("候选 {{v0}}", { v0: (index + 1) })} loading="lazy" draggable={false}
                       className={`w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] ${single ? "max-h-96 object-contain bg-black/40" : "aspect-square"}`} />
                     <Maximize2 size={14} aria-hidden className="absolute end-2 top-2 rounded bg-black/50 p-0.5 text-white opacity-0 transition-opacity group-hover:opacity-100" />
                   </button>
@@ -47,9 +48,9 @@ export function MediaGrid({ media, src, large = false, pickedUrl, onPick, refOf,
               {(onPick || media.length > 1 || ref) && (
                 <figcaption className="flex items-center justify-between px-2 py-1 text-[11px] text-muted">
                   <span className="tabular-nums">#{index + 1}</span>
-                  <a href={url} download target="_blank" rel="noreferrer" className="text-primary">下载</a>
-                  {ref && onRef && <button type="button" onClick={() => onRef(ref)} className="text-primary">加入对话</button>}
-                  {onPick && <button type="button" onClick={() => onPick(item, index)} className="text-primary hover:underline">{picked ? "已选" : "选这张"}</button>}
+                  <a href={url} download target="_blank" rel="noreferrer" className="text-primary">{__ui("下载")}</a>
+                  {ref && onRef && <button type="button" onClick={() => onRef(ref)} className="text-primary">{__ui("加入对话")}</button>}
+                  {onPick && <button type="button" onClick={() => onPick(item, index)} className="text-primary hover:underline">{picked ? __ui("已选") : __ui("选这张")}</button>}
                 </figcaption>
               )}
             </figure>
@@ -89,19 +90,19 @@ function Lightbox({ media, index, src, onIndex, onClose, onPick, refOf }: {
   const item = media[index];
   const ref = refOf?.(item, index);
   return (
-    <div role="dialog" aria-modal="true" aria-label="看大图" onClick={onClose}
+    <div role="dialog" aria-modal="true" aria-label={__ui("看大图")} onClick={onClose}
       className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/85 p-4 animate-in fade-in">
-      <img src={src(item.url)} alt={`第 ${index + 1} 张`} onClick={e => e.stopPropagation()}
+      <img src={src(item.url)} alt={__ui("第 {{v0}} 张", { v0: (index + 1) })} onClick={e => e.stopPropagation()}
         draggable={Boolean(ref)} onDragStart={ref ? e => dragRef(e, ref) : undefined}
         className="max-h-[80vh] max-w-full rounded-md object-contain shadow-2xl" />
       <div onClick={e => e.stopPropagation()} className="mt-3 flex items-center gap-3 text-sm text-white/80">
-        {images.length > 1 && <button type="button" onClick={() => go(-1)} aria-label="上一张" className="rounded-full p-1.5 hover:bg-white/10"><ChevronLeft size={18} aria-hidden /></button>}
+        {images.length > 1 && <button type="button" onClick={() => go(-1)} aria-label={__ui("上一张")} className="rounded-full p-1.5 hover:bg-white/10"><ChevronLeft size={18} aria-hidden /></button>}
         <span className="tabular-nums">{at + 1} / {images.length}</span>
-        {images.length > 1 && <button type="button" onClick={() => go(1)} aria-label="下一张" className="rounded-full p-1.5 hover:bg-white/10"><ChevronRight size={18} aria-hidden /></button>}
-        {onPick && <button type="button" onClick={() => onPick(item, index)} className="ms-2 rounded-md bg-primary px-3 py-1 text-xs font-medium text-bg">选这张</button>}
-        {ref && <span className="text-xs text-white/50">拖到对话 = 引用</span>}
+        {images.length > 1 && <button type="button" onClick={() => go(1)} aria-label={__ui("下一张")} className="rounded-full p-1.5 hover:bg-white/10"><ChevronRight size={18} aria-hidden /></button>}
+        {onPick && <button type="button" onClick={() => onPick(item, index)} className="ms-2 rounded-md bg-primary px-3 py-1 text-xs font-medium text-bg">{__ui("选这张")}</button>}
+        {ref && <span className="text-xs text-white/50">{__ui("拖到对话 = 引用")}</span>}
       </div>
-      <button type="button" onClick={onClose} aria-label="关闭" className="absolute end-4 top-4 rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white"><X size={20} aria-hidden /></button>
+      <button type="button" onClick={onClose} aria-label={__ui("关闭")} className="absolute end-4 top-4 rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white"><X size={20} aria-hidden /></button>
     </div>
   );
 }

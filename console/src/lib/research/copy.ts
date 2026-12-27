@@ -1,3 +1,4 @@
+import { locale, ui } from "../../../../i18n/runtime.ts";
 import { english } from "./english.ts";
 import type { Persona, ResearchLanguage } from "./types.ts";
 export const researchLanguage = (locale: string): ResearchLanguage =>
@@ -12,7 +13,7 @@ const pattern = new RegExp(
 );
 export function createCopy(language: ResearchLanguage) {
   const literal = (text: string) =>
-    language === "en" ? text.replace(pattern, (key) => english[key]) : text;
+    locale === "ar" ? (ui(text) !== text ? ui(text) : text.replace(pattern, key => ui(key))) : language === "en" ? text.replace(pattern, (key) => english[key]) : text;
   return (
     value: string | TemplateStringsArray,
     ...values: unknown[]

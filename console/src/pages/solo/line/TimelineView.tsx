@@ -4,6 +4,7 @@
  * 数据来自 /v1/lines/:id/activity，但把 dept_id 翻译为"组"，agent 隐藏。
  */
 
+import { locale } from "../../../../../i18n/runtime";
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -60,7 +61,7 @@ export default function TimelineView() {
                 <div className="flex-1 min-w-0">
                   <div className="text-sm text-body">{evt.text}</div>
                   <div className="text-[10px] text-muted mt-0.5 flex items-center gap-2">
-                    <span>{new Date(evt.ts).toLocaleString("zh-CN", { hour: "2-digit", minute: "2-digit", month: "2-digit", day: "2-digit" })}</span>
+                    <span>{new Date(evt.ts).toLocaleString(locale, { hour: "2-digit", minute: "2-digit", month: "2-digit", day: "2-digit" })}</span>
                     <span>·</span>
                     <span className="text-primary">{groupLabel}</span>
                   </div>

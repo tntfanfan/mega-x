@@ -14,6 +14,6 @@ export function MacroChart({data,label}:{data:Comparison;label:string}){
       {data.series.map((s,j)=>{let open=false;const path=s.data.map((v,i)=>{if(v==null||!Number.isFinite(v)){open=false;return '';}const p=`${open?'L':'M'}${x(i)},${y(v)}`;open=true;return p;}).join(' ');return <g key={s.name}><path d={path} fill="none" stroke={colors[j%colors.length]} strokeWidth="2"/>{s.data.map((v,i)=>v==null?null:<circle key={i} cx={x(i)} cy={y(v)} r={data.dates.length===1?4:2} fill={colors[j%colors.length]}><title>{s.name} {data.dates[i]}: {macroNumber(v)}</title></circle>)}</g>;})}
       <text x={data.dates.length===1?410:55} textAnchor={data.dates.length===1?"middle":"start"} y="237" fill="currentColor" fontSize="11">{data.dates[0]}</text>{data.dates.length>1&&<text x="765" y="237" textAnchor="end" fill="currentColor" fontSize="11">{data.dates.at(-1)}</text>}
     </svg>
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-body">{data.series.map((s,i)=><li key={s.name}><span aria-hidden="true" className="mr-2 inline-block h-2 w-2 rounded-full" style={{backgroundColor:colors[i%colors.length]}}/>{s.name}</li>)}</ul>
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-body">{data.series.map((s,i)=><li key={s.name}><span aria-hidden="true" className="me-2 inline-block h-2 w-2 rounded-full" style={{backgroundColor:colors[i%colors.length]}}/>{s.name}</li>)}</ul>
   </figure>;
 }

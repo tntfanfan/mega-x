@@ -165,7 +165,7 @@ const ABOUT: [RegExp, string][] = [
   [/^PROJECT\.md$/, "项目总览：定稿 / 过期清单由系统生成，其余是主创手写的"],
   [/^preferences\.md$/, "你的偏好，主创每次开工前都会读"],
   [/^log\.md$/, "决定流水：什么时候、谁、定了什么"],
-  [/^story\/threads\.md$/, "伏笔台账，写任何一集之前读"],
+  [/^story\/threads\.md$/, "剧情线索台账，推进剧情前查阅"],
   [/^\.project$/, "账本目录，系统自己维护，不要手改"],
   [/^\.project\/published\.jsonl$/, "发布账本：每发布一版追加一行"],
   [/^\.project\/status\.json$/, "每一版现在的状态：定稿 / 草稿 / 过期 / 弃用"],

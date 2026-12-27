@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 /**
  * 「聊天」页签：顶上一条部门栏，列出所有已安装的部门；下面是选中部门自己的界面。
  *
@@ -50,7 +51,7 @@ export default function TenantChatView() {
     setParams(new URLSearchParams({ dept: deptId }));
   };
 
-  if (!loaded) return <p className="p-6 text-sm text-muted">加载中…</p>;
+  if (!loaded) return <p className="p-6 text-sm text-muted">{__ui("加载中…")}</p>;
   // 部门列表没拉到：默认聊天自己会报错、重试。
   if (error || !current) return <TenantWorkspace panel="chat" />;
 
@@ -73,7 +74,7 @@ function DeptBar({ scope, depts, current, locked, onChoose }: {
 }) {
   const { t } = useTranslation();
   return (
-    <nav aria-label="部门" className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border-solid bg-surface/60 px-2 py-1.5">
+    <nav aria-label={__ui("部门")} className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-border-solid bg-surface/60 px-2 py-1.5">
       {depts.map(d => {
         const active = d.id === current;
         const { emoji, name } = resolveDeptDisplay(d.id, depts, t);
@@ -81,11 +82,11 @@ function DeptBar({ scope, depts, current, locked, onChoose }: {
         return (
           <button key={d.id} type="button" aria-current={active ? "page" : undefined}
             disabled={locked && !active} onClick={() => onChoose(d.id)}
-            title={locked && !active ? "正在回复，等这一轮结束再切换部门" : own ? `${name}（专属界面）` : name}
+            title={locked && !active ? __ui("正在回复，等这一轮结束再切换部门") : own ? __ui("{{v0}}（专属界面）", { v0: (name) }) : name}
             className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition-colors disabled:opacity-40 ${
               active ? "bg-primary/10 text-primary" : "text-body hover:bg-surface-2 hover:text-heading"}`}>
             <span aria-hidden>{emoji}</span>{name}
-            {own && <span className="rounded border border-current px-1 text-[10px] leading-4 opacity-60">专属</span>}
+            {own && <span className="rounded border border-current px-1 text-[10px] leading-4 opacity-60">{__ui("专属")}</span>}
           </button>
         );
       })}

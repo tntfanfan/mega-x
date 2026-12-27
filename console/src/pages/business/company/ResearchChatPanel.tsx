@@ -1,3 +1,4 @@
+import { locale } from "../../../../../i18n/runtime";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -85,7 +86,7 @@ function ResearchWorkspace({ company, page, hrefFor }: { company: Company; page:
   }
   const error = research.error || research.syncError;
   return (
-    <div className="research-workspace min-w-0 space-y-6 p-4 lg:p-6" lang={language === "zh" ? "zh-CN" : "en"} dir="ltr">
+    <div className="research-workspace min-w-0 space-y-6 p-4 lg:p-6" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">

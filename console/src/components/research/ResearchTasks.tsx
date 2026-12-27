@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 import { useState } from "react";
 import type { ResearchState } from "../../hooks/useResearch";
 import type { ResearchClient } from "../../lib/research/client";
@@ -69,7 +70,7 @@ export function ResearchTasks({
                 onChange={(e) => setMarket(e.target.value)}
               >
                 {[
-                  ["all", "全部市场"],
+                  ["all", __ui("全部市场")],
                   ["A", "A 股"],
                   ["US", "美股"],
                 ].map(([v, l]) => (
@@ -87,10 +88,10 @@ export function ResearchTasks({
                 onChange={(e) => setFilter(e.target.value)}
               >
                 {[
-                  ["all", "全部状态"],
-                  ["active", "进行中"],
-                  ["done", "已完成"],
-                  ["failed", "失败 / 中断"],
+                  ["all", __ui("全部状态")],
+                  ["active", __ui("进行中")],
+                  ["done", __ui("已完成")],
+                  ["failed", __ui("失败 / 中断")],
                 ].map(([v, l]) => (
                   <option value={v} key={v}>
                     {tr(l)}

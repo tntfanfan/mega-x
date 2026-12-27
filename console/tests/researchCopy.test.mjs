@@ -25,6 +25,7 @@ test("authored literals translate while user text and company names remain intac
 
 import ts from "typescript";
 import { readFileSync, readdirSync } from "node:fs";
+const uiEnglish = JSON.parse(readFileSync(new URL("../../i18n/ui.en.json", import.meta.url), "utf8"));
 const han = /\p{Script=Han}/u;
 function chineseLanguageBranch(node) {
   for (let child = node, parent = node.parent; parent; child = parent, parent = parent.parent) {
@@ -47,7 +48,7 @@ test("research authored UI copy has no untranslated Chinese in English", () => {
     const source = ts.createSourceFile(file.pathname, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
     function visit(node) {
       const literal = ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node);
-      if (literal && han.test(node.text) && !chineseLanguageBranch(node) && han.test(tr(node.text))) {
+      if (literal && han.test(node.text) && !chineseLanguageBranch(node) && han.test(uiEnglish[node.text] ?? tr(node.text))) {
         missing.push(`${file.pathname.split("/src/")[1]}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}: ${node.text} => ${tr(node.text)}`);
       }
       ts.forEachChild(node, visit);

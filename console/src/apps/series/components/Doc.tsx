@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../../i18n/runtime";
 /**
  * 把项目里的 md 排版好再给人看：正文去掉系统注释后按文章排版，frontmatter 变成字段卡片，
  * 偏好 / 决定流水 / 伏笔台账这几份固定格式的文件各有自己的结构化样子。
@@ -65,7 +66,7 @@ function FieldValue({ field, status, onOpen }: { field: Field; status: ProjectSt
     return <span className="flex flex-wrap gap-1">{value.map((v, i) => <span key={i} className="rounded bg-surface-2 px-1.5 text-[11px] text-body">{v}</span>)}</span>;
   }
   if (!value) return <span className="text-dim">—</span>;
-  if (/^tbd$/i.test(value)) return <span className="rounded bg-spark-flare/10 px-1.5 text-[11px] text-spark-flare" title="还没定">待定</span>;
+  if (/^tbd$/i.test(value)) return <span className="rounded bg-spark-flare/10 px-1.5 text-[11px] text-spark-flare" title={__ui("还没定")}>{__ui("待定")}</span>;
   return <span className="whitespace-pre-wrap break-words">{value}</span>;
 }
 
@@ -96,9 +97,9 @@ export function FieldsCard({ yaml, status, onOpen, className = "" }: {
       {system.length > 0 && (
         <>
           <button type="button" onClick={() => setShowSystem(s => !s)} aria-expanded={showSystem}
-            className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11px] text-dim transition-colors hover:text-heading ${own.length ? "border-t border-border-solid" : ""}`}>
+            className={`flex w-full items-center gap-2 px-3 py-1.5 text-start text-[11px] text-dim transition-colors hover:text-heading ${own.length ? "border-t border-border-solid" : ""}`}>
             <ChevronDown size={12} aria-hidden className={`shrink-0 transition-transform ${showSystem ? "" : "-rotate-90"}`} />
-            <span className="shrink-0">系统信息</span>
+            <span className="shrink-0">{__ui("系统信息")}</span>
             {!showSystem && (
               <span className="min-w-0 truncate">
                 {system.filter(f => ["kind", "version", "status", "created_by"].includes(f.key))
@@ -133,7 +134,7 @@ export function PreferenceCards({ text, onAsk, columns = 2 }: { text: string; on
               <h4 className="text-sm font-medium text-heading">{name}</h4>
               {items.length > 0 && <span className="text-[11px] tabular-nums text-dim">{items.length}</span>}
               {onAsk && (
-                <button type="button" onClick={() => onAsk(ask)} title="在对话里补充"
+                <button type="button" onClick={() => onAsk(ask)} title={__ui("在对话里补充")}
                   className="ms-auto rounded p-0.5 text-dim opacity-0 transition-opacity hover:text-primary focus:opacity-100 group-hover/pref:opacity-100">
                   <MessageSquarePlus size={13} aria-hidden />
                 </button>
@@ -150,7 +151,7 @@ export function PreferenceCards({ text, onAsk, columns = 2 }: { text: string; on
                 <p className="text-xs text-dim">{hint}</p>
                 {onAsk && (
                   <button type="button" onClick={() => onAsk(ask)}
-                    className="text-[11px] text-primary/80 transition-colors hover:text-primary">告诉主创 →</button>
+                    className="text-[11px] text-primary/80 transition-colors hover:text-primary">{__ui("告诉主创 →")}</button>
                 )}
               </div>
             )}
@@ -177,7 +178,7 @@ export function LogTimeline({ entries, status, onOpen, limit }: {
   const [all, setAll] = useState(false);
   const newest = [...entries].reverse();
   const shown = limit && !all ? newest.slice(0, limit) : newest;
-  if (!entries.length) return <p className="text-xs text-dim">还没有记录。定稿、改动、重要的决定都会记在这里。</p>;
+  if (!entries.length) return <p className="text-xs text-dim">{__ui("还没有记录。定稿、改动、重要的决定都会记在这里。")}</p>;
   return (
     <div>
       <ol className="relative space-y-2.5 before:absolute before:inset-y-1 before:start-[7px] before:w-px before:bg-border-solid">
@@ -199,7 +200,7 @@ export function LogTimeline({ entries, status, onOpen, limit }: {
       </ol>
       {limit && entries.length > limit && (
         <button type="button" onClick={() => setAll(a => !a)} className="mt-2 ps-6 text-[11px] text-muted hover:text-primary">
-          {all ? "收起" : `全部 ${entries.length} 条`}
+          {all ? __ui("收起") : __ui("全部 {{v0}} 条", { v0: (entries.length) })}
         </button>
       )}
     </div>
@@ -218,7 +219,7 @@ export function ThreadsTable({ text, status, onOpen }: { text: string; status: P
   const doc = parseSections(text);
   const table: Table | null = parseTable(sectionBody(doc, "台账")) || doc.sections.map(s => parseTable(s.body)).find(Boolean) || null;
   const rest = doc.sections.filter(s => s.heading !== "台账" && !parseTable(s.body) && s.body.trim());
-  if (!table?.rows.length && !rest.length) return <p className="text-xs text-dim">还没有伏笔。埋下的悬念、计划在哪一集收，都会记在这里。</p>;
+  if (!table?.rows.length && !rest.length) return <p className="text-xs text-dim">{__ui("还没有剧情线索。记录待推进的事件、触发条件和计划收束的位置。")}</p>;
   const stateCol = table ? table.header.findIndex(h => /状态|state/i.test(h)) : -1;
   return (
     <div className="space-y-3">
@@ -278,7 +279,7 @@ export function NotePreview({ id, text, status, onOpen }: {
 function ProjectSections({ text, status, onOpen }: { text: string; status: ProjectStatus | null; onOpen?: (ref: string) => void }) {
   const doc = parseSections(text);
   const auto = new Set(["Canonical", "Stale"]);
-  const names: Record<string, string> = { Snapshot: "现状", Canonical: "已定稿", Defaults: "默认约定", "In progress": "进行中", Stale: "过期", "Topic files": "专题文件" };
+  const names: Record<string, string> = { Snapshot: __ui("现状"), Canonical: __ui("已定稿"), Defaults: __ui("默认约定"), "In progress": "进行中", Stale: "过期", "Topic files": __ui("专题文件") };
   return (
     <div className="space-y-4">
       {doc.intro && <div className="text-body"><MdBody text={doc.intro} /></div>}
@@ -289,9 +290,9 @@ function ProjectSections({ text, status, onOpen }: { text: string; status: Proje
             <h2 className="mb-1.5 flex items-center gap-2 text-sm font-medium text-heading">
               {names[s.heading] || s.heading}
               {names[s.heading] && <span className="font-mono text-[10px] font-normal text-dim">{s.heading}</span>}
-              {auto.has(s.heading) && <span className="ms-auto rounded bg-surface-2 px-1.5 text-[10px] font-normal text-dim" title="系统按版本状态生成">自动</span>}
+              {auto.has(s.heading) && <span className="ms-auto rounded bg-surface-2 px-1.5 text-[10px] font-normal text-dim" title={__ui("系统按版本状态生成")}>{__ui("自动")}</span>}
             </h2>
-            {!items.length ? <p className="text-xs text-dim">（空）</p>
+            {!items.length ? <p className="text-xs text-dim">{__ui("（空）")}</p>
               : /^[-*+]\s/m.test(s.body) ? (
                 <ul className="space-y-1 text-[13px] leading-relaxed text-body">
                   {items.map((item, i) => <li key={i} className="flex gap-2"><span aria-hidden className="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-primary/60" /><span className="min-w-0"><RefText text={item} status={status} onOpen={onOpen} /></span></li>)}

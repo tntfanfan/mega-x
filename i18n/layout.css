@@ -1,0 +1,37 @@
+/* Shared language controls and bidirectional layout. */
+.mx-language-menu { max-width: 9rem; min-height: 32px; border: 1px solid #ffffff30; border-radius: 6px; background: #151b24; color: #e6e8ec; padding: 5px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+.mx-language-menu option { background: #151b24; color: #e6e8ec; }
+html[lang="ar"] body { font-family: Tahoma, Arial, sans-serif; }
+html[lang="ar"] :is(h1,h2,h3,h4,p,button,label,select,.eyebrow,.tagline,.nav-links,.chapter-label) { letter-spacing: normal; }
+html[dir="rtl"] :is(.lucide-chevron-left,.lucide-chevron-right,.lucide-arrow-left,.lucide-arrow-right,.lucide-arrow-up-right) { transform: scaleX(-1); }
+input:is([type="email"],[type="url"],[type="password"],[type="number"]), pre, code { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] .text-left { text-align: start; }
+html[dir="rtl"] .text-right { text-align: end; }
+html[dir="rtl"] .shorts-app .sidebar { inset-inline-start: 0; border-right: 0; border-inline-end: 1px solid var(--line); }
+html[dir="rtl"] .shorts-app .main { margin-left: 0; margin-right: 190px; }
+html[dir="rtl"] .shorts-app .hero-shade { background: linear-gradient(270deg,#11191cf5 0%,#11191cbd 30%,#11191c18 74%),linear-gradient(0deg,#101417ed,transparent 48%); }
+html[dir="rtl"] .shorts-app .hero h1 { font-family: Tahoma, Arial, sans-serif; }
+html[dir="rtl"] .novels-app :is(.story-intro h1,.book-title,.creator-banner h2) { font-family: Tahoma, Arial, sans-serif; }
+html[dir="rtl"] .novels-app .story-shade { background: linear-gradient(270deg,#09121bf5 0%,#09121bc4 35%,#09121b18 80%),linear-gradient(0deg,#101923,transparent 45%); }
+html[dir="rtl"] :is(.novels-app,.shorts-app) :is(.book-info,.contents,.poster-button,.source-list>button,.publication-row) { text-align: start; }
+html[dir="rtl"] .novels-app .reading-area article { unicode-bidi: plaintext; }
+.site-head,.topbar { flex-wrap: wrap; }
+@media(max-width:1000px) { .mx-language-menu { max-width: 8rem; } }
+@media(max-width:900px) { html[dir="rtl"] .shorts-app .main { margin-right: 0; } }
+
+.mobile-languages { display: flex; gap: 18px; flex-wrap: wrap; padding-block: 12px; }
+html[dir="rtl"] .shorts-app .search { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .shorts-app .hero-controls { right: auto; left: 28px; }
+html[dir="rtl"] .shorts-app .sidebar>button { text-align: start; }
+
+html[dir="rtl"] .novels-app .spotlight-cover { right: auto; left: 7%; transform: rotate(-5deg); }
+html[dir="rtl"] .novels-app .account { margin-left: 0; margin-right: auto; }
+.shorts-app .topbar { flex-wrap: nowrap; gap: 18px; }
+.shorts-app .desktop-nav { gap: 18px; margin-inline-start: 8px; margin-left: 0; }
+.shorts-app .search { width: clamp(120px,18vw,290px); flex-shrink: 1; }
+@media(min-width:1500px) { html[dir="rtl"] .novels-app .spotlight-cover { left: 10%; } }
+@media(max-width:1050px) { html[dir="rtl"] .novels-app .spotlight-cover { left: 5%; } }
+@media(max-width:1250px) { .shorts-app .desktop-nav { gap: 10px; } .shorts-app .topbar { gap: 12px; padding-inline: 20px; } .shorts-app .search { display:none; } }
+
+.shorts-app .desktop-nav > a { display:flex; align-items:center; white-space:nowrap; color:var(--muted); }
+@media(max-width:1400px) { .shorts-app .search { display:none; } }

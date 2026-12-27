@@ -3,7 +3,7 @@
   "lang.label": "Language",
   "lang.en": "English",
   "lang.zh": "中文",
-  "lang.ar": "العربية (coming soon)",
+  "lang.ar": "العربية",
   "lang.ar-disabled-tooltip": "Arabic translation in progress — coming soon.",
   "nav.novels": "Novels",
   "nav.shorts": "Short Drama",
@@ -313,5 +313,14 @@
   "fusion.h1": "Under <em>Construction</em>",
   "fusion.body": "We are building this page now. The ultimate clean energy source — powering the world's growing computational and industrial demands — is coming soon.",
   "fusion.back": "← Back to Home",
-  "product.apps-suffix": "Apps"
+  "product.apps-suffix": "Apps",
+  "nav.main-label": "Main navigation",
+  "nav.toggle": "Toggle menu",
+  "nav.mobile-label": "Mobile navigation",
+  "nav.scroll-top": "Scroll to top",
+  "nav.brand-home": "Mega X home",
+  "alt.design-studio": "Design studio",
+  "alt.game-studio": "Game production studio",
+  "alt.live-events": "Live events",
+  "seo.games.title": "Game Store · FannX Games"
 }

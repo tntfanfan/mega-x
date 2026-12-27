@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../../i18n/runtime";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft, Check, ChevronRight, ChevronsDownUp, Copy, ExternalLink, File, FileAudio, FileImage, FileJson, FileText,
@@ -81,7 +82,7 @@ export function FilesView({ api, status, refreshKey, path, onPath, reveal, wide,
     let alive = true;
     api.files(pid)
       .then(t => { if (alive) { setTree(t); setTreeError(""); } })
-      .catch(e => { if (alive) setTreeError(apiErrorMessage(e, "读取文件列表失败")); });
+      .catch(e => { if (alive) setTreeError(apiErrorMessage(e, __ui("读取文件列表失败"))); });
     return () => { alive = false; };
   }, [api, pid, refreshKey]);
 
@@ -206,7 +207,7 @@ export function FilesView({ api, status, refreshKey, path, onPath, reveal, wide,
 
   if (treeError && !tree) return <p className="p-6 text-sm text-fusion">{treeError}</p>;
   if (!root || !tree) {
-    return <div className="flex flex-1 items-center justify-center text-sm text-muted"><LoaderCircle size={16} aria-hidden className="me-2 animate-spin" />读取目录…</div>;
+    return <div className="flex flex-1 items-center justify-center text-sm text-muted"><LoaderCircle size={16} aria-hidden className="me-2 animate-spin" />{__ui("读取目录…")}</div>;
   }
 
   const showTree = wide || !path;
@@ -216,29 +217,29 @@ export function FilesView({ api, status, refreshKey, path, onPath, reveal, wide,
   return (
     <div className="flex min-h-0 flex-1">
       {showTree && (
-        <aside aria-label="目录" className={`flex min-h-0 flex-col ${wide ? "w-[17rem] shrink-0 border-e border-border-solid" : "flex-1"}`}>
+        <aside aria-label={__ui("目录")} className={`flex min-h-0 flex-col ${wide ? "w-[17rem] shrink-0 border-e border-border-solid" : "flex-1"}`}>
           <div className="flex shrink-0 items-center gap-1 border-b border-border-solid p-1.5">
             <label className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-surface-2/70 px-2 py-1 text-muted ring-1 ring-transparent transition-shadow focus-within:ring-primary/40">
               <Search size={13} aria-hidden className="shrink-0" />
               <input ref={search} value={query} onChange={e => setQuery(e.target.value)} onKeyDown={onSearchKey}
-                placeholder="筛选文件" aria-label="筛选文件" spellCheck={false}
+                placeholder={__ui("筛选文件")} aria-label={__ui("筛选文件")} spellCheck={false}
                 className="min-w-0 flex-1 bg-transparent text-xs text-heading outline-none placeholder:text-dim" />
               {query
-                ? <button type="button" onClick={() => { setQuery(""); search.current?.focus(); }} aria-label="清除筛选" className="shrink-0 rounded text-dim hover:text-heading"><X size={12} aria-hidden /></button>
+                ? <button type="button" onClick={() => { setQuery(""); search.current?.focus(); }} aria-label={__ui("清除筛选")} className="shrink-0 rounded text-dim hover:text-heading"><X size={12} aria-hidden /></button>
                 : <kbd className="shrink-0 rounded border border-border-solid px-1 font-sans text-[10px] leading-4 text-dim">/</kbd>}
             </label>
-            <button type="button" onClick={() => setExpanded(new Set())} disabled={filtering || !expanded.size} title="全部折叠" aria-label="全部折叠"
+            <button type="button" onClick={() => setExpanded(new Set())} disabled={filtering || !expanded.size} title={__ui("全部折叠")} aria-label={__ui("全部折叠")}
               className="shrink-0 rounded-md p-1.5 text-dim transition-colors hover:bg-surface-2 hover:text-heading disabled:pointer-events-none disabled:opacity-30">
               <ChevronsDownUp size={14} aria-hidden />
             </button>
           </div>
 
-          <div ref={list} role="tree" aria-label={`${tree.root} 的文件`} tabIndex={0}
+          <div ref={list} role="tree" aria-label={__ui("{{v0}} 的文件", { v0: (tree.root) })} tabIndex={0}
             aria-activedescendant={cursor && rows.some(r => r.node.path === cursor) ? rowId(cursor) : undefined}
             onKeyDown={onTreeKey} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
             className="min-h-0 flex-1 overflow-y-auto py-1 outline-none">
             {!rows.length && (
-              <p className="px-4 py-6 text-center text-xs text-muted">{filtering ? `没有名字里带「${query.trim()}」的文件` : "目录是空的"}</p>
+              <p className="px-4 py-6 text-center text-xs text-muted">{filtering ? __ui("没有名字里带「{{v0}}」的文件", { v0: (query.trim()) }) : __ui("目录是空的")}</p>
             )}
             {rows.map(({ node: n, depth, label }) => (
               <TreeRow key={n.path} node={n} depth={depth} label={label} query={query}
@@ -252,8 +253,8 @@ export function FilesView({ api, status, refreshKey, path, onPath, reveal, wide,
           </div>
 
           <div className="flex shrink-0 items-center gap-2 border-t border-border-solid px-3 py-1.5 text-[11px] text-dim" title={tree.root}>
-            <span className="tabular-nums">{tree.files} 个文件 · {sizeLabel(tree.bytes)}</span>
-            {tree.truncated && <span className="text-spark-flare">· 只列出了前 {tree.entries.length} 项</span>}
+            <span className="tabular-nums">{tree.files}{__ui(" 个文件 · ")}{sizeLabel(tree.bytes)}</span>
+            {tree.truncated && <span className="text-spark-flare">{__ui("· 只列出了前 {{v0}} 项", { v0: (tree.entries.length) })}</span>}
           </div>
         </aside>
       )}
@@ -320,10 +321,10 @@ function Overview({ tree }: { tree: FileTree }) {
     <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
       <FolderTree size={30} aria-hidden className="text-dim" />
       <div>
-        <p className="text-sm text-heading">{tree.files} 个文件 · {sizeLabel(tree.bytes)}</p>
+        <p className="text-sm text-heading">{tree.files}{__ui(" 个文件 · ")}{sizeLabel(tree.bytes)}</p>
         <p dir="ltr" className="mt-1 break-all font-mono text-[11px] text-dim">{tree.root}/</p>
       </div>
-      <p className="max-w-xs text-xs text-muted">这是项目目录在磁盘上的原样。选一个文件，看看里面到底写了什么。</p>
+      <p className="max-w-xs text-xs text-muted">{__ui("这是项目目录在磁盘上的原样。选一个文件，看看里面到底写了什么。")}</p>
       <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-dim">
         {hint.map(([k, v]) => (
           <span key={k} className="inline-flex items-center gap-1.5">
@@ -368,7 +369,7 @@ function Preview({ api, pid, path, node, root, refreshKey, status, wide, onBack,
     setLoading(true);
     api.file(pid, path)
       .then(f => { if (alive) { setFile(f); setError(""); } })
-      .catch(e => { if (alive) { setFile(null); setError(apiErrorMessage(e, "读取文件失败")); } })
+      .catch(e => { if (alive) { setFile(null); setError(apiErrorMessage(e, __ui("读取文件失败"))); } })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [api, pid, path, refreshKey]);
@@ -402,7 +403,7 @@ function Preview({ api, pid, path, node, root, refreshKey, status, wide, onBack,
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center gap-2 border-b border-border-solid px-3 py-2">
         {!wide && (
-          <button type="button" onClick={onBack} aria-label="回到目录" className="-ms-1 shrink-0 rounded-md p-1 text-muted hover:text-primary">
+          <button type="button" onClick={onBack} aria-label={__ui("回到目录")} className="-ms-1 shrink-0 rounded-md p-1 text-muted hover:text-primary">
             <ArrowLeft size={15} aria-hidden className="rtl:-scale-x-100" />
           </button>
         )}
@@ -412,7 +413,7 @@ function Preview({ api, pid, path, node, root, refreshKey, status, wide, onBack,
           <div className="flex min-w-0 items-center gap-1.5 text-[11px] tabular-nums text-dim">
             <span className="shrink-0">{meta.join(" · ")}</span>
             {owner && (
-              <button type="button" onClick={() => onStructured(owner.ref)} title="在结构化视图里看这一版"
+              <button type="button" onClick={() => onStructured(owner.ref)} title={__ui("在结构化视图里看这一版")}
                 className="group/owner inline-flex min-w-0 items-center gap-1 rounded-full border border-border-solid px-1.5 leading-4 text-muted transition-colors hover:border-primary/50 hover:text-primary">
                 <StatusDot tone={toneOf(owner.status)} />
                 <span className="truncate">{refLabel(status, owner.ref)}{ROLE_TEXT[owner.role]}</span>
@@ -423,21 +424,21 @@ function Preview({ api, pid, path, node, root, refreshKey, status, wide, onBack,
         </div>
         {loading && <LoaderCircle size={14} aria-hidden className="shrink-0 animate-spin text-dim" />}
         {type === "markdown" && current?.text != null && (
-          <div role="radiogroup" aria-label="Markdown 显示" className="flex shrink-0 rounded-md border border-border-solid p-0.5 text-[11px]">
+          <div role="radiogroup" aria-label={__ui("Markdown 显示")} className="flex shrink-0 rounded-md border border-border-solid p-0.5 text-[11px]">
             {(["preview", "source"] as const).map(v => (
               <button key={v} type="button" role="radio" aria-checked={mdView === v} onClick={() => setView(v)}
                 className={`rounded px-2 py-0.5 transition-colors ${mdView === v ? "bg-surface-3 text-heading" : "text-muted hover:text-heading"}`}>
-                {v === "source" ? "源码" : "预览"}
+                {v === "source" ? __ui("源码") : __ui("预览")}
               </button>
             ))}
           </div>
         )}
         <div className="flex shrink-0 items-center">
-          <IconButton label="引用到对话" onClick={() => onRef(chatRef(path, owner))}><MessageSquarePlus size={15} aria-hidden /></IconButton>
-          <IconButton label={copied ? "已复制路径" : "复制路径"} onClick={copy}>
+          <IconButton label={__ui("引用到对话")} onClick={() => onRef(chatRef(path, owner))}><MessageSquarePlus size={15} aria-hidden /></IconButton>
+          <IconButton label={copied ? __ui("已复制路径") : __ui("复制路径")} onClick={copy}>
             {copied ? <Check size={15} aria-hidden className="text-spark-mint" /> : <Copy size={15} aria-hidden />}
           </IconButton>
-          {current && <IconButton label="打开原文件" href={src}><ExternalLink size={15} aria-hidden /></IconButton>}
+          {current && <IconButton label={__ui("打开原文件")} href={src}><ExternalLink size={15} aria-hidden /></IconButton>}
         </div>
       </div>
       {about && (
@@ -450,10 +451,10 @@ function Preview({ api, pid, path, node, root, refreshKey, status, wide, onBack,
         {error && !current ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
             <p className="text-sm text-heading">{error}</p>
-            <p className="text-xs text-muted">文件可能刚被移走或改名了。</p>
+            <p className="text-xs text-muted">{__ui("文件可能刚被移走或改名了。")}</p>
           </div>
         ) : !file ? (
-          <div className="flex flex-1 items-center justify-center text-sm text-muted"><LoaderCircle size={16} aria-hidden className="me-2 animate-spin" />读取中…</div>
+          <div className="flex flex-1 items-center justify-center text-sm text-muted"><LoaderCircle size={16} aria-hidden className="me-2 animate-spin" />{__ui("读取中…")}</div>
         ) : (
           <Body file={file} type={fileType(file.path, file.owner)} mdView={mdView} src={api.mediaSrc(file.url)} onSize={setSize}
             status={status} onOpen={onStructured} />
@@ -490,16 +491,15 @@ function Body({ file, type, mdView, src, onSize, status, onOpen }: {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
         <File size={30} aria-hidden className="text-dim" />
-        <p className="text-sm text-heading">{file.binary ? "二进制文件，没法直接显示" : "这种文件没法直接预览"}</p>
+        <p className="text-sm text-heading">{file.binary ? __ui("二进制文件，没法直接显示") : __ui("这种文件没法直接预览")}</p>
         <a href={src} target="_blank" rel="noreferrer"
           className="inline-flex items-center gap-1.5 rounded-full border border-border-solid px-3 py-1.5 text-xs text-body transition-colors hover:border-primary hover:text-primary">
-          <ExternalLink size={12} aria-hidden />打开原文件
-        </a>
+          <ExternalLink size={12} aria-hidden />{__ui("打开原文件")}</a>
       </div>
     );
   }
   const cut = file.truncated && (
-    <p className="shrink-0 border-t border-border-solid px-3 py-1.5 text-center text-[11px] text-spark-flare">文件太大，只显示了开头一部分；完整内容点右上角「打开原文件」</p>
+    <p className="shrink-0 border-t border-border-solid px-3 py-1.5 text-center text-[11px] text-spark-flare">{__ui("文件太大，只显示了开头一部分；完整内容点右上角「打开原文件」")}</p>
   );
   if (type === "markdown" && mdView === "preview") {
     // The project notes have a fixed shape: lay them out by it (the ledger as a table, the log as a timeline…).

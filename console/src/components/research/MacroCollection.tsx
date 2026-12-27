@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 import {ChevronDown, CheckCircle2, AlertCircle, Loader2, Database} from 'lucide-react';
 import {useEffect,useRef,useState} from 'react';
 import type {MacroClient,MacroJob} from '../../lib/research/macro';
@@ -12,11 +13,11 @@ export function MacroCollection({client,kind,active,tr,onRefresh}:{client:MacroC
     async function poll(){try{const result=await client.jobs(ctl.signal);if(ctl.signal.aborted)return;
       if(result.items.some(j=>['completed','failed','stopped'].includes(j.status)&&previous.current.some(p=>p.id===j.id&&['queued','running'].includes(p.status))))refresh.current();
       previous.current=result.items;setJobs(result.items);setError('');
-    }catch{if(!ctl.signal.aborted)setError('采集状态加载失败，正在重试。');}finally{if(!ctl.signal.aborted)timer=setTimeout(poll,3000);}}
+    }catch{if(!ctl.signal.aborted)setError(__ui("采集状态加载失败，正在重试。"));}finally{if(!ctl.signal.aborted)timer=setTimeout(poll,3000);}}
     void poll();return()=>{ctl.abort();clearTimeout(timer);};
   },[client,active,tick]);
-  async function collect(){setBusy(true);setError('');try{await client.collect(kind==='sw'?{kind,mode,weeks,...((mode==='range'||mode==='all')&&start?{start_date:start}:{}),...(mode==='range'&&end?{end_date:end}:{})}:{kind,...(code?{stock_code:code}:{})});setTick(v=>v+1);}catch{setError('采集未启动，请检查日期、股票代码和服务连接。');}finally{setBusy(false);}}
-  async function stop(id:string){setBusy(true);try{await client.stop(id);setTick(v=>v+1);}catch{setError('停止失败，请刷新后重试。');}finally{setBusy(false);}}
+  async function collect(){setBusy(true);setError('');try{await client.collect(kind==='sw'?{kind,mode,weeks,...((mode==='range'||mode==='all')&&start?{start_date:start}:{}),...(mode==='range'&&end?{end_date:end}:{})}:{kind,...(code?{stock_code:code}:{})});setTick(v=>v+1);}catch{setError(__ui("采集未启动，请检查日期、股票代码和服务连接。"));}finally{setBusy(false);}}
+  async function stop(id:string){setBusy(true);try{await client.stop(id);setTick(v=>v+1);}catch{setError(__ui("停止失败，请刷新后重试。"));}finally{setBusy(false);}}
   const running=jobs.some(j=>j.kind===kind&&['queued','running'].includes(j.status));
   useEffect(()=>{if(running)setExpanded(true);},[running]);
   const visibleJobs=jobs.filter(j=>j.kind===kind);
@@ -25,7 +26,7 @@ export function MacroCollection({client,kind,active,tr,onRefresh}:{client:MacroC
     <summary className="flex min-h-10 cursor-pointer list-none flex-wrap items-center gap-3 rounded-sm text-sm font-medium text-heading outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [&::-webkit-details-marker]:hidden">
       <Database size={16} className="text-primary" aria-hidden="true"/>
       <span>{tr('数据采集与任务状态')}</span>
-      {latest&&<span className={`ml-auto flex items-center gap-2 text-xs font-normal ${latest.status==='completed'?'text-spark-mint':latest.status==='failed'?'text-fusion':'text-muted'}`}>
+      {latest&&<span className={`ms-auto flex items-center gap-2 text-xs font-normal ${latest.status==='completed'?'text-spark-mint':latest.status==='failed'?'text-fusion':'text-muted'}`}>
         {latest.status==='completed'?<CheckCircle2 size={14} aria-hidden="true"/>:latest.status==='failed'?<AlertCircle size={14} aria-hidden="true"/>:latest.status==='running'?<Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true"/>:null}
         {tr(labels[latest.status]||latest.status)}{latest.status==='completed'&&<> · {tr('写入记录')} {latest.progress.records||0}</>}
       </span>}
@@ -44,7 +45,7 @@ export function MacroCollection({client,kind,active,tr,onRefresh}:{client:MacroC
     {error&&<p role="alert" className="mt-3 text-sm text-fusion">{tr(error)}</p>}
     {latest?.error&&<p role="alert" className="mt-3 text-sm text-fusion">{tr(latest.error)}</p>}
     {visibleJobs.filter(j=>['queued','running'].includes(j.status)).map(j=><div key={j.id} className="mt-4 flex items-center justify-between gap-3 text-sm text-body"><span>{tr(labels[j.status])} · {j.progress.current||0}/{j.progress.total||0}</span><button type="button" className={buttonClass} disabled={busy||j.cancel===1} onClick={()=>void stop(j.id)}>{tr(j.cancel===1?'正在停止…':'停止')}</button></div>)}
-    <details className="mt-5 border-t border-border-solid pt-3"><summary className="cursor-pointer text-xs text-muted hover:text-heading">{tr('采集记录')} <span className="ml-1 tabular-nums">{visibleJobs.length}</span></summary>
+    <details className="mt-5 border-t border-border-solid pt-3"><summary className="cursor-pointer text-xs text-muted hover:text-heading">{tr('采集记录')} <span className="ms-1 tabular-nums">{visibleJobs.length}</span></summary>
     <ul className="mt-2 divide-y divide-border-solid" aria-live="polite">{visibleJobs.slice(0,5).map(j=><li key={j.id} className="flex items-start justify-between gap-3 py-3 text-xs text-muted tabular-nums"><div className="min-w-0 space-y-1"><p className="text-[11px] text-muted">{new Date(j.created_at*1000).toLocaleString()}</p><p>{tr(labels[j.status]||j.status)} · {j.progress.current||0}/{j.progress.total||0} · {tr('写入记录')} {j.progress.records||0} · {tr('失败项')} {j.progress.errors||0}</p>{j.error&&<p className="max-w-prose break-words text-fusion">{tr(j.error)}</p>}{j.cancel===1&&j.status==='running'&&<p>{tr('正在停止…')}</p>}</div>{['queued','running'].includes(j.status)&&<button type="button" className={buttonClass} disabled={busy||j.cancel===1} onClick={()=>void stop(j.id)}>{tr('停止')}</button>}</li>)}</ul></details>
   </details>;
 }

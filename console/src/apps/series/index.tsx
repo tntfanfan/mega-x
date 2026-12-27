@@ -1,3 +1,6 @@
+import { localizedHref } from "../../../../i18n/runtime";
+import { ui as __ui } from "../../../../i18n/runtime";
+import { AnimationPublishing } from "./components/AnimationPublishing";
 import { refKey } from "./api";
 /**
  * 网剧部门应用：对话 │ 产出物工作区（按环节分栏）。
@@ -68,7 +71,7 @@ function useWide(): boolean {
   return wide;
 }
 
-export default function SeriesApp({ dept, appBase }: DeptAppProps) {
+export default function SeriesApp({ dept, appBase, tenant }: DeptAppProps) {
   const api = useMemo(() => seriesApi(appBase), [appBase]);
   const title = resolveDeptDisplay(dept.id, [dept]).name;
   const [params, setParams] = useSearchParams();
@@ -90,6 +93,8 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
   const [sheet, setSheet] = useState(false);
   const [view, setViewState] = useState<SeriesView>(readView);
   const [filePath, setFilePath] = useState("");
+  const [publishing, setPublishing] = useState(false);
+  const [publicationOpened, setPublicationOpened] = useState(false);
   const wide = useWide();
   const dirty = useRef(false);
   const activeContext = useRef("");
@@ -99,7 +104,7 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
 
   const setDraft = useCallback((update: (d: Draft) => Draft) => setDraftState(update), []);
   const onDirty = useCallback((d: boolean) => { dirty.current = d; }, []);
-  const leaveEdit = () => !dirty.current || window.confirm("有没保存的修改，放弃吗？");
+  const leaveEdit = () => !dirty.current || window.confirm(__ui("有没保存的修改，放弃吗？"));
 
   const openSession = useCallback((id: string) => {
     setParams(p => { const next = new URLSearchParams(p); next.set(SESSION_PARAM, id); return next; }, { replace: true });
@@ -110,10 +115,10 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
     setSessions(list);
     return list;
   }, [api]);
-  const loadProjects = useCallback(() => api.projects().then(setProjects).catch(e => setError(apiErrorMessage(e, "加载项目失败"))), [api]);
+  const loadProjects = useCallback(() => api.projects().then(setProjects).catch(e => setError(apiErrorMessage(e, __ui("加载项目失败")))), [api]);
   const loadStatus = useCallback(async (pid: string) => {
     if (!pid) { setStatus(null); return; }
-    try { setStatus(await api.status(pid)); } catch (e) { setStatus(null); setError(apiErrorMessage(e, "读取项目失败")); }
+    try { setStatus(await api.status(pid)); } catch (e) { setStatus(null); setError(apiErrorMessage(e, __ui("读取项目失败"))); }
   }, [api]);
 
   // First visit: open the newest session, or start one.
@@ -123,7 +128,7 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
       if (!alive || sid) return;
       const session = list[0] || await api.createSession();
       if (alive) openSession(session.id);
-    }).catch(e => { if (alive) setError(apiErrorMessage(e, "加载会话失败")); });
+    }).catch(e => { if (alive) setError(apiErrorMessage(e, __ui("加载会话失败"))); });
     void loadProjects();
     return () => { alive = false; };
   }, [api]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -200,7 +205,7 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
   const connected = chat.conn.kind === "open";
 
   const createReferenceProject = async (title: string) => {
-    if (chat.busy) throw new Error("正在回复，等这一轮结束再创建项目");
+    if (chat.busy) throw new Error(__ui("正在回复，等这一轮结束再创建项目"));
     const context = `${appBase}:${sid}`;
     const created = await api.prepareProject(sid, title);
     if (activeContext.current !== context) return;
@@ -274,7 +279,7 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
     const logical = logicalOf(ref);
     const item = status?.items.find(i => i.logical === logical || i.latest === ref || i.canonical === ref);
     if (target === "files" || !item) {
-      if (!status) { setError(`「${refLabel(status, ref)}」不在当前项目里`); return; }
+      if (!status) { setError(__ui("「{{v0}}」不在当前项目里", { v0: (refLabel(status, ref)) })); return; }
       if (view === "structured" && !leaveEdit()) return;
       setFilePath(projectPath(ref, status.project_id));
       setView("files");
@@ -296,7 +301,7 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
       setDraftState(d => ({ ...d, refs: [] }));
       void loadSessions();
     } catch (e) {
-      setError(apiErrorMessage(e, "切换项目失败"));
+      setError(apiErrorMessage(e, __ui("切换项目失败")));
     }
   };
 
@@ -306,7 +311,7 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
       await loadSessions();
       openSession(session.id);
     } catch (e) {
-      setError(apiErrorMessage(e, "新建会话失败"));
+      setError(apiErrorMessage(e, __ui("新建会话失败")));
     }
   };
 
@@ -339,7 +344,7 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
 
   if (!sid) {
     return <div className="flex flex-1 items-center justify-center text-sm text-muted">
-      {error || <><LoaderCircle size={16} aria-hidden className="me-2 animate-spin" />打开会话…</>}
+      {error || <><LoaderCircle size={16} aria-hidden className="me-2 animate-spin" />{__ui("打开会话…")}</>}
     </div>;
   }
 
@@ -358,21 +363,29 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {dept.id === "dept-cinematic" && <div className="flex gap-5 border-b border-border-solid px-4 py-2 text-sm">
+        <button className={!publishing ? "text-primary" : "text-muted"} onClick={() => setPublishing(false)}>{__ui("动画创作")}</button>
+        <button className={publishing ? "text-primary" : "text-muted"} onClick={() => { if (leaveEdit()) { setPublicationOpened(true); setPublishing(true); } }}>{__ui("发行与收益")}</button>
+      </div>}
+      {dept.id === "dept-cinematic" && publicationOpened && <div className="min-h-0 flex-1 flex-col" style={{ display: publishing ? "flex" : "none" }}>
+        <AnimationPublishing key={tenant.id} tenant={tenant.id} companyName={tenant.name} projectId={projectId}/>
+      </div>}
+      <div className="min-h-0 flex-1 flex-col" style={{ display: publishing && dept.id === "dept-cinematic" ? "none" : "flex" }}>
       <header className="relative z-30 flex shrink-0 items-center gap-2 border-b border-border-solid bg-surface/60 px-2 py-1.5 text-sm">
-        {dept.id !== "dept-game" && <a className="shrink-0 rounded px-2 py-1 text-primary hover:bg-primary/10" href="/zh/shorts/?view=creator" target="_blank" rel="noopener noreferrer">发行与收益 ↗</a>}
-        <Popover label="切换项目" disabled={chat.busy} title={chat.busy ? "正在回复，等这一轮结束再切换项目" : "切换项目"} className="max-w-[8.5rem] sm:max-w-[16rem]"
+        {dept.id === "dept-series" && <a className="shrink-0 rounded px-2 py-1 text-primary hover:bg-primary/10" href={localizedHref("/zh/shorts/?view=creator")} target="_blank" rel="noopener noreferrer">{__ui("发行与收益 ↗")}</a>}
+        <Popover label={__ui("切换项目")} disabled={chat.busy} title={chat.busy ? __ui("正在回复，等这一轮结束再切换项目") : __ui("切换项目")} className="max-w-[8.5rem] sm:max-w-[16rem]"
           trigger={<>
             <FolderOpen size={15} aria-hidden className="shrink-0 text-primary" />
-            <span className="truncate font-medium text-heading">{status?.title || project?.title || (projectId || "还没选项目")}</span>
+            <span className="truncate font-medium text-heading">{status?.title || project?.title || (projectId || __ui("还没选项目"))}</span>
             <ChevronDown size={13} aria-hidden className="shrink-0 text-muted" />
           </>}>
           {close => (
             <div className="flex max-h-[60vh] flex-col">
               <div className="min-h-0 flex-1 overflow-y-auto py-1">
-                {!projects.length && <p className="px-3 py-3 text-xs text-muted">还没有项目。</p>}
+                {!projects.length && <p className="px-3 py-3 text-xs text-muted">{__ui("还没有项目。")}</p>}
                 {projects.map(p => (
                   <button key={p.project_id} type="button" role="menuitem" onClick={() => { close(); void switchProject(p.project_id); }}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-surface-3">
+                    className="flex w-full items-center gap-2 px-3 py-2 text-start transition-colors hover:bg-surface-3">
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-sm ${p.project_id === projectId ? "text-primary" : "text-heading"}`}>{p.title}</span>
                       {p.updated_at && <span className="block text-[11px] text-dim">{timeLabel(p.updated_at)}</span>}
@@ -383,8 +396,7 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
               </div>
               <button type="button" onClick={() => { close(); suggest("我想新开一部剧："); }}
                 className="flex items-center gap-2 border-t border-border-solid px-3 py-2 text-sm text-primary hover:bg-surface-3">
-                <Plus size={14} aria-hidden />新开一部剧…
-              </button>
+                <Plus size={14} aria-hidden />{__ui("新开一部剧…")}</button>
             </div>
           )}
         </Popover>
@@ -393,33 +405,32 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
           onOpenSession={openSession} onNewSession={() => void newSession()} />
         <div className="ms-1 min-w-0 flex-1 overflow-hidden"><JobsBar jobs={status?.jobs || []} /></div>
         {wide ? (
-          <button type="button" onClick={() => toggleWorkspace()} aria-pressed={layout.workspace} title={layout.workspace ? "收起产出物，专心对话" : "展开产出物"}
+          <button type="button" onClick={() => toggleWorkspace()} aria-pressed={layout.workspace} title={layout.workspace ? __ui("收起产出物，专心对话") : __ui("展开产出物")}
             className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-surface-2 hover:text-heading">
-            {layout.workspace ? <PanelRightClose size={15} aria-hidden /> : <PanelRightOpen size={15} aria-hidden />}产出物
-          </button>
+            {layout.workspace ? <PanelRightClose size={15} aria-hidden /> : <PanelRightOpen size={15} aria-hidden />}{__ui("产出物")}</button>
         ) : (
           <button type="button" onClick={() => setSheet(true)}
             className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-solid px-2 py-1 text-xs text-body hover:border-primary hover:text-primary">
-            <LayoutGrid size={13} aria-hidden />产出物{status?.items.length ? ` ${status.items.length}` : ""}
+            <LayoutGrid size={13} aria-hidden />{__ui("产出物")}{status?.items.length ? ` ${status.items.length}` : ""}
           </button>
         )}
       </header>
       {error && (
         <div role="alert" className="flex items-center gap-2 border-b border-border-solid px-3 py-1.5 text-xs text-fusion">
           <span className="flex-1">{error}</span>
-          <button type="button" onClick={() => setError("")} aria-label="关闭"><X size={13} aria-hidden /></button>
+          <button type="button" onClick={() => setError("")} aria-label={__ui("关闭")}><X size={13} aria-hidden /></button>
         </div>
       )}
       <div ref={body} className="relative flex min-h-0 flex-1">
         <div className="flex min-h-0 min-w-0 flex-col" style={showSide ? { width: layout.chat, flexShrink: 0 } : { flex: 1 }}>
-          <ChatPane key={`${sid}:${projectId}`} title={title} messages={chat.messages} live={chat.live} pending={chat.pending} conn={chat.conn}
+          <ChatPane department={dept.id} key={`${sid}:${projectId}`} title={title} messages={chat.messages} live={chat.live} pending={chat.pending} conn={chat.conn}
             error={chat.error} busy={chat.busy} draft={draft} setDraft={setDraft} focusTick={focusTick}
             status={status} sid={sid} mediaSrc={api.mediaSrc} onOpenRef={openRef}
             onSend={chat.send} onAnswer={chat.answer} onCancel={chat.cancel} onRetry={chat.retry} onClearError={chat.clearError} />
         </div>
         {showSide && (
           <>
-            <div role="separator" aria-orientation="vertical" aria-label="拖动调整宽度" title="拖动调整宽度，双击还原"
+            <div role="separator" aria-orientation="vertical" aria-label={__ui("拖动调整宽度")} title={__ui("拖动调整宽度，双击还原")}
               onPointerDown={resize} onDoubleClick={() => { const next = { ...layout, chat: 460 }; setLayout(next); saveLayout(next); }}
               className="group relative w-px shrink-0 cursor-col-resize bg-border-solid">
               <span className="absolute inset-y-0 -start-1.5 -end-1.5 z-10" />
@@ -429,22 +440,22 @@ export default function SeriesApp({ dept, appBase }: DeptAppProps) {
           </>
         )}
         {!wide && sheet && (
-          <div role="dialog" aria-label="产出物" className="absolute inset-0 z-40 flex flex-col bg-bg animate-in fade-in slide-in-from-bottom-4">
+          <div role="dialog" aria-label={__ui("产出物")} className="absolute inset-0 z-40 flex flex-col bg-bg animate-in fade-in slide-in-from-bottom-4">
             <div className="flex shrink-0 items-center border-b border-border-solid px-3 py-1.5 text-xs text-muted">
-              <span className="flex-1">产出物 · 拖进对话或点「引用到对话」接着问</span>
-              <button type="button" onClick={() => { if (leaveEdit()) setSheet(false); }} aria-label="回到对话" className="rounded p-1 hover:text-heading"><X size={16} aria-hidden /></button>
+              <span className="flex-1">{__ui("产出物 · 拖进对话或点「引用到对话」接着问")}</span>
+              <button type="button" onClick={() => { if (leaveEdit()) setSheet(false); }} aria-label={__ui("回到对话")} className="rounded p-1 hover:text-heading"><X size={16} aria-hidden /></button>
             </div>
             {workspace}
           </div>
         )}
         {fresh && (showSide || sheet) && (
           <div role="status" className="absolute bottom-4 end-4 z-30 flex items-center gap-2 rounded-lg border border-spark-blue/40 bg-surface-2 px-3 py-2 text-xs text-body shadow-xl animate-in fade-in slide-in-from-bottom-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-spark-blue" aria-hidden />
-            主创刚出了「{fresh.label}」
-            <button type="button" onClick={() => openRef(fresh.ref)} className="font-medium text-primary hover:underline">去看看</button>
-            <button type="button" onClick={() => setFresh(null)} aria-label="关闭" className="text-muted hover:text-heading"><X size={12} aria-hidden /></button>
+            <span className="h-1.5 w-1.5 rounded-full bg-spark-blue" aria-hidden />{__ui("主创刚出了「")}{fresh.label}」
+            <button type="button" onClick={() => openRef(fresh.ref)} className="font-medium text-primary hover:underline">{__ui("去看看")}</button>
+            <button type="button" onClick={() => setFresh(null)} aria-label={__ui("关闭")} className="text-muted hover:text-heading"><X size={12} aria-hidden /></button>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

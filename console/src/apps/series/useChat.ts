@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime.ts";
 /**
  * 一个会话的聊天状态：历史（应用存的）+ 正在进行的一轮（按 seq 合并帧）。
  *
@@ -148,7 +149,7 @@ export function useSeriesChat(api: SeriesApi, socketPath: string, sessionId: str
     setMessages([]); setLive(null); setPending([]); setError(""); setLoaded(false);
     const finish = () => {
       reload().then(() => { if (alive && liveRef.current?.done) setLive(null); })
-        .catch(e => { if (alive) setError(apiErrorMessage(e, "加载聊天记录失败")); });
+        .catch(e => { if (alive) setError(apiErrorMessage(e, __ui("加载聊天记录失败"))); });
     };
     const socket = new SeriesSocket(`${socketPath}?session=${encodeURIComponent(sessionId)}`, {
       onState: state => { if (alive) setConn(state); },
@@ -163,7 +164,7 @@ export function useSeriesChat(api: SeriesApi, socketPath: string, sessionId: str
             const same = current && current.replyTo === replyTo;
             if (!same) setLive(newLive(replyTo));
             socket.subscribe(same ? current.seq : 0);
-          }).catch(e => { if (alive) setError(apiErrorMessage(e, "加载聊天记录失败")); });
+          }).catch(e => { if (alive) setError(apiErrorMessage(e, __ui("加载聊天记录失败"))); });
           return;
         }
         if (frame.type === "accepted") {
@@ -211,7 +212,7 @@ export function useSeriesChat(api: SeriesApi, socketPath: string, sessionId: str
     if (!socket || (!body && !resendOf)) return false;
     const clientMessageId = messageId();
     if (!socket.prompt({ text: body, refs, generation_requests: generationRequests, resend_of: resendOf, client_message_id: clientMessageId })) {
-      setError("还没连上，稍等再发");
+      setError(__ui("还没连上，稍等再发"));
       return false;
     }
     setError("");
@@ -225,7 +226,7 @@ export function useSeriesChat(api: SeriesApi, socketPath: string, sessionId: str
     if (!socket || !ask.id || !text) return false;
     const clientMessageId = messageId();
     if (!socket.answer(ask.id, answers, clientMessageId)) {
-      setError("还没连上，稍等再选");
+      setError(__ui("还没连上，稍等再选"));
       return false;
     }
     setError("");

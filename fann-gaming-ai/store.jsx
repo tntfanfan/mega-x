@@ -1,3 +1,7 @@
+import "../i18n/layout.css";
+import { locale, localizedHref } from "../i18n/runtime";
+import { LanguageMenu } from "../i18n/LanguageMenu";
+import { ui as __ui } from "../i18n/runtime";
 import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -44,31 +48,27 @@ const hosted = location.origin === megaOrigin;
 const storeApi = hosted ? "/store-test" : prefix;
 const path = location.pathname.slice(prefix.length);
 const admin = path.startsWith("/fann-admin");
-const english = path.startsWith("/zh/")
-  ? false
-  : path.startsWith("/fann-gaming-ai/")
-    ? true
-    : false;
-const t = (zh, en) => (english ? en : zh);
-const root = t("/zh/", "/"),
+const english = locale === "en";
+const t = (zh, en) => locale === "zh" ? zh : locale === "en" ? en : __ui(zh);
+const root = localizedHref("/"),
   home = prefix + root + "fann-gaming-ai/";
 const phone =
   (matchMedia("(pointer:coarse)").matches && innerWidth < 1100) ||
   /Android|iPhone|iPad/i.test(navigator.userAgent);
 const local = ["127.0.0.1", "localhost"].includes(location.hostname);
-const accountUrl = (view, next) => accountHref(english ? "en" : "zh", view, next);
+const accountUrl = (view, next) => accountHref(locale, view, next);
 const label = (g) => (english && g.en) || g.name,
-  genre = (g) => (english && g.genreEn) || g.genre,
-  desc = (g) => (english && g.descEn) || g.desc;
+  genre = (g) => (english && g.genreEn) || (locale === "ar" ? __ui(g.genre) : g.genre),
+  desc = (g) => (english && g.descEn) || (locale === "ar" ? __ui(g.desc) : g.desc);
 const isDemo = (g) => g.web?.startsWith("/demo/");
 const playable = (g) => g.web && (!phone || g.mobile);
 const views = {
-  store: t("发现", "Discover"),
-  browse: t("全部游戏", "Browse"),
-  web: t("在线畅玩", "Play online"),
-  pc: t("PC 游戏", "PC games"),
-  mobile: t("手机游戏", "Mobile"),
-  library: t("我的收藏", "Favorites"),
+  store: __ui("发现"),
+  browse: __ui("全部游戏"),
+  web: __ui("在线畅玩"),
+  pc: __ui("PC 游戏"),
+  mobile: __ui("手机游戏"),
+  library: __ui("我的收藏"),
 };
 const match = (g, v) =>
   ({
@@ -104,14 +104,14 @@ async function api(url, data) {
   if (r.status === 401)
     throw Error(
       url === "auth/login"
-        ? t("邮箱或密码不正确", "Invalid email or password")
-        : t("请重新登录", "Please sign in again"),
+        ? __ui("邮箱或密码不正确")
+        : __ui("请重新登录"),
     );
   if (!r.ok)
     throw Error(
       typeof result?.detail === "string"
         ? result.detail
-        : t("操作失败，请检查输入或服务状态", "Check the form or service"),
+        : __ui("操作失败，请检查输入或服务状态"),
     );
   return result;
 }
@@ -193,13 +193,13 @@ function PlayLink({ g }) {
       <Play size={17} fill="currentColor" />
       {g.external ? (
         <>
-          {t("开始游戏", "Start game")}
+          {__ui("开始游戏")}
           <ExternalLink size={15} />
         </>
       ) : ["metal-max", "guandan", "wyqxx"].includes(g.id) ? (
-        t("开始游戏", "Start game")
+        __ui("开始游戏")
       ) : (
-        t("立即游玩", "Play now")
+        __ui("立即游玩")
       )}
     </a>
   ) : null;
@@ -223,7 +223,7 @@ function Modal({ close, children }) {
 }
 function GoToAccount({ next }) {
   useEffect(() => { location.replace(accountUrl("login", next)); }, [next]);
-  return <div className="empty">{t("正在前往 Mega X 登录…", "Opening Mega X sign-in…")}</div>;
+  return <div className="empty">{__ui("正在前往 Mega X 登录…")}</div>;
 }
 
 function SignIn(props) {
@@ -254,30 +254,24 @@ function LocalSignIn({ user, setUser, identity, close, next, playing }) {
     <Modal close={close}>
       <small>
         {identity
-          ? "MEGA X  /  " + t("统一账号", "Account")
-          : t("仅本地测试", "Local preview")}
+          ? "MEGA X  /  " + __ui("统一账号")
+          : __ui("仅本地测试")}
       </small>
       <h2>
         {user
           ? user.display_name || user.email
           : playing
-            ? t("登录后进入 Metal Max", "Sign in to play Metal Max")
+            ? __ui("登录后进入 Metal Max")
             : register
-              ? t("创建测试账号", "Create a test profile")
+              ? __ui("创建测试账号")
               : identity
-                ? t("登录 Mega X", "Sign in to Mega X")
-                : t("体验游戏钱包", "Try the wallet")}
+                ? __ui("登录 Mega X")
+                : __ui("体验游戏钱包")}
       </h2>
       <p>
         {identity
-          ? t(
-              "官网、AI Native 和游戏商店共用同一账号。",
-              "One account for Mega X, AI Native and Games.",
-            )
-          : t(
-              "本机使用测试余额和示例角色。请勿输入官网密码。",
-              "Sample credits and pilots. Never enter a live password here.",
-            )}
+          ? __ui("官网、AI Native 和游戏商店共用同一账号。")
+          : __ui("本机使用测试余额和示例角色。请勿输入官网密码。")}
       </p>
       <form
         onSubmit={(e) => {
@@ -297,7 +291,7 @@ function LocalSignIn({ user, setUser, identity, close, next, playing }) {
                 disabled={busy}
                 onClick={() => submit("trial")}
               >
-                {t("用 100 测试点体验", "Try with 100 test points")}
+                {__ui("用 100 测试点体验")}
               </button>
             )}
             <input
@@ -307,8 +301,8 @@ function LocalSignIn({ user, setUser, identity, close, next, playing }) {
               required
               placeholder={
                 identity
-                  ? t("官网邮箱", "Mega X email")
-                  : t("本地测试邮箱", "Test email")
+                  ? __ui("官网邮箱")
+                  : __ui("本地测试邮箱")
               }
             />
             <input
@@ -319,8 +313,8 @@ function LocalSignIn({ user, setUser, identity, close, next, playing }) {
               autoComplete={identity ? "current-password" : "off"}
               placeholder={
                 identity
-                  ? t("官网密码", "Mega X password")
-                  : t("测试密码（至少 8 位）", "Test password (8+ characters)")
+                  ? __ui("官网密码")
+                  : __ui("测试密码（至少 8 位）")
               }
             />
           </>
@@ -330,20 +324,20 @@ function LocalSignIn({ user, setUser, identity, close, next, playing }) {
           disabled={busy}
         >
           {busy
-            ? t("请稍候…", "Please wait…")
+            ? __ui("请稍候…")
             : user
-              ? t("退出账号", "Sign out")
+              ? __ui("退出账号")
               : register
-                ? t("注册测试账号", "Create test account")
+                ? __ui("注册测试账号")
                 : identity
-                  ? t("登录 Mega X", "Sign in to Mega X")
-                  : t("登录本地账号", "Local sign in")}
+                  ? __ui("登录 Mega X")
+                  : __ui("登录本地账号")}
         </button>
         {!identity && !user && (
           <button type="button" onClick={() => set(!register)}>
             {register
-              ? t("已有测试账号", "Have a test profile?")
-              : t("注册测试账号", "Create test profile")}
+              ? __ui("已有测试账号")
+              : __ui("注册测试账号")}
           </button>
         )}
         {err && (
@@ -373,7 +367,7 @@ function Wallet({ user, game, identity, close }) {
   function update(d) {
     if (d.account !== user.id)
       throw Error(
-        t("账号已变更，请刷新页面", "Account changed. Reload the page."),
+        __ui("账号已变更，请刷新页面"),
       );
     setInfo(d);
   }
@@ -436,10 +430,7 @@ function Wallet({ user, game, identity, close }) {
       showSync(false);
       if (!d.roles.length)
         error(
-          t(
-            "还没有角色。请先在游戏中创建角色，再回来同步。",
-            "Create a pilot in the game, then sync again.",
-          ),
+          __ui("还没有角色。请先在游戏中创建角色，再回来同步。"),
         );
     } catch (e) {
       error(e.message);
@@ -471,45 +462,42 @@ function Wallet({ user, game, identity, close }) {
   return (
     <Modal close={busy ? () => {} : close}>
       <div className="wallet">
-        <small className="badge">{t("测试钱包", "TEST WALLET")}</small>
-        <h2>{t("兑换游戏币", "Convert points")}</h2>
+        <small className="badge">{__ui("测试钱包")}</small>
+        <h2>{__ui("兑换游戏币")}</h2>
         <p className="walletNote">
-          {t(
-            "仅用于兑换测试。不会扣除官网余额或发放正式游戏币。",
-            "Preview only. No live charges or in-game payouts.",
-          )}
+          {__ui("仅用于兑换测试。不会扣除官网余额或发放正式游戏币。")}
         </p>
         {info && (
           <>
             <div className="balance">
               <div>
-                {t("可用测试点", "Test points")}
+                {__ui("可用测试点")}
                 <strong>{info.points}</strong>
               </div>
               <div>
-                {testSite ? t("AI Native 通用余额", "Shared with AI Native") : identity
-                  ? t("Mega X 余额 · 只读", "Mega X balance · read only")
-                  : t("模拟余额", "Test balance")}
+                {testSite ? __ui("AI Native 通用余额") : identity
+                  ? __ui("Mega X 余额 · 只读")
+                  : __ui("模拟余额")}
                 <strong>
                   {testSite || !identity
                     ? "¥" + info.points
                     : ai?.status === "ready"
                       ? "¥" + ai.balance_cny
                       : ai
-                        ? t("暂不可用", "Unavailable")
+                        ? __ui("暂不可用")
                         : "…"}
                 </strong>
               </div>
             </div>
             {testSite ? <a href="#wallet" className="mxWallet">
-              {t("测试充值与账单", "Test top-ups & activity")} <ExternalLink size={15} />
+              {__ui("测试充值与账单")} <ExternalLink size={15} />
             </a> : hosted && <a href={accountUrl("wallet")} className="mxWallet">
-              {t("前往 Mega X 钱包", "Open Mega X Wallet")} <ExternalLink size={15} />
+              {__ui("前往 Mega X 钱包")} <ExternalLink size={15} />
             </a>}
             <div className="walletLine">
               <b>{label(game)}</b>
               <span>
-                {t("1 元 = 1 点", "¥1 = 1 pt")} = {info.rate} {info.currency}
+                {__ui("1 元 = 1 点")} = {info.rate} {info.currency}
               </span>
             </div>
             {sent ? (
@@ -518,7 +506,7 @@ function Wallet({ user, game, identity, close }) {
                   +{sent.coins} {info.currency}
                 </strong>
                 <p>
-                  {sent.name} · {t("测试兑换完成", "Test credit received")}
+                  {sent.name} · {__ui("测试兑换完成")}
                 </p>
                 <button
                   className="secondary"
@@ -528,40 +516,37 @@ function Wallet({ user, game, identity, close }) {
                     pick("");
                   }}
                 >
-                  {t("继续兑换", "New exchange")}
+                  {__ui("继续兑换")}
                 </button>
               </div>
             ) : sync ? (
               <div className="step">
                 <p>
-                  {t(
-                    "将通过 Mega X 登录游戏，读取你的角色列表。首次使用会自动建立游戏档案。请先退出其他正在运行的 Metal Max 窗口。",
-                    "This signs in to Metal Max to read your pilots and may create your game profile. Close other Metal Max windows first.",
-                  )}
+                  {__ui("将通过 Mega X 登录游戏，读取你的角色列表。首次使用会自动建立游戏档案。请先退出其他正在运行的 Metal Max 窗口。")}
                 </p>
                 <button className="primary" disabled={busy} onClick={syncNow}>
                   {busy
-                    ? t("同步中…", "Syncing…")
-                    : t("确认同步角色", "Confirm sync")}
+                    ? __ui("同步中…")
+                    : __ui("确认同步角色")}
                 </button>
                 <button disabled={busy} onClick={() => showSync(false)}>
-                  {t("取消", "Cancel")}
+                  {__ui("取消")}
                 </button>
               </div>
             ) : order ? (
               <div className="step">
-                <b>{t("请确认收款角色", "Confirm the recipient")}</b>
+                <b>{__ui("请确认收款角色")}</b>
                 <div className="summary">
                   {role.name} · {role.role}
                   <strong>
-                    {order.points} {t("测试点", "test points")} →{" "}
+                    {order.points} {__ui("测试点")} →{" "}
                     {order.points * info.rate} {info.currency}
                   </strong>
                 </div>
                 <button className="primary" disabled={busy} onClick={send}>
                   {busy
-                    ? t("处理中…", "Processing…")
-                    : t("确认测试兑换", "Confirm test exchange")}
+                    ? __ui("处理中…")
+                    : __ui("确认测试兑换")}
                 </button>
                 <button
                   disabled={busy}
@@ -571,13 +556,13 @@ function Wallet({ user, game, identity, close }) {
                     error("");
                   }}
                 >
-                  {t("返回修改", "Edit")}
+                  {__ui("返回修改")}
                 </button>
               </div>
             ) : (
               <>
                 <div className="walletLine">
-                  <b>{t("收款角色", "Recipient")}</b>
+                  <b>{__ui("收款角色")}</b>
                   {identity && (
                     <button
                       className="link"
@@ -587,24 +572,21 @@ function Wallet({ user, game, identity, close }) {
                       }}
                     >
                       <RotateCw size={14} />
-                      {t("同步角色", "Sync pilots")}
+                      {__ui("同步角色")}
                     </button>
                   )}
                 </div>
                 {info.roles.length === 0 ? (
                   <div className="step">
                     <p>
-                      {t(
-                        "已有角色可直接同步。新玩家请先进入游戏创建角色，退出游戏后再同步。",
-                        "Sync existing pilots, or create one in game, exit, then sync.",
-                      )}
+                      {__ui("已有角色可直接同步。新玩家请先进入游戏创建角色，退出游戏后再同步。")}
                     </p>
                     <a
                       href={"#play/" + game.id}
                       onClick={close}
                       className="primary"
                     >
-                      {t("进入游戏", "Open game")}
+                      {__ui("进入游戏")}
                     </a>
                   </div>
                 ) : (
@@ -626,7 +608,7 @@ function Wallet({ user, game, identity, close }) {
                         </button>
                       ))}
                     </div>
-                    <label htmlFor="points">{t("兑换点数", "Points")}</label>
+                    <label htmlFor="points">{__ui("兑换点数")}</label>
                     <div className="amount">
                       <input
                         id="points"
@@ -636,7 +618,7 @@ function Wallet({ user, game, identity, close }) {
                         onChange={(e) => enter(e.target.value)}
                       />{" "}
                       <button onClick={() => enter(String(info.points))}>
-                        {t("全部", "Max")}
+                        {__ui("全部")}
                       </button>
                       <span>→</span>{" "}
                       <b>
@@ -658,12 +640,12 @@ function Wallet({ user, game, identity, close }) {
                       }}
                     >
                       {!role
-                        ? t("请选择收款角色", "Select a pilot")
+                        ? __ui("请选择收款角色")
                         : !points
-                          ? t("请输入正整数", "Enter whole points")
+                          ? __ui("请输入正整数")
                           : points > info.points
-                            ? t("测试点不足", "Insufficient points")
-                            : t("核对兑换", "Review exchange")}
+                            ? __ui("测试点不足")
+                            : __ui("核对兑换")}
                     </button>
                   </>
                 )}
@@ -671,7 +653,7 @@ function Wallet({ user, game, identity, close }) {
             )}
             {info.orders.length > 0 && (
               <details>
-                <summary>{t("最近兑换记录", "Recent exchanges")}</summary>
+                <summary>{__ui("最近兑换记录")}</summary>
                 {info.orders.map((o) => (
                   <div className="walletLine record" key={o.request_id}>
                     <span>
@@ -681,7 +663,7 @@ function Wallet({ user, game, identity, close }) {
                       </small>
                     </span>
                     <b>
-                      −{o.points} {t("点", "pt")} · +{o.coins} {o.currency}
+                      −{o.points} {__ui("点")} · +{o.coins} {o.currency}
                     </b>
                   </div>
                 ))}
@@ -703,21 +685,21 @@ function Downloads({ g, files, close }) {
     [
       "pc",
       g.pc?.startsWith("/offline/")
-        ? t("PC 离线版 · ZIP", "PC offline · ZIP")
-        : t("PC 客户端", "Desktop"),
+        ? "PC 离线版 · ZIP"
+        : "PC 客户端",
     ],
     ["android", "Android · APK"],
     ["ios", "App Store"],
   ].filter(([k]) => g[k]);
   if (isDemo(g) && g.mobile)
-    links.push(["web", t("离线网页版 · HTML", "Offline web · HTML")]);
+    links.push(["web", "离线网页版 · HTML"]);
   if (phone) links.sort(([a], [b]) => Number(a === "pc") - Number(b === "pc"));
   return (
     <Modal close={close}>
       <small>
         {label(g)}　 v{g.version}
       </small>
-      <h2>{t("选择下载版本", "Choose a version")}</h2>
+      <h2>{__ui("选择下载版本")}</h2>
       {links.map(([k, n]) => (
         <a
           className="release"
@@ -744,13 +726,10 @@ function Downloads({ g, files, close }) {
       ))}
       {g.pc?.startsWith("/offline/") && (
         <p>
-          {t(
-            "PC 解压后打开 index.html。单文件版可在支持本地 HTML 的浏览器中运行。",
-            "Open index.html from the ZIP, or use the single HTML file in a compatible browser.",
-          )}
+          {__ui("PC 解压后打开 index.html。单文件版可在支持本地 HTML 的浏览器中运行。")}
         </p>
       )}
-      {!links.length && <p>{t("此游戏仅支持在线游玩", "Online only")}</p>}
+      {!links.length && <p>{__ui("此游戏仅支持在线游玩")}</p>}
     </Modal>
   );
 }
@@ -794,7 +773,7 @@ function Runner({ g, user }) {
         if (e.data === "wyqxx:jade") showDiamonds(true);
         if (e.data === "wyqxx:exit") location.hash = "game/wyqxx";
         if (e.data === "wyqxx:ready") {sent=true;setLoading(false);}
-        if (e.data === "wyqxx:stopped") {sent=true;setLoading(false); fail(t("存档或账号已变化，请重新载入。","Your save or account changed. Please reload."));}
+        if (e.data === "wyqxx:stopped") {sent=true;setLoading(false); fail(__ui("存档或账号已变化，请重新载入。"));}
         return;
       }
       if (table && e.origin === location.origin) {
@@ -804,8 +783,8 @@ function Runner({ g, user }) {
           api("auth/me").then(({user}) => {
             if (!live) return;
             if (!user) location.replace(accountUrl("login"));
-            else fail(t("掼蛋账号暂时无法连接，请重试。","Unable to connect to Guandan. Please retry."));
-          }).catch(() => { if (live) fail(t("账号服务暂不可用","Sign-in unavailable")); });
+            else fail(__ui("掼蛋账号暂时无法连接，请重试。"));
+          }).catch(() => { if (live) fail(__ui("账号服务暂不可用")); });
         }
         return;
       }
@@ -846,7 +825,7 @@ function Runner({ g, user }) {
         const d = await api("auth/game-login", {});
         if (!d.password || !d.email || d.email !== user.email)
           throw Error(
-            t("账号已切换，请刷新页面", "Account changed, please reload."),
+            __ui("账号已切换，请刷新页面"),
           );
         if (live)
           target.contentWindow.postMessage(
@@ -861,7 +840,7 @@ function Runner({ g, user }) {
       (linked || sect) &&
       setTimeout(() => {
         if (!sent)
-          fail(t("游戏加载超时，请重试", "The game timed out. Please retry."));
+          fail(__ui("游戏加载超时，请重试"));
       }, 60000);
     window.addEventListener("message", ready);
     target.src = src;
@@ -881,14 +860,14 @@ function Runner({ g, user }) {
           }
         }}>
           <ArrowLeft />
-          {t("返回", "Back")}
+          {__ui("返回")}
         </a>
         <b>{label(g)}</b>
         {sect && <button className="walletLink" onClick={()=>showDiamonds(true)}>
-          <WalletCards size={17}/>{t("兑换仙玉","Jade")}
+          <WalletCards size={17}/>{__ui("兑换仙玉")}
         </button>}
         {table && <button className="walletLink" onClick={()=>showDiamonds(true)}>
-          <WalletCards size={17}/>{t("兑换钻石","Diamonds")}
+          <WalletCards size={17}/>{__ui("兑换钻石")}
         </button>}
         {sandbox ? (
           <LiveIsc key={reload + "-" + role} {...{ user, role, frame, api, t }} prefix={storeApi}
@@ -896,7 +875,7 @@ function Runner({ g, user }) {
             lang={english ? "en" : "zh"} origin={metalOrigin} />
         ) : user && <small>{user.display_name || user.email.split("@")[0]}</small>}
         <button
-          title={t("重新开始", "Restart")}
+          title={__ui("重新开始")}
           onClick={() => {
             fail("");
             setRole("");
@@ -909,7 +888,7 @@ function Runner({ g, user }) {
         {!linked && (
           <a
             href={isDemo(g) ? src : g.web}
-            title={t("独立窗口", "Open tab")}
+            title={__ui("独立窗口")}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -917,7 +896,7 @@ function Runner({ g, user }) {
           </a>
         )}
         <button
-          title={t("全屏", "Fullscreen")}
+          title={__ui("全屏")}
           onClick={() => document.fullscreenElement
             ? document.exitFullscreen?.()
             : (sandbox || table || sect ? frame.current.parentElement : frame.current).requestFullscreen?.()}
@@ -925,7 +904,7 @@ function Runner({ g, user }) {
           <Maximize />
         </button>
       </header>
-      {sect && loading && !err && <div className="sectLoading" role="status">{t("正在载入宗门…","Loading your sect…")}</div>}
+      {sect && loading && !err && <div className="sectLoading" role="status">{__ui("正在载入宗门…")}</div>}
       {(table || sect) && diamonds && <Modal close={()=>showDiamonds(false)}>
         <Diamonds {...{user,t,api,home}} jade={sect} close={()=>showDiamonds(false)}
           onPaid={()=>frame.current?.contentWindow?.postMessage(sect?"wyqxx:refresh":"guandan:refresh",location.origin)}/>
@@ -934,7 +913,7 @@ function Runner({ g, user }) {
         <div className="empty" role="alert">
           {err}
           <button onClick={() => location.reload()}>
-            {t("重试", "Retry")}
+            {__ui("重试")}
           </button>
         </div>
       )}
@@ -943,7 +922,7 @@ function Runner({ g, user }) {
           if (!sect || !e.currentTarget.getAttribute("src")) return;
           const doc=e.currentTarget.contentDocument;
           if (doc?.URL!=="about:blank" && !doc?.getElementById("world")){
-            fail(t("暂时无法进入宗门，请检查登录状态后重试。","Unable to load. Check your session and retry."));
+            fail(__ui("暂时无法进入宗门，请检查登录状态后重试。"));
           }
         }}
         hidden={!!err}
@@ -1036,7 +1015,7 @@ function Store({ data }) {
   if (testSite && ["diamonds","jade"].includes(v) && user === null) return <GoToAccount />;
   if (testSite && (v === "wallet" || v === "ai-native")) {
     if (user === null) return <GoToAccount />;
-    const loading = <div className="empty">{t("正在连接钱包…", "Loading wallet…")}</div>;
+    const loading = <div className="empty">{__ui("正在连接钱包…")}</div>;
     if (!user) return loading;
     return <React.Suspense fallback={loading}>
       <SandboxWallet key={user.id} {...{ user, api, t, english, home }} page={v} />
@@ -1044,7 +1023,7 @@ function Store({ data }) {
   }
   if (v === "play" && g && playable(g) && !g.external) {
     if (user === undefined)
-      return <div className="empty">{t("正在连接…", "Connecting…")}</div>;
+      return <div className="empty">{__ui("正在连接…")}</div>;
     if (hosted && ["metal-max","guandan","wyqxx"].includes(g.id) && !user)
       return <GoToAccount />;
     if (g.id === "metal-max" && !user)
@@ -1087,7 +1066,7 @@ function Store({ data }) {
   function save(i) {
     return (
       <button
-        aria-label={t("收藏", "Favorite")}
+        aria-label={__ui("收藏")}
         className={"save " + (fav.includes(i.id) ? "liked" : "")}
         onClick={() => heart(i)}
       >
@@ -1101,18 +1080,18 @@ function Store({ data }) {
         <PlayLink g={i} />
         {testSite && i.id === "wyqxx" && (
           <a className="secondary coinAction" href="#jade">
-            <WalletCards size={18}/>{t("兑换仙玉","Jade")}
+            <WalletCards size={18}/>{__ui("兑换仙玉")}
           </a>
         )}
         {testSite && i.id === "guandan" && (
           <a className="secondary coinAction" href="#diamonds">
-            <WalletCards size={18}/>{t("兑换钻石","Diamonds")}
+            <WalletCards size={18}/>{__ui("兑换钻石")}
           </a>
         )}
         {i.id === "metal-max" && (
           <button className="secondary coinAction" onClick={wallet}>
             <WalletCards size={18} />
-            {t("兑换测试 ISC", "Test ISC exchange")}
+            {__ui("兑换测试 ISC")}
           </button>
         )}
         {!!(i.pc || i.android || i.ios) && (
@@ -1121,7 +1100,7 @@ function Store({ data }) {
             onClick={() => open(i)}
           >
             <Download size={18} />
-            {t("下载游戏", "Download")}
+            {__ui("下载游戏")}
           </button>
         )}
         {save(i)}
@@ -1133,7 +1112,7 @@ function Store({ data }) {
       <article key={i.id}>
         <a className="cover" href={"#game/" + i.id}>
           <Art g={i} />
-          {isDemo(i) && <em>{t("试玩版", "Demo")}</em>}
+          {isDemo(i) && <em>{__ui("试玩版")}</em>}
         </a>
         <div className="caption">
           <div>
@@ -1145,7 +1124,7 @@ function Store({ data }) {
           {playable(i) ? (
             <a
               title={
-                i.external ? t("开始游戏", "Start game") : t("立即游玩", "Play")
+                i.external ? __ui("开始游戏") : __ui("立即游玩")
               }
               className="quick"
               {...launch(i)}
@@ -1187,7 +1166,7 @@ function Store({ data }) {
             <input
               type="search"
               value={query}
-              placeholder={t("搜索游戏", "Search games")}
+              placeholder={__ui("搜索游戏")}
               onChange={(e) => {
                 search(e.target.value);
                 select("");
@@ -1197,23 +1176,23 @@ function Store({ data }) {
           {exchangeGame && (
             <button
               className="walletLink"
-              aria-label={testSite ? t("测试钱包与充值", "Test wallet and top-ups") : t("Mega X 钱包", "Mega X Wallet")}
+              aria-label={testSite ? __ui("测试钱包与充值") : __ui("Mega X 钱包")}
               onClick={testSite ? () => location.assign("#wallet") : hosted ? () => location.assign(accountUrl("wallet")) : wallet}
             >
               <WalletCards size={19} />
-              <span>{testSite ? t("测试充值", "Top up") : t("钱包", "Wallet")}</span>
+              <span>{testSite ? __ui("测试充值") : __ui("钱包")}</span>
             </button>
           )}
           <button
-            aria-label={user ? user.email : t("登录或注册 Mega X", "Sign in or register")}
-            title={user ? t("账号与钱包", "Account & Wallet") : t("登录 / 注册", "Sign in / Register")}
+            aria-label={user ? user.email : __ui("登录或注册 Mega X")}
+            title={user ? __ui("账号与钱包") : __ui("登录 / 注册")}
             className="profile"
             onClick={() => hosted
               ? location.assign(accountUrl(user ? "account" : "login")) : open("account")}
           >
             <UserRound size={18} />
             {user ? (user.display_name || user.email.split("@")[0]).slice(0, 9)
-              : hosted ? t("登录 / 注册", "Sign in") : t("登录", "Sign in")}
+              : hosted ? __ui("登录 / 注册") : __ui("登录")}
           </button>
           <button
             className="hamb"
@@ -1231,7 +1210,7 @@ function Store({ data }) {
             <div className="intro">
               <div className="pick">
                 <Star size={15} fill="currentColor" />
-                {t("编辑精选", "EDITOR’S PICK")}
+                {__ui("编辑精选")}
               </div>
               <h1>
                 <a href={"#game/" + current.id}>{label(current)}</a>
@@ -1245,7 +1224,7 @@ function Store({ data }) {
                 <small className="entryNote">
                   {t(
                     hosted
-                      ? "Mega X 账号直登 · 兑换使用测试点"
+                      ? __ui("Mega X 账号直登 · 兑换使用测试点")
                       : "前往官网测试区登录 · 本地可体验兑换",
                     hosted
                       ? "Mega X sign-in · Test credits only"
@@ -1256,7 +1235,7 @@ function Store({ data }) {
             </div>
             <div className="pager">
               <button
-                aria-label="Previous"
+                aria-label={__ui("上一项")}
                 onClick={() => setIdx((idx + deck.length - 1) % deck.length)}
               >
                 <ChevronLeft />
@@ -1272,7 +1251,7 @@ function Store({ data }) {
                 </button>
               ))}
               <button
-                aria-label="Next"
+                aria-label={__ui("下一项")}
                 onClick={() => setIdx((idx + 1) % deck.length)}
               >
                 <ChevronRight />
@@ -1284,7 +1263,7 @@ function Store({ data }) {
           <>
             <a href="#store" className="back">
               <ArrowLeft />
-              {t("返回商店", "Store")}
+              {__ui("返回商店")}
             </a>
             <section className="detail">
               <div className="poster">
@@ -1293,7 +1272,7 @@ function Store({ data }) {
               <div>
                 <small>
                   {isDemo(g) || g.id==="wyqxx"
-                    ? (g.id==="wyqxx" ? "FannX Games · " : "FannX Arcade · ") + t("试玩版", "Demo")
+                    ? (g.id==="wyqxx" ? "FannX Games · " : "FannX Arcade · ") + __ui("试玩版")
                     : "FannX Games"}
                   {" · "}{g.id === "metal-max" ? "Live" : "v" + g.version}
                 </small>
@@ -1305,7 +1284,7 @@ function Store({ data }) {
                 <p>{desc(g)}</p>
                 {actions(g)}
                 {!playable(g) && g.web && (
-                  <p>{t("请使用电脑浏览器游玩", "Desktop browser required")}</p>
+                  <p>{__ui("请使用电脑浏览器游玩")}</p>
                 )}
               </div>
             </section>
@@ -1325,33 +1304,24 @@ function Store({ data }) {
               </section>
             )}
             <section className="details">
-              <h2>{t("游戏信息", "Game information")}</h2>
+              <h2>{__ui("游戏信息")}</h2>
               <p>
                 {isDemo(g)
-                  ? t(
-                      "本地街机试玩，封面为概念美术。支持触摸和鼠标操作，进入后可查看玩法。",
-                      "Arcade demo with concept cover art. Touch and mouse controls. Instructions inside.",
-                    )
+                  ? __ui("本地街机试玩，封面为概念美术。支持触摸和鼠标操作，进入后可查看玩法。")
                   : g.id === "wyqxx"
-                    ? t("竖屏网页试玩，每个 Mega X 账号可建一个宗门，自动保存修行进度。1 个测试点兑换 10 仙玉，通关锁妖塔后可用于扫荡。仅限测试服。","Portrait web trial in Chinese. One sect and cloud save per Mega X account. Exchange 1 test point for 10 jade to sweep cleared tower floors.")
+                    ? __ui("竖屏网页试玩，每个 Mega X 账号可建一个宗门，自动保存修行进度。1 个测试点兑换 10 仙玉，通关锁妖塔后可用于扫荡。仅限测试服。")
                   : g.id === "guandan"
-                    ? t(
-                        "使用 Mega X 账号直登，手机建议横屏。1 个测试点兑换 100 颗测试钻石，不扣正式余额。",
-                        "Sign in with Mega X. Landscape recommended. Exchange 1 test point for 100 test diamonds. No live charges.",
-                      )
+                    ? __ui("使用 Mega X 账号直登，手机建议横屏。1 个测试点兑换 100 颗测试钻石，不扣正式余额。")
                   : g.id === "metal-max"
-                    ? t(
-                        "使用 Mega X 官网账号进入游戏，首次进入后创建角色。手机建议横屏游玩。",
-                        "Use your Mega X account and create a pilot on first launch. Landscape works best on mobile.",
-                      )
+                    ? __ui("使用 Mega X 官网账号进入游戏，首次进入后创建角色。手机建议横屏游玩。")
                     : desc(g)}
               </p>
               <p>
                 {[
                   g.web &&
                     (g.mobile
-                      ? t("网页 · 电脑与手机", "Web · Desktop and mobile")
-                      : t("网页 · 电脑", "Desktop web")),
+                      ? __ui("网页 · 电脑与手机")
+                      : __ui("网页 · 电脑")),
                   g.pc && "PC",
                   g.android && "Android",
                   g.ios && "iOS",
@@ -1367,19 +1337,19 @@ function Store({ data }) {
               <h2>
                 {front ? <Zap fill="currentColor" /> : <Gamepad2 />}
                 {front
-                  ? t("即点即玩", "Instant play")
+                  ? __ui("即点即玩")
                   : query
-                    ? t("搜索结果", "Search results")
+                    ? __ui("搜索结果")
                     : views[v] || "Games"}
               </h2>
               {front ? (
                 <a href="#web">
-                  {t("查看全部", "View all")}
+                  {__ui("查看全部")}
                   <ChevronRight size={17} />
                 </a>
               ) : (
                 <small>
-                  {list.length} {t("款游戏", "games")}
+                  {list.length} {__ui("款游戏")}
                 </small>
               )}
             </div>
@@ -1391,7 +1361,7 @@ function Store({ data }) {
                     className={k === filter ? "selected" : ""}
                     onClick={() => select(k)}
                   >
-                    {k || t("全部", "All")}
+                    {k || __ui("全部")}
                   </button>
                 ))}
               </div>
@@ -1408,13 +1378,10 @@ function Store({ data }) {
             {!front && !list.length && (
               <div className="empty">
                 {v === "library" && !query
-                  ? t(
-                      "点游戏旁的爱心，将它加入收藏。",
-                      "Tap a heart to save a game.",
-                    )
-                  : t("没有匹配的游戏", "No games found")}
+                  ? __ui("点游戏旁的爱心，将它加入收藏。")
+                  : __ui("没有匹配的游戏")}
                 <a href="#store" onClick={() => search("")}>
-                  {t("去发现", "Discover")}
+                  {__ui("去发现")}
                 </a>
               </div>
             )}
@@ -1423,10 +1390,10 @@ function Store({ data }) {
                 <div className="sectionTitle">
                   <h2>
                     <LayoutGrid />
-                    {t("全部游戏", "All games")}
+                    {__ui("全部游戏")}
                   </h2>
                   <a href="#browse">
-                    {t("浏览游戏库", "Browse")}
+                    {__ui("浏览游戏库")}
                     <ChevronRight size={17} />
                   </a>
                 </div>
@@ -1455,21 +1422,11 @@ function Store({ data }) {
       <footer className="wrap">
         <a href={root}>↖ Mega X</a>
         <span>© FannX Games</span>
-        <a
-          href={
-            prefix +
-            (english ? "/zh/" : "/") +
-            "fann-gaming-ai/" +
-            location.hash
-          }
-        >
-          <Globe2 size={16} />
-          {t("English", "中文")}
-        </a>
+        <LanguageMenu/>
         {local && (
           <a href="/fann-admin/">
             <Settings2 size={16} />
-            {t("运营后台", "Admin")}
+            {__ui("运营后台")}
           </a>
         )}
       </footer>
@@ -1521,22 +1478,22 @@ function Admin({ data, reload }) {
       set(null);
     });
   const fields = {
-    id: "游戏 ID",
-    version: "版本号",
-    name: "中文名称",
-    en: "英文名称",
-    genre: "标签 · 用空格和中点分隔",
-    genreEn: "英文标签",
-    desc: "游戏介绍",
-    descEn: "英文介绍",
-    cover: "封面",
-    shot1: "游戏截图 1",
-    shot2: "游戏截图 2",
-    video: "宣传视频",
-    web: "页游地址",
-    pc: "PC 安装包",
-    android: "Android 安装包",
-    ios: "App Store 链接",
+    id: __ui("游戏 ID"),
+    version: __ui("版本号"),
+    name: __ui("中文名称"),
+    en: __ui("英文名称"),
+    genre: __ui("标签 · 用空格和中点分隔"),
+    genreEn: __ui("英文标签"),
+    desc: __ui("游戏介绍"),
+    descEn: __ui("英文介绍"),
+    cover: __ui("封面"),
+    shot1: __ui("游戏截图 1"),
+    shot2: __ui("游戏截图 2"),
+    video: __ui("宣传视频"),
+    web: __ui("页游地址"),
+    pc: __ui("PC 安装包"),
+    android: __ui("Android 安装包"),
+    ios: __ui("App Store 链接"),
   };
   const types = {
     cover: ".jpg,.png,.webp,.avif",
@@ -1552,26 +1509,18 @@ function Admin({ data, reload }) {
   return (
     <main className="wrap manage">
       <a className="back" href="/zh/fann-gaming-ai/">
-        <ArrowLeft />
-        返回商店
-      </a>
+        <ArrowLeft />{__ui("返回商店")}</a>
       <div className="sectionTitle">
-        <h2>游戏发行管理</h2>
+        <h2>{__ui("游戏发行管理")}</h2>
         <button
           className="primary"
           onClick={() =>
             set({ version: "1.0.0", mobile: true, published: false })
           }
         >
-          <Plus size={18} />
-          新增游戏
-        </button>
+          <Plus size={18} />{__ui("新增游戏")}</button>
       </div>
-      <p>
-        仅限本机预览　 · 　{data.games.filter((g) => g.published).length}{" "}
-        款已上架　 · 　{totals[0]} 次详情浏览　 · 　{totals[1]} 次启动　 · 　
-        {totals[2]} 次下载点击
-      </p>
+      <p>{__ui("仅限本机预览　 · 　")}{data.games.filter((g) => g.published).length}{" "}{__ui("款已上架　 · 　")}{totals[0]}{__ui(" 次详情浏览　 · 　")}{totals[1]}{__ui(" 次启动　 · 　")}{totals[2]}{__ui(" 次下载点击")}</p>
       {!draft && <p>{error}</p>}
       {data.games.map((g) => {
         let s = data.stats[g.id] || {};
@@ -1583,11 +1532,10 @@ function Admin({ data, reload }) {
             <div>
               <b>{g.name}</b>
               <small>
-                {g.published ? "已上架" : "未上架"} · v{g.version}
+                {g.published ? __ui("已上架") : __ui("未上架")} · v{g.version}
               </small>
             </div>
-            <small>
-              浏览 {s.view || 0}　启动 {s.play || 0}　下载点击 {s.download || 0}
+            <small>{__ui("浏览 ")}{s.view || 0}{__ui("　启动 ")}{s.play || 0}{__ui("　下载点击 ")}{s.download || 0}
             </small>
             <button
               disabled={busy}
@@ -1595,33 +1543,29 @@ function Admin({ data, reload }) {
                 show("");
                 set({ ...g, existing: true });
               }}
-            >
-              编辑
-            </button>
+            >{__ui("编辑")}</button>
             <button
               disabled={busy}
               onClick={() => save({ ...g, published: !g.published })}
             >
-              {g.published ? "下架" : "上架"}
+              {g.published ? __ui("下架") : __ui("上架")}
             </button>
             <button
               disabled={busy || !s.versions}
               onClick={() =>
-                confirm("恢复上一次保存的内容和上架状态？") &&
+                confirm(__ui("恢复上一次保存的内容和上架状态？")) &&
                 submit(async () => {
                   await api("revert/" + g.id, {});
                   await reload();
                 })
               }
-            >
-              回退
-            </button>
+            >{__ui("回退")}</button>
           </div>
         );
       })}
       {draft && (
         <Modal close={() => !busy && set(null)}>
-          <h2>{draft.existing ? "编辑游戏" : "新增游戏"}</h2>
+          <h2>{draft.existing ? __ui("编辑游戏") : __ui("新增游戏")}</h2>
           <form
             className="editor"
             onSubmit={(e) => {
@@ -1645,9 +1589,9 @@ function Admin({ data, reload }) {
                   pattern={k === "id" ? "[a-z0-9][a-z0-9\\-]*" : undefined}
                   placeholder={
                     k === "id"
-                      ? "小写字母、数字或短横线"
+                      ? __ui("小写字母、数字或短横线")
                       : types[k]
-                        ? "HTTPS 地址或上传文件"
+                        ? __ui("HTTPS 地址或上传文件")
                         : ""
                   }
                   onChange={(e) => set({ ...draft, [k]: e.target.value })}
@@ -1680,9 +1624,7 @@ function Admin({ data, reload }) {
                   type="checkbox"
                   checked={draft.mobile}
                   onChange={(e) => set({ ...draft, mobile: e.target.checked })}
-                />
-                支持手机页游
-              </label>
+                />{__ui("支持手机页游")}</label>
               　
               <label>
                 <input
@@ -1691,13 +1633,11 @@ function Admin({ data, reload }) {
                   onChange={(e) =>
                     set({ ...draft, published: e.target.checked })
                   }
-                />
-                上架
-              </label>
+                />{__ui("上架")}</label>
             </div>
             <strong>{error}</strong>
             <button disabled={busy} className="primary">
-              {busy ? "处理中…" : "保存"}
+              {busy ? __ui("处理中…") : __ui("保存")}
             </button>
           </form>
         </Modal>
@@ -1717,8 +1657,8 @@ function App() {
   if (err)
     return (
       <div className="empty">
-        {t("商店暂时无法连接", "Store unavailable")}
-        <button onClick={() => location.reload()}>{t("重试", "Retry")}</button>
+        {__ui("商店暂时无法连接")}
+        <button onClick={() => location.reload()}>{__ui("重试")}</button>
       </div>
     );
   return !data ? null : admin ? (

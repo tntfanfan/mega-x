@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, Dispatch, SetStateAction } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -158,7 +159,7 @@ function TestWorkspaceContent(props: TestWorkspaceProps & { expanded: "right" | 
       </aside>}
 
       <WorkspaceAvailabilityGate ready={panel === "department" || props.ready}
-        title="正在连接聊天与任务服务" detail="服务确认就绪后，界面会自动亮起。" {...props.availability}>
+        title={__ui("正在连接聊天与任务服务")} detail={__ui("服务确认就绪后，界面会自动亮起。")} {...props.availability}>
       <div ref={containerRef} data-expanded={expanded || undefined}
         className="studio-test-panes flex flex-1 min-w-0 min-h-0"
         style={{ "--studio-test-split": `${ratio * 100}%` } as CSSProperties}

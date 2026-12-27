@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime.ts";
 /**
  * 项目里那几份「手写 + 系统维护」的 md（PROJECT.md / preferences.md / log.md / story/threads.md）
  * 和每一版开头的 frontmatter，拆成页面能结构化显示的数据。只用 type import，测试可以直接用 node 跑。
@@ -167,9 +168,9 @@ export function parseFields(yaml: string): Field[] {
 export const MANAGED_FIELDS = ["kind", "version", "status", "depends_on", "revision_of", "created_by", "created_at", "session"];
 
 export const FIELD_LABEL: Record<string, string> = {
-  kind: "类型", version: "版本", status: "状态", depends_on: "依据", revision_of: "改自", created_by: "作者",
-  created_at: "时间", session: "会话", title: "标题", logline: "一句话", aspect: "画幅", art_style: "画风",
-  episode_count: "集数", episode_duration_sec: "单集时长（秒）", episode: "集", shot: "镜头", slug: "代号",
-  asset_kind: "资产类别", variant: "变体", genre: "类型", tone: "基调", audience: "受众", tags: "标签", name: "名字",
-  duration_sec: "时长（秒）", characters: "人物", location: "地点", props: "道具", topic: "主题", target: "对象",
+  kind: __ui("类型"), version: __ui("版本"), status: __ui("状态"), depends_on: __ui("依据"), revision_of: __ui("改自"), created_by: __ui("作者"),
+  created_at: __ui("时间"), session: __ui("会话"), title: __ui("标题"), logline: __ui("一句话"), aspect: __ui("画幅"), art_style: __ui("画风"),
+  episode_count: __ui("集数"), episode_duration_sec: __ui("单集时长（秒）"), episode: __ui("集"), shot: __ui("镜头"), slug: __ui("代号"),
+  asset_kind: __ui("资产类别"), variant: __ui("变体"), genre: __ui("类型"), tone: __ui("基调"), audience: __ui("受众"), tags: __ui("标签"), name: __ui("名字"),
+  duration_sec: __ui("时长（秒）"), characters: __ui("人物"), location: "地点", props: __ui("道具"), topic: __ui("主题"), target: __ui("对象"),
 };

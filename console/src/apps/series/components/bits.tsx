@@ -96,7 +96,7 @@ export function Popover({ trigger, label, disabled, title, align = "start", side
 export function MenuItem({ active, onClick, children, title }: { active?: boolean; onClick: () => void; children: ReactNode; title?: string }) {
   return (
     <button type="button" role="menuitem" onClick={onClick} title={title}
-      className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-surface-3 ${active ? "text-primary" : "text-body"}`}>
+      className={`flex w-full items-center gap-2 px-3 py-2 text-start text-sm transition-colors hover:bg-surface-3 ${active ? "text-primary" : "text-body"}`}>
       {children}
     </button>
   );

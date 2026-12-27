@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -48,7 +49,7 @@ export function WorkspaceTasks({ scope, onCreate, className, showOutputs = true 
     const request = ++listRequest.current;
     api.get<{ items: TaskRecord[] }>(`${base}/tasks`).then(res => {
       if (currentScope.current === base && listRequest.current === request) { setItems(res.items || []); setError(""); }
-    }).catch(e => { if (currentScope.current === base && listRequest.current === request) setError(apiErrorMessage(e, "加载失败，请重试")); })
+    }).catch(e => { if (currentScope.current === base && listRequest.current === request) setError(apiErrorMessage(e, __ui("加载失败，请重试"))); })
       .finally(() => { if (currentScope.current === base && listRequest.current === request) setLoading(false); });
   };
   const loadDetail = () => {
@@ -57,7 +58,7 @@ export function WorkspaceTasks({ scope, onCreate, className, showOutputs = true 
     const request = ++detailRequest.current;
     api.get<TaskRecord>(`${scope.base}/tasks/${selected}`).then(res => {
       if (latest.current === key && detailRequest.current === request) setDetail(res);
-    }).catch(e => { if (latest.current === key && detailRequest.current === request) setError(apiErrorMessage(e, "加载失败，请重试")); });
+    }).catch(e => { if (latest.current === key && detailRequest.current === request) setError(apiErrorMessage(e, __ui("加载失败，请重试"))); });
   };
   usePoll(load, 5000, 30000, items.some(active), scope.base);
   usePoll(loadDetail, 5000, 30000, Boolean(selected) && Boolean(detail && (taskIsLive(taskDisplayState(detail)) || taskIsLive(preparationState(detail)) || detail.schedule?.enabled)), `${scope.base}:${selected}`);
@@ -94,17 +95,17 @@ export function WorkspaceTasks({ scope, onCreate, className, showOutputs = true 
   const filtered = items.filter(task => `${task.title} ${task.goal || task.brief || ""}`.toLocaleLowerCase().includes(search));
   const left = <div className="flex min-h-0 min-w-0 flex-1 flex-col">
     {view !== "create" && <header className="flex shrink-0 items-center gap-3 border-b border-border-solid px-5 py-3">
-      {view === "detail" ? <button type="button" onClick={back} className="inline-flex min-h-9 items-center gap-1.5 text-sm text-muted hover:text-heading"><ArrowLeft size={15} aria-hidden />任务</button> : <h2 className="text-base font-medium text-heading">任务</h2>}
-      <button type="button" onClick={create} className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-bg"><Plus size={15} aria-hidden />新建</button>
+      {view === "detail" ? <button type="button" onClick={back} className="inline-flex min-h-9 items-center gap-1.5 text-sm text-muted hover:text-heading"><ArrowLeft size={15} aria-hidden />{__ui("任务")}</button> : <h2 className="text-base font-medium text-heading">{__ui("任务")}</h2>}
+      <button type="button" onClick={create} className="ms-auto inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-bg"><Plus size={15} aria-hidden />{__ui("新建")}</button>
     </header>}
-    {connection === "reconnecting" && view === "detail" && <p role="status" className="px-5 py-2 text-xs text-muted">重连中…</p>}
+    {connection === "reconnecting" && view === "detail" && <p role="status" className="px-5 py-2 text-xs text-muted">{__ui("重连中…")}</p>}
     {error && <p role="alert" className="px-5 py-2 text-sm text-fusion">{error}</p>}
     <div className="min-h-0 flex-1 overflow-auto">
       {view === "create" ? <TaskCreateFlow key={scope.base} scope={scope} leadDeptId={scope.kind === "sandbox" ? scope.id : undefined} onCancel={back} onCreated={id => { select({ id } as TaskRecord); load(); }} />
-        : view === "detail" && selected ? <div className="p-5">{detail ? <TaskDetail key={`${scope.base}:${detail.id}`} scope={scope} task={detail} events={events} onChange={() => { loadDetail(); load(); }} onDeleted={deleted} onOpenFile={openFile} initialRunId={params.get("run") || ""} /> : <WorkingIndicator label="加载任务" />}</div>
+        : view === "detail" && selected ? <div className="p-5">{detail ? <TaskDetail key={`${scope.base}:${detail.id}`} scope={scope} task={detail} events={events} onChange={() => { loadDetail(); load(); }} onDeleted={deleted} onOpenFile={openFile} initialRunId={params.get("run") || ""} /> : <WorkingIndicator label={__ui("加载任务")} />}</div>
           : <div className="p-5">
-            <div className="relative mb-4"><Search size={15} aria-hidden className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted" /><input type="search" aria-label="搜索任务" placeholder="搜索任务" value={query} onChange={e => setQuery(e.target.value)} className="min-h-10 w-full rounded-lg border border-border-solid bg-surface/40 py-2 pe-3 ps-9 text-sm focus:border-primary/60" /></div>
-            {loading ? <WorkingIndicator label="加载任务" /> : items.length === 0 ? <p className="py-8 text-center text-sm text-muted">暂无任务</p> : filtered.length === 0 ? <p className="py-8 text-center text-sm text-muted">没有找到任务</p> : <ul className="divide-y divide-border-solid">{filtered.map(task => <li key={task.id} className="flex min-w-0 items-center gap-1 py-1">
+            <div className="relative mb-4"><Search size={15} aria-hidden className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted" /><input type="search" aria-label={__ui("搜索任务")} placeholder={__ui("搜索任务")} value={query} onChange={e => setQuery(e.target.value)} className="min-h-10 w-full rounded-lg border border-border-solid bg-surface/40 py-2 pe-3 ps-9 text-sm focus:border-primary/60" /></div>
+            {loading ? <WorkingIndicator label={__ui("加载任务")} /> : items.length === 0 ? <p className="py-8 text-center text-sm text-muted">{__ui("暂无任务")}</p> : filtered.length === 0 ? <p className="py-8 text-center text-sm text-muted">{__ui("没有找到任务")}</p> : <ul className="divide-y divide-border-solid">{filtered.map(task => <li key={task.id} className="flex min-w-0 items-center gap-1 py-1">
               <button type="button" onClick={() => select(task)} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-3 text-start hover:bg-surface-2"><span className="min-w-0 flex-1 space-y-1 break-words"><span className="block text-sm text-heading">{task.title}</span><TaskScheduleStatus task={task} /></span><TaskStatus task={task} /></button>
               <DeleteTaskButton base={scope.base} task={task} onDeleted={deleted} />
             </li>)}</ul>}
@@ -113,7 +114,7 @@ export function WorkspaceTasks({ scope, onCreate, className, showOutputs = true 
   </div>;
   if (!showOutputs) return <div className={`${className || "h-full"} flex min-h-0 min-w-0 flex-col`}>{left}</div>;
   return <div className={`${className || "h-[calc(100vh-8rem-72px)]"} flex min-h-0 min-w-0 flex-col`}>
-    <div className="flex shrink-0 gap-3 border-b border-border-solid px-4 py-2 xl:hidden"><button type="button" aria-pressed={mobilePane === "detail"} onClick={() => setMobilePane("detail")} className="text-sm text-primary">任务</button><button type="button" aria-pressed={mobilePane === "outputs"} onClick={() => setMobilePane("outputs")} className="text-sm text-primary">{t("outputs.title")}</button></div>
+    <div className="flex shrink-0 gap-3 border-b border-border-solid px-4 py-2 xl:hidden"><button type="button" aria-pressed={mobilePane === "detail"} onClick={() => setMobilePane("detail")} className="text-sm text-primary">{__ui("任务")}</button><button type="button" aria-pressed={mobilePane === "outputs"} onClick={() => setMobilePane("outputs")} className="text-sm text-primary">{t("outputs.title")}</button></div>
     <div ref={containerRef} className="flex min-h-0 min-w-0 flex-1" style={{ "--task-split": `${ratio * 100}%` } as CSSProperties}>
       <div className={`${mobilePane === "outputs" ? "hidden xl:flex" : "flex"} workspace-task-detail min-h-0 min-w-0 flex-col`}>{left}</div>
       <div role="separator" aria-orientation="vertical" aria-label={t("workspace.tasks.resize")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(ratio * 100)} tabIndex={0} onPointerDown={onPointerDown} onKeyDown={onKeyDown} className="hidden w-2 shrink-0 cursor-col-resize items-center justify-center hover:bg-primary/10 xl:flex"><span className="h-10 w-0.5 bg-border-solid" /></div>
@@ -136,14 +137,14 @@ function TaskDetail({ scope, task, events, onChange, onDeleted, onOpenFile, init
   useEffect(() => {
     let cancelled = false;
     setHistory(null);
-    if (historyId) api.get<Run>(`${scope.base}/tasks/${task.id}/runs/${historyId}`).then(run => { if (!cancelled) setHistory(run); }).catch(e => { if (!cancelled) setError(apiErrorMessage(e, "加载记录失败")); });
+    if (historyId) api.get<Run>(`${scope.base}/tasks/${task.id}/runs/${historyId}`).then(run => { if (!cancelled) setHistory(run); }).catch(e => { if (!cancelled) setError(apiErrorMessage(e, __ui("加载记录失败"))); });
     return () => { cancelled = true; };
   }, [scope.base, task.id, historyId]);
   const action = async (work: () => Promise<unknown>) => {
     if (submitting.current) return;
     submitting.current = true; setBusy(true); setError("");
     try { await work(); onChange(); }
-    catch (e) { setError(apiErrorMessage(e, "操作失败，请重试")); }
+    catch (e) { setError(apiErrorMessage(e, __ui("操作失败，请重试"))); }
     finally { submitting.current = false; setBusy(false); }
   };
   const base = `${scope.base}/tasks/${task.id}`;
@@ -155,33 +156,33 @@ function TaskDetail({ scope, task, events, onChange, onDeleted, onOpenFile, init
   const blocked = ["queued", "running", "verifying", "paused", "interrupted", "waiting_input"].includes(current?.state || task.last_run?.state || "");
   const ready = task.state !== "archived" && Boolean(task.active_plan_version || task.plan_doc?.confirmed_at) && preparation !== "schedule_setup";
   const goal = (task.goal || task.brief || "").trim();
-  const actions = preparing ? <button type="button" disabled={busy} className={quiet} onClick={() => void action(() => postTaskCommand(`${base}/preparation/cancel`, {}))}><Square size={12} aria-hidden />停止</button>
-    : current ? <><button type="button" disabled={busy || current.control?.pause_requested} className={quiet} onClick={() => void action(() => postTaskCommand(`${base}/runs/${current.id}/pause`, {}))}><Pause size={12} aria-hidden />{current.control?.pause_requested ? "暂停中" : "暂停"}</button><button type="button" disabled={busy || current.control?.cancel_requested} className={quiet} onClick={() => void action(() => postTaskCommand(`${base}/runs/${current.id}/cancel`, {}))}><Square size={12} aria-hidden />{current.control?.cancel_requested ? "停止中" : "停止"}</button></> : undefined;
+  const actions = preparing ? <button type="button" disabled={busy} className={quiet} onClick={() => void action(() => postTaskCommand(`${base}/preparation/cancel`, {}))}><Square size={12} aria-hidden />{__ui("停止")}</button>
+    : current ? <><button type="button" disabled={busy || current.control?.pause_requested} className={quiet} onClick={() => void action(() => postTaskCommand(`${base}/runs/${current.id}/pause`, {}))}><Pause size={12} aria-hidden />{current.control?.pause_requested ? __ui("暂停中") : __ui("暂停")}</button><button type="button" disabled={busy || current.control?.cancel_requested} className={quiet} onClick={() => void action(() => postTaskCommand(`${base}/runs/${current.id}/cancel`, {}))}><Square size={12} aria-hidden />{current.control?.cancel_requested ? __ui("停止中") : __ui("停止")}</button></> : undefined;
   return <div className="space-y-5 text-sm">
     <div className="flex items-start gap-3"><h2 className="min-w-0 flex-1 break-words text-lg font-medium leading-relaxed text-heading">{task.title}</h2><div className="flex shrink-0 items-center gap-1 pt-0.5"><TaskStatus task={task} /><DeleteTaskButton base={scope.base} task={task} onDeleted={onDeleted} /></div></div>
-    {goal && goal !== task.title.trim() && <details className="text-muted"><summary className="cursor-pointer text-xs">任务目标</summary><p className="mt-2 whitespace-pre-wrap leading-relaxed text-body">{goal}</p></details>}
-    {task.runtime_available === false && <p role="status" className="text-xs text-muted">等待运行环境恢复…</p>}
+    {goal && goal !== task.title.trim() && <details className="text-muted"><summary className="cursor-pointer text-xs">{__ui("任务目标")}</summary><p className="mt-2 whitespace-pre-wrap leading-relaxed text-body">{goal}</p></details>}
+    {task.runtime_available === false && <p role="status" className="text-xs text-muted">{__ui("等待运行环境恢复…")}</p>}
     {task.wait_reason && <p className="text-fusion">{task.wait_reason}</p>}
     {error && <p role="alert" className="text-fusion">{error}</p>}
     {!historyId && <TaskActivity task={task} events={events} actions={actions} />}
-    {preparation === "draft" && <button type="button" disabled={busy} className={primary} onClick={() => void action(() => postTaskCommand(`${base}/preparation/retry`, {}))}>继续</button>}
+    {preparation === "draft" && <button type="button" disabled={busy} className={primary} onClick={() => void action(() => postTaskCommand(`${base}/preparation/retry`, {}))}>{__ui("继续")}</button>}
     {preparation === "awaiting_input" && <ClarificationPanel key={task.clarify?.current_batch_id || task.id} scope={scope} task={task} busy={busy} action={action} />}
     {preparation === "plan_review" && <PlanReview key={`${task.id}:v${task.plan_doc?.version}`} scope={scope} task={task} busy={busy} action={action} />}
     {preparation === "schedule_setup" && <TaskActivation key={`${task.id}:v${task.active_plan_version}`} scope={scope} task={task} busy={busy} action={action} />}
-    {current?.state === "queued" && (task.queue?.ahead || 0) > 0 && <p className="text-xs text-muted">前面还有 {task.queue!.ahead} 个任务</p>}
+    {current?.state === "queued" && (task.queue?.ahead || 0) > 0 && <p className="text-xs text-muted">{__ui("前面还有 {{v0}} 个任务", { v0: (task.queue!.ahead) })}</p>}
     {current && ["failed", "paused", "waiting_input", "interrupted"].includes(current.state) && <section className="space-y-3">
-      <label className="block text-muted">{current.state === "waiting_input" ? "补充信息" : "补充要求（可选）"}<textarea rows={2} value={guidance} onChange={e => setGuidance(e.target.value)} className="mt-2 w-full rounded-lg border border-border-solid bg-surface px-3 py-2" /></label>
-      <div className="flex flex-wrap gap-2"><button type="button" disabled={busy || current.state === "waiting_input" && !guidance.trim()} className={primary} onClick={() => void action(() => postTaskCommand(`${base}/runs/${current.id}/resume`, { guidance }))}>继续执行</button>{current.state !== "failed" && <button type="button" disabled={busy} className={quiet} onClick={() => void action(() => postTaskCommand(`${base}/runs/${current.id}/cancel`, {}))}>停止</button>}</div>
+      <label className="block text-muted">{current.state === "waiting_input" ? __ui("补充信息") : __ui("补充要求（可选）")}<textarea rows={2} value={guidance} onChange={e => setGuidance(e.target.value)} className="mt-2 w-full rounded-lg border border-border-solid bg-surface px-3 py-2" /></label>
+      <div className="flex flex-wrap gap-2"><button type="button" disabled={busy || current.state === "waiting_input" && !guidance.trim()} className={primary} onClick={() => void action(() => postTaskCommand(`${base}/runs/${current.id}/resume`, { guidance }))}>{__ui("继续执行")}</button>{current.state !== "failed" && <button type="button" disabled={busy} className={quiet} onClick={() => void action(() => postTaskCommand(`${base}/runs/${current.id}/cancel`, {}))}>{__ui("停止")}</button>}</div>
     </section>}
     {run && <RunTimeline run={{ ...run, events: mergeTaskEvents(run.events, task.events?.filter(event => event.run_id === run.id), events.filter(event => event.run_id === run.id)) }} onOpenFile={onOpenFile} />}
-    {historyId && <button type="button" className={quiet} onClick={() => setHistoryId("")}>返回当前执行</button>}
+    {historyId && <button type="button" className={quiet} onClick={() => setHistoryId("")}>{__ui("返回当前执行")}</button>}
     {ready && <section className="space-y-3 border-t border-border-solid pt-4">
       <TaskScheduleStatus task={task} />
-      <div className="flex flex-wrap gap-2"><button type="button" disabled={busy || blocked} className={primary} onClick={() => void action(() => postTaskCommand(`${base}/runs`, {}))}>{current ? "重新执行" : "执行"}</button><button type="button" disabled={busy} className={button} onClick={() => { setSchedule(task.schedule?.type ? task.schedule : defaultSchedule); setEditing(!editing); }}>定时</button>{task.schedule?.mode !== "immediate" && task.schedule && <button type="button" disabled={busy} className={quiet} onClick={() => void action(() => patchTaskCommand(`${base}/schedule`, { enabled: !task.schedule?.enabled, revision: task.revision, schedule_revision: task.schedule?.revision }))}>{task.schedule.enabled ? "暂停定时" : "开启定时"}</button>}</div>
-      {editing && <div className="space-y-3 rounded-lg border border-border-solid p-4"><ScheduleFields base={scope.base} value={schedule} onChange={setSchedule} onValidity={setValidSchedule} /><label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={schedule.enabled ?? task.schedule?.enabled ?? false} onChange={e => setSchedule(value => ({ ...value, enabled: e.target.checked }))} />开启定时</label><div className="flex gap-2"><button type="button" disabled={busy || !validSchedule} className={primary} onClick={() => void action(async () => { await patchTaskCommand(`${base}/schedule`, { schedule: { ...schedule, mode: "scheduled", enabled: schedule.enabled ?? task.schedule?.enabled ?? false, ...scheduleExecutionPolicy }, revision: task.revision, schedule_revision: task.schedule?.revision }); setEditing(false); })}>保存</button><button type="button" className={quiet} onClick={() => setEditing(false)}>取消</button></div></div>}
+      <div className="flex flex-wrap gap-2"><button type="button" disabled={busy || blocked} className={primary} onClick={() => void action(() => postTaskCommand(`${base}/runs`, {}))}>{current ? __ui("重新执行") : __ui("执行")}</button><button type="button" disabled={busy} className={button} onClick={() => { setSchedule(task.schedule?.type ? task.schedule : defaultSchedule); setEditing(!editing); }}>{__ui("定时")}</button>{task.schedule?.mode !== "immediate" && task.schedule && <button type="button" disabled={busy} className={quiet} onClick={() => void action(() => patchTaskCommand(`${base}/schedule`, { enabled: !task.schedule?.enabled, revision: task.revision, schedule_revision: task.schedule?.revision }))}>{task.schedule.enabled ? __ui("暂停定时") : __ui("开启定时")}</button>}</div>
+      {editing && <div className="space-y-3 rounded-lg border border-border-solid p-4"><ScheduleFields base={scope.base} value={schedule} onChange={setSchedule} onValidity={setValidSchedule} /><label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={schedule.enabled ?? task.schedule?.enabled ?? false} onChange={e => setSchedule(value => ({ ...value, enabled: e.target.checked }))} />{__ui("开启定时")}</label><div className="flex gap-2"><button type="button" disabled={busy || !validSchedule} className={primary} onClick={() => void action(async () => { await patchTaskCommand(`${base}/schedule`, { schedule: { ...schedule, mode: "scheduled", enabled: schedule.enabled ?? task.schedule?.enabled ?? false, ...scheduleExecutionPolicy }, revision: task.revision, schedule_revision: task.schedule?.revision }); setEditing(false); })}>{__ui("保存")}</button><button type="button" className={quiet} onClick={() => setEditing(false)}>{__ui("取消")}</button></div></div>}
     </section>}
-    {preparation === "failed" && <button type="button" disabled={busy} className={primary} onClick={() => void action(() => postTaskCommand(`${base}/preparation/retry`, {}))}>重试</button>}
-    {!["plan_review", "planning", "clarifying", "awaiting_input"].includes(preparation) && visiblePlan.length > 0 && <details className="border-t border-border-solid pt-3 text-muted"><summary className="min-h-8 cursor-pointer text-xs">计划 · {visiblePlan.length} 步</summary><ol className="mt-2 space-y-3">{visiblePlan.map((step, i) => <li key={step.key}><p className="text-body">{i + 1}. {step.title}</p><p className="mt-1 text-xs leading-relaxed">{step.instructions}</p>{step.acceptance && <p className="mt-1 text-xs">验收：{step.acceptance}</p>}</li>)}</ol>{(ready || preparation === "schedule_setup") && <button type="button" disabled={busy} className={`${quiet} mt-3`} onClick={() => void action(() => postTaskCommand(`${base}/plan/regenerate`, { feedback: "检查并调整执行计划，生成待确认的新版本" }))}>修改计划</button>}</details>}
-    {(task.runs || []).length > 0 && <details className="text-muted"><summary className="min-h-8 cursor-pointer text-xs">执行历史</summary><RunHistory task={task} selected={historyId} onSelect={setHistoryId} /></details>}
+    {preparation === "failed" && <button type="button" disabled={busy} className={primary} onClick={() => void action(() => postTaskCommand(`${base}/preparation/retry`, {}))}>{__ui("重试")}</button>}
+    {!["plan_review", "planning", "clarifying", "awaiting_input"].includes(preparation) && visiblePlan.length > 0 && <details className="border-t border-border-solid pt-3 text-muted"><summary className="min-h-8 cursor-pointer text-xs">{__ui("计划 · {{v0}} 步", { v0: (visiblePlan.length) })}</summary><ol className="mt-2 space-y-3">{visiblePlan.map((step, i) => <li key={step.key}><p className="text-body">{i + 1}. {step.title}</p><p className="mt-1 text-xs leading-relaxed">{step.instructions}</p>{step.acceptance && <p className="mt-1 text-xs">{__ui("验收：{{v0}}", { v0: (step.acceptance) })}</p>}</li>)}</ol>{(ready || preparation === "schedule_setup") && <button type="button" disabled={busy} className={`${quiet} mt-3`} onClick={() => void action(() => postTaskCommand(`${base}/plan/regenerate`, { feedback: "检查并调整执行计划，生成待确认的新版本" }))}>{__ui("修改计划")}</button>}</details>}
+    {(task.runs || []).length > 0 && <details className="text-muted"><summary className="min-h-8 cursor-pointer text-xs">{__ui("执行历史")}</summary><RunHistory task={task} selected={historyId} onSelect={setHistoryId} /></details>}
   </div>;
 }

@@ -1,3 +1,4 @@
+import { locale, ui as __ui } from "../../../i18n/runtime.ts";
 /** Unified tasks; legacy shapes remain readable. */
 
 export type TaskKind = "long" | "scheduled";
@@ -180,18 +181,18 @@ export function runProgress(task: TaskRecord): number {
 }
 
 export function describeSchedule(schedule: Schedule | null | undefined): string {
-  if (!schedule) return "待设置执行时间";
-  if (schedule.mode === "immediate") return "执行一次";
-  if (schedule?.type === "at") return `执行一次 · ${formatTaskTime(schedule.at, schedule.tz)}`;
-  if (schedule?.type === "interval") return `每隔 ${(schedule.interval_seconds || 900) / 60} 分钟`;
+  if (!schedule) return __ui("待设置执行时间");
+  if (schedule.mode === "immediate") return __ui("执行一次");
+  if (schedule?.type === "at") return __ui("执行一次 · {{v0}}", { v0: (formatTaskTime(schedule.at, schedule.tz)) });
+  if (schedule?.type === "interval") return __ui("每隔 {{v0}} 分钟", { v0: ((schedule.interval_seconds || 900) / 60) });
   const preset = schedule?.preset;
   const time = preset?.time || "08:00";
   if (!preset?.type) return schedule?.cron || "";
-  if (preset.type === "hours" || preset.type === "hourly") return `每 ${preset.every || 1} 小时`;
-  if (preset.type === "daily") return `每天 ${time}`;
-  if (preset.type === "weekdays") return `周一至周五 ${time}`;
-  if (preset.type === "weekly") return `每周 ${(preset.days || [preset.dow ?? 1]).map(d => ["日", "一", "二", "三", "四", "五", "六"][d]).join("、")} ${time}`;
-  if (preset.type === "monthly") return `每月 ${preset.day ?? ""} 日 ${time}`;
+  if (preset.type === "hours" || preset.type === "hourly") return __ui("每 {{v0}} 小时", { v0: (preset.every || 1) });
+  if (preset.type === "daily") return __ui("每天 {{v0}}", { v0: (time) });
+  if (preset.type === "weekdays") return __ui("周一至周五 {{v0}}", { v0: (time) });
+  if (preset.type === "weekly") return __ui("每周 {{v0}} {{v1}}", { v0: ((preset.days || [preset.dow ?? 1]).map(d => ["日", "一", "二", "三", "四", "五", "六"][d]).join("、")), v1: (time) });
+  if (preset.type === "monthly") return __ui("每月 {{v0}} 日 {{v1}}", { v0: (preset.day ?? ""), v1: (time) });
   return schedule?.cron || "";
 }
 
@@ -202,14 +203,14 @@ export function taskIsLive(state: string | undefined): boolean {
 }
 
 const STATE_LABELS: Record<string, string> = {
-  draft: "草稿", clarifying: "正在整理需求", awaiting_input: "需要你补充", planning: "正在生成计划",
-  plan_review: "计划待确认", schedule_setup: "已确认计划，待设置执行时间", ready: "已就绪", verifying: "正在验收",
-  queued: "排队中", running: "正在执行", paused: "本次已暂停", active: "自动执行已开启",
-  done: "本次已完成", failed: "执行遇到问题", cancelled: "本次已停止", archived: "已归档", interrupted: "运行已中断",
-  waiting_input: "等待补充信息", skipped: "已跳过", pending: "待执行", in_progress: "正在执行", review: "已完成",
-  blocked: "需要补充信息",
+  draft: __ui("草稿"), clarifying: __ui("正在整理需求"), awaiting_input: __ui("需要你补充"), planning: __ui("正在生成计划"),
+  plan_review: __ui("计划待确认"), schedule_setup: __ui("已确认计划，待设置执行时间"), ready: __ui("已就绪"), verifying: __ui("正在验收"),
+  queued: __ui("排队中"), running: __ui("正在执行"), paused: __ui("本次已暂停"), active: __ui("自动执行已开启"),
+  done: __ui("本次已完成"), failed: __ui("执行遇到问题"), cancelled: __ui("本次已停止"), archived: __ui("已归档"), interrupted: __ui("运行已中断"),
+  waiting_input: __ui("等待补充信息"), skipped: __ui("已跳过"), pending: __ui("待执行"), in_progress: __ui("正在执行"), review: __ui("已完成"),
+  blocked: __ui("需要补充信息"),
 };
-export function taskStateLabel(state: string | undefined): string { return STATE_LABELS[state || ""] || "等待更新"; }
+export function taskStateLabel(state: string | undefined): string { return STATE_LABELS[state || ""] || __ui("等待更新"); }
 export function preparationState(task: TaskRecord): string { return task.preparation_state || task.draft_state || String(task.state); }
 export function taskDisplayState(task: TaskRecord): string {
   const preparation = preparationState(task);
@@ -219,8 +220,8 @@ export function taskDisplayState(task: TaskRecord): string {
 
 export function taskStatusLabel(task: TaskRecord): string {
   const state = taskDisplayState(task);
-  if (task.schedule?.enabled && ["ready", "active", "pending"].includes(state)) return "等待定时执行";
-  if (task.schedule?.enabled && ["done", "review", "skipped"].includes(state)) return "等待下轮执行";
+  if (task.schedule?.enabled && ["ready", "active", "pending"].includes(state)) return __ui("等待定时执行");
+  if (task.schedule?.enabled && ["done", "review", "skipped"].includes(state)) return __ui("等待下轮执行");
   return taskStateLabel(state);
 }
 
@@ -229,11 +230,11 @@ export function taskScheduleLabel(task: TaskRecord): string | null {
   if (!schedule || schedule.mode === "immediate" || schedule.mode !== "scheduled" && !schedule.type && !schedule.preset) return null;
   const frequency = describeSchedule(schedule);
   if (schedule.block_reason) {
-    const reason = { consecutive_failures: "连续失败 3 次", max_runs: "已达执行次数上限", end_at: "已到结束时间" }[schedule.block_reason];
-    return `${frequency} · 定时已暂停${reason ? ` · ${reason}` : ""}`;
+    const reason = { consecutive_failures: __ui("连续失败 3 次"), max_runs: __ui("已达执行次数上限"), end_at: __ui("已到结束时间") }[schedule.block_reason];
+    return __ui("{{v0}} · 定时已暂停{{v1}}", { v0: (frequency), v1: (reason ? ` · ${reason}` : "") });
   }
-  if (!schedule.enabled) return `${frequency} · ${schedule.last_fired_at && !schedule.next_run_at ? "定时已结束" : "定时已暂停"}`;
-  return `${frequency} · 下次执行：${schedule.next_run_at ? formatTaskTime(schedule.next_run_at, schedule.tz) : "待更新"}`;
+  if (!schedule.enabled) return `${frequency} · ${schedule.last_fired_at && !schedule.next_run_at ? __ui("定时已结束") : __ui("定时已暂停")}`;
+  return __ui("{{v0}} · 下次执行：{{v1}}", { v0: (frequency), v1: (schedule.next_run_at ? formatTaskTime(schedule.next_run_at, schedule.tz) : __ui("待更新")) });
 }
 
 /** Used for activity styling and controls; waiting for a timer is idle. */
@@ -263,6 +264,6 @@ export function formatTaskTime(value: string | null | undefined, tz = "Asia/Shan
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  try { return new Intl.DateTimeFormat("zh-CN", { timeZone: tz, month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }).format(date); }
-  catch { return date.toLocaleString("zh-CN"); }
+  try { return new Intl.DateTimeFormat(locale, { timeZone: tz, month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" }).format(date); }
+  catch { return date.toLocaleString(locale); }
 }

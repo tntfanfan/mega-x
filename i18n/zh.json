@@ -3,7 +3,7 @@
   "lang.label": "语言",
   "lang.en": "English",
   "lang.zh": "中文",
-  "lang.ar": "العربية（即将上线）",
+  "lang.ar": "العربية",
   "lang.ar-disabled-tooltip": "阿拉伯语翻译进行中，即将上线。",
   "nav.novels": "小说",
   "nav.shorts": "短剧",
@@ -313,5 +313,14 @@
   "fusion.h1": "建设 <em>中</em>",
   "fusion.body": "我们正在打造这个页面。终极清洁能源 —— 为全球日益增长的算力与工业需求供能 —— 即将上线。",
   "fusion.back": "← 返回首页",
-  "product.apps-suffix": "应用"
+  "product.apps-suffix": "应用",
+  "nav.main-label": "主导航",
+  "nav.toggle": "展开或收起菜单",
+  "nav.mobile-label": "移动端导航",
+  "nav.scroll-top": "回到顶部",
+  "nav.brand-home": "Mega X 首页",
+  "alt.design-studio": "设计工作室",
+  "alt.game-studio": "游戏制作工作室",
+  "alt.live-events": "现场活动",
+  "seo.games.title": "游戏商店 · FannX Games"
 }

@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime.ts";
 /**
  * 产出物按「环节」分栏：设定 → 剧本 → 资产 → 分镜 → 视频 → 成片，外加审查。
  * 环节只是看的角度，不是流程：哪一栏都能随时点开、随时让主创改。
@@ -26,18 +27,18 @@ export function stageOf(kind: string): StageId {
 }
 
 export const KIND_LABEL: Record<string, string> = {
-  "game-design": "游戏设计", bible: "Bible", outline: "总纲", arc: "分段大纲", novel: "正文", script: "剧本", profile: "设定", abilities: "能力",
-  concept: "概念图", storyboard: "分镜", "shot-list": "镜头名单", clip: "视频", cut: "成片", reference: "参考", review: "审查",
+  "game-design": __ui("游戏设计"), bible: "Bible", outline: __ui("总纲"), arc: __ui("分段大纲"), novel: __ui("正文"), script: __ui("剧本"), profile: __ui("设定"), abilities: __ui("能力"),
+  concept: __ui("概念图"), storyboard: __ui("分镜"), "shot-list": __ui("镜头名单"), clip: __ui("视频"), cut: __ui("成片"), reference: __ui("参考"), review: __ui("审查"),
 };
-const ASSET: Record<string, string> = { character: "人物", location: "地点", prop: "道具" };
+const ASSET: Record<string, string> = { character: __ui("人物"), location: __ui("地点"), prop: __ui("道具") };
 
 /** 一栏里的小标题：第 N 集 / 人物 / 分段大纲…；同一小标题下的卡片排在一起。 */
 export function sectionOf(item: StatusItem): string {
   const scope = item.scope || {};
-  if (typeof scope.episode === "number") return `第 ${scope.episode} 集`;
+  if (typeof scope.episode === "number") return __ui("第 {{v0}} 集", { v0: (scope.episode) });
   if (typeof scope.asset_kind === "string") return `${ASSET[scope.asset_kind] || scope.asset_kind} · ${scope.slug || ""}`;
-  if (item.kind === "arc") return "分段大纲";
-  if (item.kind === "reference") return "参考";
+  if (item.kind === "arc") return __ui("分段大纲");
+  if (item.kind === "reference") return __ui("参考");
   return "";
 }
 
@@ -45,8 +46,8 @@ export function sectionOf(item: StatusItem): string {
 export function shortLabel(item: StatusItem): string {
   const scope = item.scope || {};
   const name = KIND_LABEL[item.kind] || item.kind;
-  if (typeof scope.shot === "number") return `镜头 ${scope.shot}`;
-  if (typeof scope.slug === "string") return item.kind === "concept" ? `${scope.variant ?? "base"} · ${LAYOUT_LABEL[String(item.metadata?.layout || scope.concept_key || "")] || scope.concept_key || "原有设定图"}` : `${scope.slug} · ${name}`;
+  if (typeof scope.shot === "number") return __ui("镜头 {{v0}}", { v0: (scope.shot) });
+  if (typeof scope.slug === "string") return item.kind === "concept" ? `${scope.variant ?? "base"} · ${LAYOUT_LABEL[String(item.metadata?.layout || scope.concept_key || "")] || scope.concept_key || __ui("原有设定图")}` : `${scope.slug} · ${name}`;
   if (typeof scope.episode === "number") return name;
   return item.label;
 }
@@ -93,9 +94,9 @@ export function shortVersion(ref: string): string {
 }
 
 const AUTHORS: Record<string, string> = {
-  user: "你", main: "主创", lead: "主创",
-  "concept-batch": "概念图批量", "storyboard-batch": "分镜批量", "video-batch": "视频批量",
-  "story-reviewer": "审稿", "continuity-reviewer": "一致性审查", "reference-researcher": "参考搜集",
+  user: __ui("你"), main: __ui("主创"), lead: __ui("主创"),
+  "concept-batch": __ui("概念图批量"), "storyboard-batch": __ui("分镜批量"), "video-batch": __ui("视频批量"),
+  "story-reviewer": __ui("审稿"), "continuity-reviewer": __ui("一致性审查"), "reference-researcher": __ui("参考搜集"),
 };
 
 export function authorLabel(by?: string): string {
@@ -109,21 +110,21 @@ export function timeLabel(at?: string | null, now = Date.now()): string {
   const t = new Date(at);
   if (Number.isNaN(t.getTime())) return "";
   const diff = (now - t.getTime()) / 1000;
-  if (diff < 60) return "刚刚";
-  if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
+  if (diff < 60) return __ui("刚刚");
+  if (diff < 3600) return __ui("{{v0}} 分钟前", { v0: (Math.floor(diff / 60)) });
   const pad = (n: number) => String(n).padStart(2, "0");
   const hm = `${pad(t.getHours())}:${pad(t.getMinutes())}`;
   const today = new Date(now);
-  if (t.toDateString() === today.toDateString()) return `今天 ${hm}`;
+  if (t.toDateString() === today.toDateString()) return __ui("今天 {{v0}}", { v0: (hm) });
   if (t.getFullYear() === today.getFullYear()) return `${pad(t.getMonth() + 1)}-${pad(t.getDate())} ${hm}`;
   return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
 }
 
-export const LAYOUT_LABEL: Record<string, string> = { "three-view": "三视图", "four-view": "四视图", "face-closeup": "脸部特写", "half-body": "半身", "full-body": "全身", expressions: "表情组", main: "主视图", panorama: "全景", turnaround: "四向环视", detail: "局部细节", single: "单视图", custom: "自定义" };
+export const LAYOUT_LABEL: Record<string, string> = { "three-view": __ui("三视图"), "four-view": __ui("四视图"), "face-closeup": __ui("脸部特写"), "half-body": __ui("半身"), "full-body": __ui("全身"), expressions: __ui("表情组"), main: __ui("主视图"), panorama: __ui("全景"), turnaround: __ui("四向环视"), detail: __ui("局部细节"), single: __ui("单视图"), custom: __ui("自定义") };
 
 export function projectStages(game = false): Stage[] {
   if (!game) return STAGES;
   return STAGES.filter(s => ["references", "setting", "assets", "review"].includes(s.id)).map(s => s.id === "setting"
-    ? { ...s, label: "世界与任务", empty: "还没有游戏世界、角色或任务设计。", suggest: "沿用已选知识，设计游戏世界、角色和任务，保存为 game-design 草稿。" }
+    ? { ...s, label: __ui("世界与任务"), empty: __ui("还没有游戏世界、角色或任务设计。"), suggest: __ui("沿用已选知识，设计游戏世界、角色和任务，保存为 game-design 草稿。") }
     : s);
 }

@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 /**
  * 游戏部的「聊天」：直接内嵌部署好的游戏前端（metal-max），玩家在游戏里自己注册 / 登录。
  *
@@ -103,8 +104,8 @@ export function GameChatPanel() {
   if (!GAME_URL) {
     return (
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <WorkspaceAvailabilityGate ready={false} waiting={false} title="游戏服未配置"
-          detail="console 没有拿到 VITE_GAME_URL，请在部署配置里设置游戏前端地址后重建 console 容器。">
+        <WorkspaceAvailabilityGate ready={false} waiting={false} title={__ui("游戏服未配置")}
+          detail={__ui("console 没有拿到 VITE_GAME_URL，请在部署配置里设置游戏前端地址后重建 console 容器。")}>
           <div className="flex-1" />
         </WorkspaceAvailabilityGate>
       </div>
@@ -115,7 +116,7 @@ export function GameChatPanel() {
     return (
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <WorkspaceAvailabilityGate ready={false}
-          title={probe === "checking" ? "正在连接游戏服" : "游戏服尚未启动 / 正在重启"}
+          title={probe === "checking" ? __ui("正在连接游戏服") : __ui("游戏服尚未启动 / 正在重启")}
           detail={probe === "checking" ? "正在检查游戏服。" : `${GAME_URL} 还连不上，几秒后自动重试。`}
           attempt={attempt + 1} onRetry={probe === "down" ? () => setAttempt(n => n + 1) : undefined}>
           <div className="flex-1" />
@@ -130,14 +131,14 @@ export function GameChatPanel() {
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex shrink-0 items-center justify-end gap-1 border-b border-border-solid bg-surface/60 px-2 py-1 text-xs">
         <button type="button" onClick={fullscreen}
-          className="rounded-md px-2 py-0.5 text-body hover:bg-surface-2 hover:text-heading">全屏</button>
+          className="rounded-md px-2 py-0.5 text-body hover:bg-surface-2 hover:text-heading">{__ui("全屏")}</button>
         <button type="button" onClick={() => setReloadKey(n => n + 1)}
-          className="rounded-md px-2 py-0.5 text-body hover:bg-surface-2 hover:text-heading">重新加载</button>
+          className="rounded-md px-2 py-0.5 text-body hover:bg-surface-2 hover:text-heading">{__ui("重新加载")}</button>
         <a href={`${GAME_URL}/`} target="_blank" rel="noopener"
-          className="rounded-md px-2 py-0.5 text-body hover:bg-surface-2 hover:text-heading">新窗口打开</a>
+          className="rounded-md px-2 py-0.5 text-body hover:bg-surface-2 hover:text-heading">{__ui("新窗口打开")}</a>
       </div>
       <div ref={box} className="relative min-h-0 flex-1 overflow-hidden bg-black">
-        <iframe ref={frame} key={reloadKey} src={`${GAME_URL}/?embed=megax`} title="游戏" onLoad={sendLogin}
+        <iframe ref={frame} key={reloadKey} src={`${GAME_URL}/?embed=megax`} title={__ui("游戏")} onLoad={sendLogin}
           allow="fullscreen; autoplay" allowFullScreen width={GAME_W} height={GAME_H}
           className="absolute left-1/2 top-1/2 max-w-none border-0"
           style={{ transform: `translate(-50%, -50%) scale(${k})`, visibility: k > 0 ? "visible" : "hidden" }} />

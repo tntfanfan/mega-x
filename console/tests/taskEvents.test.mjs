@@ -1,3 +1,4 @@
+import { ui, locale } from "../../i18n/runtime.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -8,7 +9,7 @@ const compiled = ts.transpileModule(
   readFileSync(new URL("../src/lib/tasks.ts", import.meta.url), "utf8"),
   { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } },
 ).outputText;
-const context = vm.createContext({ exports: {}, Intl, Date });
+const context = vm.createContext({ exports: {}, Intl, Date, require: name => { assert.match(name, /i18n\/runtime\.ts$/); return { ui, locale }; } });
 vm.runInContext(compiled, context);
 const { mergeTaskEvents } = context.exports;
 const event = (seq, text, extra = {}) => ({ seq, ts: `2026-10-01T10:00:${String(seq).padStart(2, "0")}Z`, type: "progress", text, ...extra });

@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../../i18n/runtime";
 import { ReferenceLibrary } from "./ReferenceLibrary";
 import { KnowledgePanel } from "./KnowledgePanel";
 import { ConceptSettings } from "./ConceptSettings";
@@ -123,18 +124,16 @@ export function Workspace(props: Props) {
     ? { ...open, latest: activeVersion.ref, canonical: activeVersion.status === "canonical" ? activeVersion.ref : null, stale: [], metadata: activeVersion.metadata }
     : open;
   return (
-    <section ref={box} aria-label="产出物" className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-surface/30">
+    <section ref={box} aria-label={__ui("产出物")} className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-surface/30">
       <div className="flex shrink-0 items-center gap-2 border-b border-border-solid pe-2">
         {view === "files" ? (
           <Crumbs root={status?.project_id || ""} path={filePath} onRoot={() => props.onFilePath("")}
             onDir={dir => setReveal(r => ({ path: dir, tick: (r?.tick || 0) + 1 }))} />
         ) : (
-          <nav aria-label="环节" className="flex min-w-0 flex-1 items-stretch gap-0.5 overflow-x-auto px-2 [scrollbar-width:none]">
+          <nav aria-label={__ui("环节")} className="flex min-w-0 flex-1 items-stretch gap-0.5 overflow-x-auto px-2 [scrollbar-width:none]">
             <button type="button" onClick={() => onStage("overview")} aria-current={stage === "overview" ? "page" : undefined}
-              title="总览：进度、定稿、偏好、最近的决定"
-              className={`relative flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-sm transition-colors ${stage === "overview" ? "text-heading" : "text-body hover:text-heading"}`}>
-              总览
-              {stage === "overview" && <span aria-hidden className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" />}
+              title={__ui("总览：进度、定稿、偏好、最近的决定")}
+              className={`relative flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-sm transition-colors ${stage === "overview" ? "text-heading" : "text-body hover:text-heading"}`}>{__ui("总览")}{stage === "overview" && <span aria-hidden className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" />}
             </button>
             <span aria-hidden className="my-2.5 w-px shrink-0 bg-border-solid" />
             {stages.map(s => {
@@ -144,7 +143,7 @@ export function Workspace(props: Props) {
                 <button key={s.id} type="button" onClick={() => onStage(s.id)} aria-current={on ? "page" : undefined}
                   className={`relative flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-sm transition-colors ${on ? "text-heading" : c.total ? "text-body hover:text-heading" : "text-dim hover:text-muted"}`}>
                   {s.label}
-                  {c.total > 0 && <span className={`tabular-nums text-[11px] ${on ? "text-muted" : "text-dim"}`} title={s.id === "references" ? `${c.total} 项素材` : `${c.live} 项定稿 / 共 ${c.total} 项`}>{s.id === "references" ? c.total : `${c.live}/${c.total}`}</span>}
+                  {c.total > 0 && <span className={`tabular-nums text-[11px] ${on ? "text-muted" : "text-dim"}`} title={s.id === "references" ? __ui("{{v0}} 项素材", { v0: (c.total) }) : __ui("{{v0}} 项定稿 / 共 {{v1}} 项", { v0: (c.live), v1: (c.total) })}>{s.id === "references" ? c.total : `${c.live}/${c.total}`}</span>}
                   {c.stale && <StatusDot tone="stale" className="absolute end-1 top-2" />}
                   {!c.stale && c.newer && <StatusDot tone="newer" className="absolute end-1 top-2" />}
                   {on && <span aria-hidden className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" />}
@@ -157,10 +156,10 @@ export function Workspace(props: Props) {
       </div>
 
       {status && view === "structured" && <div className="flex flex-wrap justify-end gap-2 border-b border-border-solid px-3 py-2">
-        <button type="button" onClick={() => setPanel("knowledge")} className="rounded-lg border border-primary/50 px-3 py-1.5 text-xs text-primary">知识与记忆</button>
-        {stage === "boards" && <button type="button" onClick={() => setPanel("storyboard")} className="rounded-lg border border-border-solid px-3 py-1.5 text-xs text-primary">{open?.kind === "storyboard" ? "调整分镜形式" : "规划分镜"}</button>}
-        {open && ["profile", "concept"].includes(open.kind) && <button type="button" onClick={() => setPanel("concept")} className="rounded-lg border border-primary/50 px-3 py-1.5 text-xs text-primary">生成概念图</button>}
-        {(stage === "boards" || stage === "clips") && status.items.some(i => i.kind === "storyboard") && <button type="button" onClick={() => setPanel("video")} className="rounded-lg bg-primary px-3 py-1.5 text-xs text-bg">{open?.kind === "storyboard" ? "选择参考并生成视频" : "批量生成视频"}</button>}
+        <button type="button" onClick={() => setPanel("knowledge")} className="rounded-lg border border-primary/50 px-3 py-1.5 text-xs text-primary">{__ui("知识与记忆")}</button>
+        {stage === "boards" && <button type="button" onClick={() => setPanel("storyboard")} className="rounded-lg border border-border-solid px-3 py-1.5 text-xs text-primary">{open?.kind === "storyboard" ? __ui("调整分镜形式") : __ui("规划分镜")}</button>}
+        {open && ["profile", "concept"].includes(open.kind) && <button type="button" onClick={() => setPanel("concept")} className="rounded-lg border border-primary/50 px-3 py-1.5 text-xs text-primary">{__ui("生成概念图")}</button>}
+        {(stage === "boards" || stage === "clips") && status.items.some(i => i.kind === "storyboard") && <button type="button" onClick={() => setPanel("video")} className="rounded-lg bg-primary px-3 py-1.5 text-xs text-bg">{open?.kind === "storyboard" ? __ui("选择参考并生成视频") : __ui("批量生成视频")}</button>}
       </div>}
       {status && panel === "concept" && open && <ConceptSettings api={props.api} status={status} item={versionItem!} onSend={props.onSend} onClose={() => setPanel(null)} />}
       {status && panel === "storyboard" && <StoryboardSettings status={status} item={versionItem?.kind === "storyboard" ? versionItem : undefined} onSend={props.onSend} onClose={() => setPanel(null)} />}
@@ -169,7 +168,7 @@ export function Workspace(props: Props) {
       {view === "structured" && stage === "references" ? (
         <ReferenceLibrary api={props.api} status={status} onSelect={onSelect} onRef={props.onRef} onChanged={props.onChanged} onCreateProject={props.onCreateProject} busy={props.busy}>
           {open && status && <>
-            <button type="button" onClick={() => onSelect("")} className="inline-flex shrink-0 items-center gap-1 self-start px-4 py-2 text-xs text-primary"><ArrowLeft size={13} aria-hidden />全部参考素材</button>
+            <button type="button" onClick={() => onSelect("")} className="inline-flex shrink-0 items-center gap-1 self-start px-4 py-2 text-xs text-primary"><ArrowLeft size={13} aria-hidden />{__ui("全部参考素材")}</button>
             <ArtifactView api={props.api} projectId={status.project_id} logical={open.logical} focusRef={props.focusRef}
               refreshKey={props.refreshKey} status={status} busy={props.busy} connected={props.connected}
               onSend={props.onSend} onRef={props.onRef} onQuote={props.onQuote} onOpen={props.onOpen}
@@ -177,7 +176,7 @@ export function Workspace(props: Props) {
           </>}
         </ReferenceLibrary>
       ) : !status ? (
-        <Empty text="还没选项目。" hint="可以先在参考素材里创建项目、上传素材，也可以在左边描述你想做的项目。" action={{ label: "去参考素材上传", run: () => { props.onView("structured"); onStage("references"); } }} />
+        <Empty text={__ui("还没选项目。")} hint={__ui("可以先在参考素材里创建项目、上传素材，也可以在左边描述你想做的项目。")} action={{ label: __ui("去参考素材上传"), run: () => { props.onView("structured"); onStage("references"); } }} />
       ) : view === "files" ? (
         <FilesView api={props.api} status={status} refreshKey={props.refreshKey} path={filePath} onPath={props.onFilePath}
           reveal={reveal} wide={wide} onRef={props.onRef} onStructured={props.onStructured} />
@@ -186,15 +185,15 @@ export function Workspace(props: Props) {
           onOpen={props.onOpen} onOpenFile={props.onOpenFile} onSuggest={onSuggest} onAsk={ask} onRef={props.onRef}
           onChanged={props.onChanged} onNotice={onNotice} onUpdateDownstream={updateDownstream} />
       ) : !items.length ? (
-        <Empty text={current.empty} hint="环节不分先后，想先做哪样都行。"
+        <Empty text={current.empty} hint={__ui("环节不分先后，想先做哪样都行。")}
           action={{ label: current.suggest, run: () => onSuggest(current.suggest) }} />
       ) : open ? (
         <div className="flex min-h-0 flex-1">
           {wide && (
-            <aside aria-label={`${current.label}清单`} className="flex w-56 shrink-0 flex-col border-e border-border-solid">
+            <aside aria-label={__ui("{{v0}}清单", { v0: (current.label) })} className="flex w-56 shrink-0 flex-col border-e border-border-solid">
               <button type="button" onClick={() => onSelect("")}
                 className="flex shrink-0 items-center gap-1 border-b border-border-solid px-3 py-2 text-xs text-muted transition-colors hover:text-primary">
-                <ArrowLeft size={13} aria-hidden />全部{current.label}
+                <ArrowLeft size={13} aria-hidden />{__ui("全部")}{current.label}
               </button>
               <ul className="min-h-0 flex-1 overflow-y-auto py-1">
                 {sections(items).map(sec => (
@@ -209,11 +208,11 @@ export function Workspace(props: Props) {
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {!wide && (
               <div className="flex shrink-0 items-center gap-1 border-b border-border-solid px-2 py-1 text-xs text-muted">
-                <button type="button" onClick={() => onSelect("")} className="inline-flex items-center gap-1 rounded px-1.5 py-1 hover:text-primary"><ArrowLeft size={13} aria-hidden />全部{current.label}</button>
+                <button type="button" onClick={() => onSelect("")} className="inline-flex items-center gap-1 rounded px-1.5 py-1 hover:text-primary"><ArrowLeft size={13} aria-hidden />{__ui("全部")}{current.label}</button>
                 <span className="flex-1" />
                 <span className="tabular-nums text-dim">{at + 1} / {items.length}</span>
-                <button type="button" disabled={at <= 0} onClick={() => onSelect(items[at - 1].logical)} aria-label="上一项" className="rounded p-1 hover:text-primary disabled:opacity-30"><ChevronLeft size={15} aria-hidden /></button>
-                <button type="button" disabled={at >= items.length - 1} onClick={() => onSelect(items[at + 1].logical)} aria-label="下一项" className="rounded p-1 hover:text-primary disabled:opacity-30"><ChevronRight size={15} aria-hidden /></button>
+                <button type="button" disabled={at <= 0} onClick={() => onSelect(items[at - 1].logical)} aria-label={__ui("上一项")} className="rounded p-1 hover:text-primary disabled:opacity-30"><ChevronLeft size={15} aria-hidden /></button>
+                <button type="button" disabled={at >= items.length - 1} onClick={() => onSelect(items[at + 1].logical)} aria-label={__ui("下一项")} className="rounded p-1 hover:text-primary disabled:opacity-30"><ChevronRight size={15} aria-hidden /></button>
               </div>
             )}
             <ArtifactView api={props.api} projectId={status.project_id} logical={open.logical} focusRef={props.focusRef}
@@ -236,7 +235,7 @@ export function Workspace(props: Props) {
               </ul>
             </div>
           ))}
-          <p className="mt-2 text-center text-[11px] text-dim">点开看版本和内容 · 点版本号选最终使用哪一版 · 拖到对话里继续问</p>
+          <p className="mt-2 text-center text-[11px] text-dim">{__ui("点开看版本和内容 · 点版本号选最终使用哪一版 · 拖到对话里继续问")}</p>
         </div>
       )}
       {notice && (
@@ -248,7 +247,7 @@ export function Workspace(props: Props) {
             <button type="button" onClick={() => { notice.action!.run(); setNotice(null); }}
               className="shrink-0 font-medium text-primary hover:underline">{notice.action.label}</button>
           )}
-          <button type="button" onClick={() => setNotice(null)} aria-label="关闭" className="shrink-0 text-muted hover:text-heading"><X size={12} aria-hidden /></button>
+          <button type="button" onClick={() => setNotice(null)} aria-label={__ui("关闭")} className="shrink-0 text-muted hover:text-heading"><X size={12} aria-hidden /></button>
         </div>
       )}
     </section>
@@ -268,7 +267,7 @@ function ViewSwitch({ view, onView, compact }: { view: SeriesView; onView: (view
     requestAnimationFrame(() => group.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus());
   };
   return (
-    <div ref={group} role="radiogroup" aria-label="视图"
+    <div ref={group} role="radiogroup" aria-label={__ui("视图")}
       onKeyDown={e => {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
         e.preventDefault();
@@ -298,9 +297,9 @@ function Crumbs({ root, path, onRoot, onDir }: { root: string; path: string; onR
   useEffect(() => { end.current?.scrollIntoView({ block: "nearest", inline: "end" }); }, [path]);
   const seg = "shrink-0 rounded px-1.5 py-0.5 transition-colors hover:bg-surface-2 hover:text-heading";
   return (
-    <nav aria-label="路径" className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-2 py-2 text-sm text-muted [scrollbar-width:none]">
-      <button type="button" onClick={onRoot} title="项目目录" className={`inline-flex items-center gap-1.5 ${seg} ${parts.length ? "" : "text-heading"}`}>
-        <FolderTree size={14} aria-hidden className="text-primary" />{root || "项目目录"}
+    <nav aria-label={__ui("路径")} className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-2 py-2 text-sm text-muted [scrollbar-width:none]">
+      <button type="button" onClick={onRoot} title={__ui("项目目录")} className={`inline-flex items-center gap-1.5 ${seg} ${parts.length ? "" : "text-heading"}`}>
+        <FolderTree size={14} aria-hidden className="text-primary" />{root || __ui("项目目录")}
       </button>
       {parts.map((part, i) => {
         const last = i === parts.length - 1;
@@ -310,7 +309,7 @@ function Crumbs({ root, path, onRoot, onDir }: { root: string; path: string; onR
             <ChevronRight size={12} aria-hidden className="text-dim rtl:-scale-x-100" />
             {last
               ? <span aria-current="page" className="px-1.5 py-0.5 text-heading">{part}</span>
-              : <button type="button" onClick={() => onDir(dir)} title="在目录里显示" className={seg}>{part}</button>}
+              : <button type="button" onClick={() => onDir(dir)} title={__ui("在目录里显示")} className={seg}>{part}</button>}
           </span>
         );
       })}
@@ -335,7 +334,7 @@ function Empty({ text, hint, action }: { text: string; hint: string; action?: { 
 
 function Pill({ item }: { item: StatusItem }) {
   const state = itemState(item);
-  if (hasNewer(item)) return <StatusPill tone="newer" title={`定稿的是 ${shortVersion(item.canonical!)}，最新是 ${shortVersion(item.latest)}`}>有新稿</StatusPill>;
+  if (hasNewer(item)) return <StatusPill tone="newer" title={__ui("定稿的是 {{v0}}，最新是 {{v1}}", { v0: (shortVersion(item.canonical!)), v1: (shortVersion(item.latest)) })}>{__ui("有新稿")}</StatusPill>;
   return <StatusPill tone={state} />;
 }
 
@@ -352,12 +351,12 @@ function Card({ item, src, chatRef, onClick, onRef, picker }: {
   const newer = hasNewer(item);
   return (
     <li className={`group relative flex flex-col rounded-lg border bg-surface transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg focus-within:z-20 has-[[aria-expanded=true]]:z-30 ${state === "stale" ? "border-spark-flare/40" : "border-border-solid"} ${state === "deprecated" ? "opacity-50" : ""}`}>
-      <button type="button" aria-label={`查看 ${item.label}`} onClick={onClick} draggable onDragStart={e => dragRef(e, chatRef)} title={`${item.label}\n点开查看 · 拖到对话 = 引用`}
-        className="flex w-full flex-col text-left">
+      <button type="button" aria-label={__ui("查看 {{v0}}", { v0: (item.label) })} onClick={onClick} draggable onDragStart={e => dragRef(e, chatRef)} title={__ui("{{v0}}\n点开查看 · 拖到对话 = 引用", { v0: (item.label) })}
+        className="flex w-full flex-col text-start">
         <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-t-[7px] bg-surface-2">
           {item.thumb
             ? <img src={src(item.thumb)} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" />
-            : item.kind === "storyboard" && item.metadata?.representation === "text" ? <div className="w-full p-3"><span className="mb-2 block text-[11px] text-primary">文字分镜 · {String(item.metadata.duration_sec || "")} 秒</span><p className="line-clamp-5 whitespace-pre-line text-xs leading-relaxed text-body">{item.summary?.replace(/^#+\s*/gm, "").replace(/## 资产[\s\S]*/, "")}</p></div>
+            : item.kind === "storyboard" && item.metadata?.representation === "text" ? <div className="w-full p-3"><span className="mb-2 block text-[11px] text-primary">{__ui("文字分镜 · ")}{String(item.metadata.duration_sec || "")}{__ui(" 秒")}</span><p className="line-clamp-5 whitespace-pre-line text-xs leading-relaxed text-body">{item.summary?.replace(/^#+\s*/gm, "").replace(/## 资产[\s\S]*/, "")}</p></div>
             : item.media_kind === "video"
               ? <Video size={28} aria-hidden className="text-dim" />
               : <KindIcon kind={item.kind} size={28} className="text-dim" />}
@@ -369,15 +368,15 @@ function Card({ item, src, chatRef, onClick, onRef, picker }: {
       </button>
       <div className="flex min-h-[2.25rem] items-center gap-2 px-2.5 pb-2 pt-1 text-[11px] tabular-nums text-dim">
         <span className="min-w-0 flex-1 truncate">
-          {!final ? `最新 ${shortVersion(item.latest)}`
-            : newer ? <span className="text-spark-blue">新稿 {shortVersion(item.latest)}</span>
-            : state === "stale" ? <span className="text-spark-flare">上游改了</span>
-            : state === "canonical" ? "最终使用"
-            : `最新 ${shortVersion(item.latest)}`}
+          {!final ? __ui("最新 {{v0}}", { v0: (shortVersion(item.latest)) })
+            : newer ? <span className="text-spark-blue">{__ui("新稿 ")}{shortVersion(item.latest)}</span>
+            : state === "stale" ? <span className="text-spark-flare">{__ui("上游改了")}</span>
+            : state === "canonical" ? __ui("最终使用")
+            : __ui("最新 {{v0}}", { v0: (shortVersion(item.latest)) })}
         </span>
         {picker}
       </div>
-      <button type="button" onClick={() => onRef(chatRef)} title="引用到对话" aria-label={`引用 ${item.label} 到对话`}
+      <button type="button" onClick={() => onRef(chatRef)} title={__ui("引用到对话")} aria-label={__ui("引用 {{v0}} 到对话", { v0: (item.label) })}
         className="absolute end-1.5 top-1.5 rounded-md bg-bg/80 p-1 text-muted opacity-0 backdrop-blur transition-opacity hover:text-primary focus:opacity-100 group-hover:opacity-100">
         <MessageSquarePlus size={14} aria-hidden />
       </button>
@@ -389,9 +388,9 @@ function Row({ item, active, onClick, chatRef }: { item: StatusItem; active: boo
   const state = itemState(item);
   return (
     <li>
-      <button type="button" onClick={onClick} draggable onDragStart={e => dragRef(e, chatRef)} title={`${item.label} · 拖到对话 = 引用`}
+      <button type="button" onClick={onClick} draggable onDragStart={e => dragRef(e, chatRef)} title={__ui("{{v0}} · 拖到对话 = 引用", { v0: (item.label) })}
         aria-current={active ? "true" : undefined}
-        className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm transition-colors ${active ? "bg-primary/10 text-heading" : "text-body hover:bg-surface-2"} ${state === "deprecated" ? "opacity-50" : ""}`}>
+        className={`flex w-full items-center gap-2 px-3 py-1.5 text-start text-sm transition-colors ${active ? "bg-primary/10 text-heading" : "text-body hover:bg-surface-2"} ${state === "deprecated" ? "opacity-50" : ""}`}>
         <StatusDot tone={hasNewer(item) ? "newer" : state} />
         <span className="min-w-0 flex-1 truncate">{shortLabel(item)}</span>
         <span className="text-[10px] tabular-nums text-dim">{shortVersion(itemRef(item))}</span>

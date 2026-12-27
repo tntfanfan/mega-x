@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime.ts";
 import type {
   Market,
   ResearchCapabilities,
@@ -12,7 +13,7 @@ export function normalTicker(value: string, market: Market = "A") {
   const ticker = value.trim().toUpperCase();
   if (market === "US") {
     if (!/^[A-Z]{1,6}(?:[.\-][A-Z]{1,2})?$/.test(ticker))
-      throw new Error("请输入美股代码，例如 AAPL 或 BRK.B。");
+      throw new Error(__ui("请输入美股代码，例如 AAPL 或 BRK.B。"));
     return ticker.replace(".", "-");
   }
   if (/^\d{6}$/.test(ticker)) {
@@ -25,11 +26,11 @@ export function normalTicker(value: string, market: Market = "A") {
           : null;
     if (exchange) return `${ticker}.${exchange}`;
     throw new Error(
-      "无法识别交易所，请检查股票代码，或输入带 .SH、.SZ、.BJ 的完整代码。",
+      __ui("无法识别交易所，请检查股票代码，或输入带 .SH、.SZ、.BJ 的完整代码。"),
     );
   }
   if (!/^\d{6}\.(SH|SZ|BJ)$/.test(ticker))
-    throw new Error("请输入 6 位 A 股代码，例如 600519，也支持 600519.SH。");
+    throw new Error(__ui("请输入 6 位 A 股代码，例如 600519，也支持 600519.SH。"));
   return ticker;
 }
 const keyName = (company: string, action: string, body: unknown) =>
@@ -135,24 +136,24 @@ export function acceptsContext(a: DialogueContext, b: DialogueContext) {
   );
 }
 export const stateLabels = {
-  running: "执行中",
-  queued: "排队中",
-  pending: "准备中",
-  provisioning: "启动中",
-  active: "已就绪",
+  running: __ui("执行中"),
+  queued: __ui("排队中"),
+  pending: __ui("准备中"),
+  provisioning: __ui("启动中"),
+  active: __ui("已就绪"),
   done: "已完成",
   completed: "已完成",
   failed: "失败",
-  error: "启动失败",
+  error: __ui("启动失败"),
   interrupted: "已中断",
   paused: "已暂停",
-  canceled: "已取消",
-  cancelled: "已取消",
-  not_installed: "未安装",
-  ready: "已就绪",
+  canceled: __ui("已取消"),
+  cancelled: __ui("已取消"),
+  not_installed: __ui("未安装"),
+  ready: __ui("已就绪"),
   deleted: "已删除",
-  accepted: "等待生成",
-  partial_failed: "部分失败",
+  accepted: __ui("等待生成"),
+  partial_failed: __ui("部分失败"),
 };
 export function researchExecutionReason(cap: { reason?: string }, executionReason?: string) {
   return cap.reason === "execution_not_ready"

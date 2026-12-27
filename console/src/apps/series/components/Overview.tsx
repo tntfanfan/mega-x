@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../../i18n/runtime";
 /**
  * 总览：一个项目的全貌，打开项目先看到这里。
  * - 现状（PROJECT.md 的 Snapshot）和 bible 里的关键设定；
@@ -112,7 +113,7 @@ export function Overview(props: Props) {
         <h2 className="font-display text-xl text-heading">{status.title || pid}</h2>
         {bible && (
           <button type="button" onClick={() => onShow(bible)} className="text-[11px] text-muted transition-colors hover:text-primary">
-            Bible {shortVersion(itemRef(bible))} →
+            {__ui("世界设定")} {shortVersion(itemRef(bible))} →
           </button>
         )}
       </div>
@@ -120,24 +121,22 @@ export function Overview(props: Props) {
       <div className="mt-3">
         {!notes ? <div className="h-4 w-2/3 animate-pulse rounded bg-surface-2" />
           : isBlank(snapshot) ? (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-dim">
-              还没写现状：一两句话说这个项目现在到哪了。
-              <button type="button" onClick={() => onSuggest("用一两句话把这个项目现在到哪了写进 PROJECT.md 的现状（Snapshot）。")}
-                className="inline-flex items-center gap-1 text-primary/80 hover:text-primary"><Sparkles size={11} aria-hidden />让主创写</button>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-dim">{__ui("还没写现状：一两句话说这个项目现在到哪了。")}<button type="button" onClick={() => onSuggest("用一两句话把这个项目现在到哪了写进 PROJECT.md 的现状（Snapshot）。")}
+                className="inline-flex items-center gap-1 text-primary/80 hover:text-primary"><Sparkles size={11} aria-hidden />{__ui("让主创写")}</button>
             </div>
           ) : <div className="text-[13px] leading-relaxed text-body"><MdBody text={snapshot} /></div>}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-        <span><b className="font-medium tabular-nums text-heading">{done}</b> / {finalable.length} 项已定稿</span>
-        {stale.length > 0 && <span className="text-spark-flare"><b className="font-medium tabular-nums">{stale.length}</b> 项过期</span>}
-        {newer.length > 0 && <span className="text-spark-blue"><b className="font-medium tabular-nums">{newer.length}</b> 项有新稿</span>}
-        {undecided.length > 0 && <span><b className="font-medium tabular-nums text-body">{undecided.length}</b> 项还没定稿</span>}
+        <span><b className="font-medium tabular-nums text-heading">{done}</b> / {finalable.length}{__ui(" 项已定稿")}</span>
+        {stale.length > 0 && <span className="text-spark-flare"><b className="font-medium tabular-nums">{stale.length}</b>{__ui(" 项过期")}</span>}
+        {newer.length > 0 && <span className="text-spark-blue"><b className="font-medium tabular-nums">{newer.length}</b>{__ui(" 项有新稿")}</span>}
+        {undecided.length > 0 && <span><b className="font-medium tabular-nums text-body">{undecided.length}</b>{__ui(" 项还没定稿")}</span>}
       </div>
     </header>
   );
 
   const stages = (
-    <Block title="进度" icon={<ListChecks size={14} />}>
+    <Block title={__ui("进度")} icon={<ListChecks size={14} />}>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2">
         {availableStages.map(s => <StageTile game={props.game} key={s.id} stage={s.id} items={stageItems(status, s.id)} onClick={() => props.onStage(s.id)} />)}
       </div>
@@ -146,23 +145,23 @@ export function Overview(props: Props) {
 
   const todo = stale.length + newer.length + undecided.length;
   const attention = (
-    <Block title="待你处理" icon={<Flag size={14} />} count={todo || undefined}>
+    <Block title={__ui("待你处理")} icon={<Flag size={14} />} count={todo || undefined}>
       {!todo ? (
         <p className="flex items-center gap-2 rounded-lg border border-dashed border-border-solid px-3 py-3 text-xs text-muted">
           <CheckCircle2 size={14} aria-hidden className="text-spark-mint" />
-          {finalable.length ? "每一项都选好了最终使用的版本，没有过期的。" : "还没有产出物。在左边跟主创说想先做什么。"}
+          {finalable.length ? __ui("每一项都选好了最终使用的版本，没有过期的。") : __ui("还没有产出物。在左边跟主创说想先做什么。")}
         </p>
       ) : (
         <ul className="divide-y divide-border-solid/60 overflow-visible rounded-lg border border-border-solid bg-surface/60">
           {stale.map(item => (
             <Todo key={item.logical} item={item} tone="stale" onShow={() => onShow(item)} chatRef={chatRef(item)} picker={picker(item)}
               text={`上游改了，${shortVersion(itemRef(item))} 需要按新的上游更新`}
-              action={{ label: "让主创更新", run: () => props.onAsk(`「${item.label}」的上游改了，按新的上游把它更新一版。`, chatRef(item)) }} />
+              action={{ label: __ui("让主创更新"), run: () => props.onAsk(`「${item.label}」的上游改了，按新的上游把它更新一版。`, chatRef(item)) }} />
           ))}
           {newer.map(item => (
             <Todo key={item.logical} item={item} tone="newer" onShow={() => onShow(item)} chatRef={chatRef(item)} picker={picker(item)}
               text={`有新稿 ${shortVersion(item.latest)}，现在用的是 ${shortVersion(item.canonical!)}`}
-              action={{ label: "对比一下", run: () => props.onOpen(item.latest) }} />
+              action={{ label: __ui("对比一下"), run: () => props.onOpen(item.latest) }} />
           ))}
           <Collapsible items={undecided} limit={stale.length + newer.length ? 3 : 6} more={n => `还有 ${n} 项没定稿`}>
             {item => (
@@ -176,8 +175,8 @@ export function Overview(props: Props) {
   );
 
   const finals = (
-    <Block title="定稿一览" icon={<CheckCircle2 size={14} />} hint="每一项最终使用哪一版，点版本号就能换">
-      {!finalable.length ? <p className="text-xs text-dim">还没有产出物。</p> : (
+    <Block title={__ui("定稿一览")} icon={<CheckCircle2 size={14} />} hint={__ui("每一项最终使用哪一版，点版本号就能换")}>
+      {!finalable.length ? <p className="text-xs text-dim">{__ui("还没有产出物。")}</p> : (
         <div className="space-y-3">
           {availableStages.map(s => {
             const list = stageItems(status, s.id).filter(i => canFinal(i) && itemState(i) !== "deprecated");
@@ -186,7 +185,7 @@ export function Overview(props: Props) {
             return (
               <section key={s.id}>
                 <button type="button" onClick={() => props.onStage(s.id)}
-                  className="group/h mb-1 flex w-full items-center gap-2 text-left text-xs text-muted transition-colors hover:text-heading">
+                  className="group/h mb-1 flex w-full items-center gap-2 text-start text-xs text-muted transition-colors hover:text-heading">
                   <span className="font-medium">{s.label}</span>
                   <span className="tabular-nums text-dim">{live}/{list.length}</span>
                   <ArrowRight size={11} aria-hidden className="opacity-0 transition-opacity group-hover/h:opacity-100" />
@@ -205,25 +204,25 @@ export function Overview(props: Props) {
   );
 
   const openFile = (id: NoteId) => (
-    <button type="button" onClick={() => props.onOpenFile(NOTE_FILES[id])} title={`打开 ${NOTE_FILES[id]}`}
+    <button type="button" onClick={() => props.onOpenFile(NOTE_FILES[id])} title={__ui("打开 {{v0}}", { v0: (NOTE_FILES[id]) })}
       className="inline-flex items-center gap-1 text-[11px] text-dim transition-colors hover:text-primary">
       <FileText size={11} aria-hidden />{NOTE_FILES[id].split("/").pop()}
     </button>
   );
 
   const preferences = (
-    <Block title="你的偏好" icon={<Settings2 size={14} />} hint="主创每次干活前都会读" action={openFile("preferences")}>
+    <Block title={__ui("你的偏好")} icon={<Settings2 size={14} />} hint={__ui("主创每次干活前都会读")} action={openFile("preferences")}>
       {notes ? <PreferenceCards text={notes.preferences} onAsk={onSuggest} columns={two ? 1 : 2} /> : <Skeleton />}
     </Block>
   );
 
   const conventions = (
-    <Block title="项目约定" icon={<BookMarked size={14} />} action={openFile("project")}>
+    <Block title={__ui("项目约定")} icon={<BookMarked size={14} />} action={openFile("project")}>
       {!notes ? <Skeleton /> : (
         <div className="space-y-3">
-          <NoteList title="默认约定" items={defaults} status={status} onOpen={props.onOpen}
-            empty="还没有。比如项目风格、叙事边界和交付要求。" ask={() => onSuggest("记一个这个项目的默认约定：")} />
-          {doing.length > 0 && <NoteList title="手头在做" items={doing} status={status} onOpen={props.onOpen} />}
+          <NoteList title={__ui("默认约定")} items={defaults} status={status} onOpen={props.onOpen}
+            empty={__ui("还没有。比如项目风格、叙事边界和交付要求。")} ask={() => onSuggest("记一个这个项目的默认约定：")} />
+          {doing.length > 0 && <NoteList title={__ui("手头在做")} items={doing} status={status} onOpen={props.onOpen} />}
           {others.map(s => (
             <div key={s.heading}>
               <h4 className="mb-1 text-xs font-medium text-muted">{s.heading}</h4>
@@ -232,7 +231,7 @@ export function Overview(props: Props) {
           ))}
           {topics.length > 0 && (
             <div>
-              <h4 className="mb-1 text-xs font-medium text-muted">专题文件</h4>
+              <h4 className="mb-1 text-xs font-medium text-muted">{__ui("专题文件")}</h4>
               <ul className="space-y-1">
                 {topics.map(t => {
                   const [path, ...rest] = t.split(/\s+[—–-]{1,2}\s+/);
@@ -241,7 +240,7 @@ export function Overview(props: Props) {
                     <li key={t} className="flex min-w-0 items-baseline gap-2 text-xs">
                       <button type="button" onClick={() => props.onOpenFile(file)}
                         className="shrink-0 font-mono text-[11px] text-heading transition-colors hover:text-primary">{file}</button>
-                      {rest.length > 0 && <span className="min-w-0 truncate text-dim">{rest.join(" — ")}</span>}
+                      {rest.length > 0 && <span className="min-w-0 truncate text-dim">{props.game && file === "story/threads.md" ? __ui("任务与剧情线索，设计任务前查阅") : rest.join(" — ")}</span>}
                     </li>
                   );
                 })}
@@ -254,13 +253,13 @@ export function Overview(props: Props) {
   );
 
   const threads = notes && (notes.threads.trim() || items.some(i => i.kind === "script")) ? (
-    <Block title="伏笔台账" icon={<PenLine size={14} />} action={openFile("threads")}>
+    <Block title={props.game ? __ui("任务与剧情线索") : __ui("伏笔台账")} icon={<PenLine size={14} />} action={openFile("threads")}>
       <ThreadsTable text={notes.threads} status={status} onOpen={props.onOpen} />
     </Block>
   ) : null;
 
   const decisions = (
-    <Block title="最近的决定" icon={<History size={14} />} action={openFile("log")}>
+    <Block title={__ui("最近的决定")} icon={<History size={14} />} action={openFile("log")}>
       {notes ? <LogTimeline entries={log} status={status} onOpen={props.onOpen} limit={8} /> : <Skeleton />}
     </Block>
   );
@@ -320,7 +319,7 @@ function Collapsible<T>({ items, limit, more, children }: { items: T[]; limit: n
         <li>
           <button type="button" onClick={() => setAll(a => !a)} aria-expanded={all}
             className="flex w-full items-center justify-center gap-1 px-3 py-1.5 text-[11px] text-muted transition-colors hover:text-primary">
-            {all ? "收起" : more(items.length - limit)}
+            {all ? __ui("收起") : more(items.length - limit)}
             <ChevronDown size={11} aria-hidden className={`transition-transform ${all ? "rotate-180" : ""}`} />
           </button>
         </li>
@@ -367,19 +366,19 @@ function StageTile({ game, stage, items, onClick }: { game?: boolean; stage: Sta
   const pct = finals.length ? live / finals.length : 0;
   const plain = items.length > 0 && !finals.length; // reviews: nothing to finalise, just a count
   return (
-    <button type="button" onClick={onClick} title={items.length ? `${s.label}：${live} 项定稿 / 共 ${finals.length} 项` : s.empty}
-      className={`group flex flex-col gap-1.5 rounded-lg border p-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md ${items.length ? "border-border-solid bg-surface" : "border-dashed border-border-solid/70 bg-transparent"}`}>
+    <button type="button" onClick={onClick} title={items.length ? __ui("{{v0}}：{{v1}} 项定稿 / 共 {{v2}} 项", { v0: (s.label), v1: (live), v2: (finals.length) }) : s.empty}
+      className={`group flex flex-col gap-1.5 rounded-lg border p-2.5 text-start transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md ${items.length ? "border-border-solid bg-surface" : "border-dashed border-border-solid/70 bg-transparent"}`}>
       <span className="flex items-center gap-1.5">
         <span className={`text-sm ${items.length ? "text-heading" : "text-dim"}`}>{s.label}</span>
-        {stale > 0 && <span title={`${stale} 项过期`} className="h-1.5 w-1.5 rounded-full bg-spark-flare" />}
-        {!stale && newer > 0 && <span title={`${newer} 项有新稿`} className="h-1.5 w-1.5 rounded-full bg-spark-blue" />}
+        {stale > 0 && <span title={__ui("{{v0}} 项过期", { v0: (stale) })} className="h-1.5 w-1.5 rounded-full bg-spark-flare" />}
+        {!stale && newer > 0 && <span title={__ui("{{v0}} 项有新稿", { v0: (newer) })} className="h-1.5 w-1.5 rounded-full bg-spark-blue" />}
         <ArrowRight size={11} aria-hidden className="ms-auto text-dim opacity-0 transition-opacity group-hover:opacity-100" />
       </span>
-      {!items.length ? <span className="text-[11px] text-dim">还没有</span>
-        : plain ? <span className="text-[11px] tabular-nums text-muted">{items.length} 条</span>
+      {!items.length ? <span className="text-[11px] text-dim">{__ui("还没有")}</span>
+        : plain ? <span className="text-[11px] tabular-nums text-muted">{__ui("{{v0}} 条", { v0: (items.length) })}</span>
         : (
           <>
-            <span className="text-[11px] tabular-nums text-muted"><b className="font-medium text-body">{live}</b>/{finals.length} 定稿</span>
+            <span className="text-[11px] tabular-nums text-muted"><b className="font-medium text-body">{live}</b>/{finals.length}{__ui(" 定稿")}</span>
             <span aria-hidden className="h-1 overflow-hidden rounded-full bg-surface-2">
               <span className={`block h-full rounded-full transition-[width] duration-500 ${stale ? "bg-spark-flare" : "bg-spark-mint"}`} style={{ width: `${Math.round(pct * 100)}%` }} />
             </span>
@@ -415,8 +414,8 @@ function Todo({ item, tone, text, onShow, chatRef, picker, action }: {
   return (
     <li className="flex items-center gap-2.5 px-3 py-2 transition-colors hover:bg-surface-2/40 focus-within:relative focus-within:z-10">
       <Icon size={14} aria-hidden className={`shrink-0 ${color}`} />
-      <button type="button" onClick={onShow} draggable onDragStart={e => dragRef(e, chatRef)} title={`打开 ${item.label} · 拖到对话 = 引用`}
-        className="min-w-0 flex-1 text-left">
+      <button type="button" onClick={onShow} draggable onDragStart={e => dragRef(e, chatRef)} title={__ui("打开 {{v0}} · 拖到对话 = 引用", { v0: (item.label) })}
+        className="min-w-0 flex-1 text-start">
         <span className="block truncate text-[13px] text-heading">{item.label}</span>
         <span className="block truncate text-[11px] text-muted">{text}</span>
       </button>
@@ -442,12 +441,12 @@ function FinalRow({ item, src, onShow, chatRef, picker }: {
   return (
     <li className="flex items-center gap-2.5 px-2.5 py-1.5 transition-colors hover:bg-surface-2/40 focus-within:relative focus-within:z-10">
       <Thumb item={item} src={src} />
-      <button type="button" onClick={onShow} draggable onDragStart={e => dragRef(e, chatRef)} title={`打开 ${item.label} · 拖到对话 = 引用`}
-        className="min-w-0 flex-1 text-left">
+      <button type="button" onClick={onShow} draggable onDragStart={e => dragRef(e, chatRef)} title={__ui("打开 {{v0}} · 拖到对话 = 引用", { v0: (item.label) })}
+        className="min-w-0 flex-1 text-start">
         <span className="block truncate text-[13px] text-heading">{shortLabel(item)}</span>
         {section && <span className="block truncate text-[11px] text-dim">{section}</span>}
       </button>
-      {hasNewer(item) && <StatusPill tone="newer" title={`最新是 ${shortVersion(item.latest)}`}>新稿 {shortVersion(item.latest)}</StatusPill>}
+      {hasNewer(item) && <StatusPill tone="newer" title={__ui("最新是 {{v0}}", { v0: (shortVersion(item.latest)) })}>{__ui("新稿 ")}{shortVersion(item.latest)}</StatusPill>}
       <span className="shrink-0">{picker}</span>
     </li>
   );
@@ -466,7 +465,7 @@ function NoteList({ title, items, status, onOpen, empty, ask }: {
       <div className="mb-1 flex items-center gap-2">
         <h4 className="text-xs font-medium text-muted">{title}</h4>
         {ask && (
-          <button type="button" onClick={ask} title="在对话里补充" aria-label={`补充${title}`} className="text-dim transition-colors hover:text-primary">
+          <button type="button" onClick={ask} title={__ui("在对话里补充")} aria-label={__ui("补充{{v0}}", { v0: (title) })} className="text-dim transition-colors hover:text-primary">
             <MessageSquarePlus size={12} aria-hidden />
           </button>
         )}

@@ -47,7 +47,7 @@ export function deptDescKey(deptId: string): string {
 
 function isOfficialDept(deptId: string): boolean {
   // The official stock research department is company-only, outside the global catalog.
-  return deptId === "dept-investment" || DEPT_CATALOG.some((d) => d.id === deptId);
+  return ["dept-investment", "dept-novel", "dept-memory"].includes(deptId) || DEPT_CATALOG.some((d) => d.id === deptId);
 }
 
 export function resolveDeptDisplay(

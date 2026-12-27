@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../../i18n/runtime";
 /**
  * /solo/l/:lineId/* — single-line immersion shell.
  *
@@ -120,7 +121,7 @@ function LineHeader({ line, lines }: { line: Company; lines: Company[] }) {
   const { t } = useTranslation();
   const workspaceReady = useTenantWorkspaceReady();
   const stateBadge = {
-    running: { label: workspaceReady ? t("solo.overview.lines.state.running") : "等待服务就绪", color: workspaceReady ? "text-spark-mint" : "text-muted" },
+    running: { label: workspaceReady ? t("solo.overview.lines.state.running") : __ui("等待服务就绪"), color: workspaceReady ? "text-spark-mint" : "text-muted" },
     paused: { label: t("solo.overview.lines.state.paused"), color: "text-spark-flare" },
     provisioning: { label: t("solo.overview.lines.state.provisioning"), color: "text-spark-blue" },
     error: { label: t("solo.overview.lines.state.error"), color: "text-fusion" },

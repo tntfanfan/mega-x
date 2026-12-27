@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../../i18n/runtime";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -90,7 +91,7 @@ export default function NewWizard() {
           await waitForOperation(c.operation_id);
         } catch (e) {
           // Still navigate — user can watch status on company page
-          toast.error(apiErrorMessage(e, "供给未完成，可稍后在公司页查看状态"));
+          toast.error(apiErrorMessage(e, __ui("供给未完成，可稍后在公司页查看状态")));
         }
       }
       toast.success(t("business.companies.new.success", { name: name.trim() }));

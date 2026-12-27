@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime.ts";
 import type {
   Department,
   ResearchTask,
@@ -138,7 +139,7 @@ export function createResearchClient(
         url.password ||
         !url.pathname.startsWith("/v1/outputs/s/")
       )
-        throw new Error("报告链接无效");
+        throw new Error(__ui("报告链接无效"));
       return url.href;
     },
     downloadUrl: (c: string, path: string) =>

@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../../i18n/runtime";
 /**
  * /solo/l/:lineId/billing — 该产线的杠杆指标 + 订阅档位。
  *
@@ -54,7 +55,7 @@ export default function BillingView() {
               <div className="flex items-center justify-between">
                 <h4 className="font-display text-sm text-heading">{t(`solo.plan.${p.slug}.name`)}</h4>
                 {p.recommended && (
-                  <span className="text-[10px] tracking-widest uppercase text-primary">推荐</span>
+                  <span className="text-[10px] tracking-widest uppercase text-primary">{__ui("推荐")}</span>
                 )}
               </div>
               <div className="text-xl text-primary font-display">{t(`solo.plan.${p.slug}.price`)}</div>
@@ -67,7 +68,7 @@ export default function BillingView() {
                     : "border border-border-solid text-body hover:border-primary hover:text-primary"
                 }`}
               >
-                {p.recommended ? t("solo.line.billing.plan.upgrade") : "选择"}
+                {p.recommended ? t("solo.line.billing.plan.upgrade") : __ui("选择")}
               </button>
             </div>
           ))}

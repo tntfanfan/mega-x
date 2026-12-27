@@ -4,8 +4,7 @@ import { setLocale, getLocale, ENABLED_LOCALES, type Locale } from "../i18n";
 /**
  * Locale switcher for the Console shell.
  *
- * EN + ZH active; AR shown as disabled "coming soon" entry until ar.json is
- * filled in and ENABLED_LOCALES includes "ar".
+ * English, Chinese and Arabic are available throughout the console.
  */
 export default function LanguageSwitcher() {
   const { t } = useTranslation();
@@ -30,7 +29,6 @@ export default function LanguageSwitcher() {
         <option
           value="ar"
           disabled={!(ENABLED_LOCALES as readonly string[]).includes("ar")}
-          title={t("shell.lang.ar-disabled-tooltip")}
         >
           {t("shell.lang.ar")}
         </option>

@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, apiErrorMessage, type Company, type DeptCatalogItem } from "../../lib/api";
@@ -46,14 +47,14 @@ function useTenantChat(scope: WorkspaceScope, tenant: Company) {
   const query = `dept_id=${encodeURIComponent(deptId)}${sessionId ? `&session_id=${encodeURIComponent(sessionId)}` : ""}`;
   useEffect(() => {
     let alive = true;
-    api.get<{ user: { id: string } }>("/v1/me").then(r => { if (alive) setUserId(r.user.id); }).catch(e => { if (alive) setConnectError(apiErrorMessage(e, "加载用户失败")); });
+    api.get<{ user: { id: string } }>("/v1/me").then(r => { if (alive) setUserId(r.user.id); }).catch(e => { if (alive) setConnectError(apiErrorMessage(e, __ui("加载用户失败"))); });
     return () => { alive = false; };
   }, [retryAttempt]);
   useEffect(() => {
     let alive = true;
     setDeptsLoaded(false);
     // 部门应用有自己的页面（侧栏页签），不在默认聊天里出现
-    api.get<{ items: DeptCatalogItem[] }>(`${scope.base}/depts`).then(r => { if (alive) setDepts((r.items || []).filter(d => !isAppDept(d))); }).catch(e => { if (alive) setConnectError(apiErrorMessage(e, "加载部门失败")); })
+    api.get<{ items: DeptCatalogItem[] }>(`${scope.base}/depts`).then(r => { if (alive) setDepts((r.items || []).filter(d => !isAppDept(d))); }).catch(e => { if (alive) setConnectError(apiErrorMessage(e, __ui("加载部门失败"))); })
       .finally(() => { if (alive) setDeptsLoaded(true); });
     return () => { alive = false; };
   }, [scope.base, tenant.dept_ids.join(","), retryAttempt]);
@@ -64,14 +65,14 @@ function useTenantChat(scope: WorkspaceScope, tenant: Company) {
     setMessages(loadTryChat(workspaceKey)?.messages || []);
     api.get<{ items: TryHistoryTurn[] }>(`${scope.base}/chat?${query}`).then(r => {
       if (alive) setMessages(current => mergeTryHistory(current, turnsToMessages(r.items || [])));
-    }).catch(e => { if (alive) setConnectError(apiErrorMessage(e, "加载聊天记录失败")); })
+    }).catch(e => { if (alive) setConnectError(apiErrorMessage(e, __ui("加载聊天记录失败"))); })
       .finally(() => { if (alive) setLoaded(identity); });
     return () => { alive = false; };
   }, [workspaceKey, identity, retryAttempt]);
   useEffect(() => {
     if (!deptId) return;
     let alive = true;
-    api.get<{ sessions: TryChatSession[] }>(`${scope.base}/chat/sessions?dept_id=${encodeURIComponent(deptId)}`).then(r => { if (alive) setSessions(r.sessions); }).catch(e => { if (alive) setConnectError(apiErrorMessage(e, "加载会话失败")); });
+    api.get<{ sessions: TryChatSession[] }>(`${scope.base}/chat/sessions?dept_id=${encodeURIComponent(deptId)}`).then(r => { if (alive) setSessions(r.sessions); }).catch(e => { if (alive) setConnectError(apiErrorMessage(e, __ui("加载会话失败"))); });
     return () => { alive = false; };
   }, [scope.base, deptId, sessionId, busy]);
   useEffect(() => {
@@ -160,7 +161,7 @@ function useTenantChat(scope: WorkspaceScope, tenant: Company) {
     try {
       const session = await api.post<TryChatSession>(`${scope.base}/chat/sessions?dept_id=${encodeURIComponent(deptId)}`, {});
       setSessions(rows => [session, ...rows]); change(deptId, session.session_id);
-    } catch (e) { setConnectError(apiErrorMessage(e, "创建会话失败")); }
+    } catch (e) { setConnectError(apiErrorMessage(e, __ui("创建会话失败"))); }
     finally { setCreatingSession(false); }
   };
   const draft = useMemo(() => ({ id: deptId, name: label.name, emoji: label.emoji } as BuilderDraft), [deptId, label.name, label.emoji]);
@@ -204,22 +205,22 @@ export function TenantWorkspace({ panel, embedded = false }: { panel: "chat" | "
   const reason = workspaceStartupReason(chat.tenantState === "provisioning" ? chat.startup?.step
     : !chat.userLoaded ? "loading_account" : !chat.deptsLoaded ? "loading_departments" : !chat.loaded ? "loading_history"
     : chat.progress?.stage || (chat.connectError ? "reconnecting" : "connecting"));
-  const title = failed ? "初始化未成功" : paused ? "实例已暂停" : noDepts ? "请先添加部门"
+  const title = failed ? __ui("初始化未成功") : paused ? __ui("实例已暂停") : noDepts ? __ui("请先添加部门")
     : reason.title;
-  const detail = failed ? "聊天和任务暂时不可用，请重新初始化实例。" : paused ? "恢复实例后，聊天和任务会自动启用。"
-    : noDepts ? "添加部门并完成初始化后，即可开始聊天和创建任务。"
+  const detail = failed ? __ui("聊天和任务暂时不可用，请重新初始化实例。") : paused ? __ui("恢复实例后，聊天和任务会自动启用。")
+    : noDepts ? __ui("添加部门并完成初始化后，即可开始聊天和创建任务。")
     : reason.detail;
   const availability = { title, detail, waiting, attempt: chat.tenantState === "running" ? chat.progress?.attempt : undefined,
     onRetry: !noDepts && !paused ? chat.retry : undefined };
   return <div className={`flex ${embedded ? "flex-1" : "h-[calc(100dvh-8rem-72px)]"} min-h-0 min-w-0 flex-col`}>
     {chat.workspaceKey && chat.loaded ? <TestWorkspace key={chat.workspaceKey} {...chat} panel={panel}
       availability={availability}
-      chatActions={embedded ? undefined : <select aria-label="部门" value={chat.deptId} disabled={chat.busy} onChange={e => chat.change(e.target.value)} className="h-7 min-w-0 max-w-40 rounded border border-border-solid bg-surface px-2 text-xs text-body">
+      chatActions={embedded ? undefined : <select aria-label={__ui("部门")} value={chat.deptId} disabled={chat.busy} onChange={e => chat.change(e.target.value)} className="h-7 min-w-0 max-w-40 rounded border border-border-solid bg-surface px-2 text-xs text-body">
         {chat.depts.map(dept => <option key={dept.id} value={dept.id}>{resolveDeptDisplay(dept.id, chat.depts).label}</option>)}
       </select>} /> : <WorkspaceAvailabilityGate ready={false} {...availability}>
       <div className="grid min-h-0 flex-1 grid-cols-1 divide-x divide-border-solid bg-bg lg:grid-cols-2">
         {[panel === "chat" ? "聊天" : "任务", "产出物"].map((label, i) => <div key={label} className={`flex flex-col ${i ? "hidden lg:flex" : ""}`}>
-          <div className="h-10 border-b border-border-solid bg-surface/60 px-4 py-3 text-xs text-muted">{label}</div>
+          <div className="h-10 border-b border-border-solid bg-surface/60 px-4 py-3 text-xs text-muted">{__ui(label)}</div>
           <div className="flex-1 space-y-4 p-5"><div className="h-4 w-1/3 rounded bg-surface-2" /><div className="h-20 rounded-xl bg-surface" /><div className="h-12 w-2/3 rounded-xl bg-surface" /></div>
           {!i && <div className="m-4 h-20 rounded-2xl border border-border-solid bg-surface" />}
         </div>)}

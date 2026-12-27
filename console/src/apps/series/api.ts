@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime.ts";
 /**
  * 网剧应用的 HTTP 接口（都在 appBase 下，见 platform/apps/series/server.py）。
  */
@@ -201,14 +202,14 @@ export function seriesApi(appBase: string) {
       const abort = () => xhr.abort();
       signal.addEventListener("abort", abort, { once: true });
       xhr.onloadend = () => signal.removeEventListener("abort", abort);
-      xhr.onerror = () => reject(new Error("上传连接中断，请重试"));
+      xhr.onerror = () => reject(new Error(__ui("上传连接中断，请重试")));
       xhr.onabort = () => reject(new DOMException("已取消上传", "AbortError"));
       xhr.onload = () => {
         try {
           const body = JSON.parse(xhr.responseText);
-          if (xhr.status < 200 || xhr.status >= 300 || !body.results?.[0]?.ok) reject(new Error(body.detail || body.results?.[0]?.error || "上传失败"));
+          if (xhr.status < 200 || xhr.status >= 300 || !body.results?.[0]?.ok) reject(new Error(body.detail || body.results?.[0]?.error || __ui("上传失败")));
           else resolve(body.results[0]);
-        } catch { reject(new Error("上传响应异常，请重试")); }
+        } catch { reject(new Error(__ui("上传响应异常，请重试"))); }
       };
       if (signal.aborted) { reject(new DOMException("已取消上传", "AbortError")); return; }
       xhr.send(file);

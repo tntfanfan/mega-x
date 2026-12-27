@@ -6,7 +6,7 @@
 // Switching changes the URL prefix and reloads; chosen locale is persisted
 // to localStorage for future visits, and the dropdown label reflects state.
 const SUPPORTED_LANGS = ['en', 'zh', 'ar'];
-const ENABLED_LANGS = ['en', 'zh'];  // Arabic disabled until ar.json is filled
+const ENABLED_LANGS = SUPPORTED_LANGS;
 
 function currentLang() {
   const m = window.location.pathname.match(/^\/(zh|ar)(\/|$)/);
@@ -16,8 +16,9 @@ function currentLang() {
 // The public navigation only needs session state. Balance is fetched on demand.
 const accountLinks = document.querySelectorAll('[data-mx-account]');
 if (accountLinks.length) {
-  const cn = currentLang() === 'zh';
-  const account = cn ? '/zh/account/' : '/account/';
+  const locale = currentLang();
+  const cn = locale === 'zh';
+  const account = (locale === 'en' ? '/' : '/' + locale + '/') + 'account/';
   function renderAccount(signed) {
     const params = new URLSearchParams({
       view: signed ? 'account' : 'login',
@@ -25,8 +26,8 @@ if (accountLinks.length) {
     });
     accountLinks.forEach(link => {
       link.href = account + '?' + params;
-      link.textContent = signed ? (cn ? '账号与钱包' : 'My account')
-        : (cn ? '登录 / 注册' : 'Sign in / Register');
+      link.textContent = signed ? (cn ? '账号与钱包' : locale === 'ar' ? 'حسابي ومحفظتي' : 'My account')
+        : (cn ? '登录 / 注册' : locale === 'ar' ? 'تسجيل الدخول / إنشاء حساب' : 'Sign in / Register');
     });
   }
   async function syncAccount() {
@@ -47,8 +48,10 @@ function buildLangUrl(targetLang) {
   const path = window.location.pathname;
   // Strip any existing locale prefix
   const stripped = path.replace(/^\/(zh|ar)(?=\/|$)/, '') || '/';
-  if (targetLang === 'en') return stripped + window.location.search + window.location.hash;
-  return '/' + targetLang + (stripped === '/' ? '/' : stripped) + window.location.search + window.location.hash;
+  const params = new URLSearchParams(window.location.search);
+  params.delete('lang');
+  const search = params.size ? '?' + params : '';
+  return (targetLang === 'en' ? '' : '/' + targetLang) + stripped + search + window.location.hash;
 }
 
 (function initLangSwitcher() {
@@ -61,7 +64,7 @@ function buildLangUrl(targetLang) {
   if (currentLabel) currentLabel.textContent = currentLang().toUpperCase();
 
   // Persist current choice
-  try { localStorage.setItem('mx.locale', currentLang()); } catch (_) {}
+  try { localStorage.setItem('mx.locale', currentLang()); localStorage.setItem('phyntom.locale', currentLang()); } catch (_) {}
 
   // Toggle dropdown
   toggle.addEventListener('click', (e) => {
@@ -77,13 +80,13 @@ function buildLangUrl(targetLang) {
   });
 
   // Handle locale clicks
-  menu.querySelectorAll('[data-mx-lang]').forEach((link) => {
+  document.querySelectorAll('[data-mx-lang]').forEach((link) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
       const lang = link.getAttribute('data-mx-lang');
-      if (!ENABLED_LANGS.includes(lang)) return;     // disabled (e.g. ar)
+      if (!ENABLED_LANGS.includes(lang)) return;     // ignore unsupported locales
       if (lang === currentLang()) { menu.hidden = true; return; }
-      try { localStorage.setItem('mx.locale', lang); } catch (_) {}
+      try { localStorage.setItem('mx.locale', lang); localStorage.setItem('phyntom.locale', lang); } catch (_) {}
       window.location.href = buildLangUrl(lang);
     });
   });

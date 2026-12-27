@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Markdown } from "../ui/Markdown";
@@ -22,7 +23,7 @@ function TableView({ text }: { text: string }) {
           ))}
         </tbody>
       </table>
-      {rows.length > 501 && <p className="text-muted p-2">仅显示前 500 行</p>}
+      {rows.length > 501 && <p className="text-muted p-2">{__ui("仅显示前 500 行")}</p>}
     </div>
   );
 }
@@ -96,21 +97,21 @@ export function OutputPreview({
   if (file.kind === "html") {
     return htmlUrl
       ? <iframe title={file.name} src={htmlUrl} sandbox="allow-scripts" className="w-full h-full border-0" />
-      : <p className="text-xs text-muted p-3">正在准备预览…</p>;
+      : <p className="text-xs text-muted p-3">{__ui("正在准备预览…")}</p>;
   }
   if (["slides", "doc", "sheet"].includes(file.kind)) {
     if (meta?.preview === "ready" && meta.preview_path) {
       return <iframe title={file.name} src={rawUrl(scope, meta.preview_path)} className="w-full h-full border-0" />;
     }
     if (meta?.preview === "failed" || file.oversize) {
-      return <p className="text-xs text-muted p-3">无法生成预览，请下载查看。</p>;
+      return <p className="text-xs text-muted p-3">{__ui("无法生成预览，请下载查看。")}</p>;
     }
-    return <p className="text-xs text-muted p-3">生成预览中…</p>;
+    return <p className="text-xs text-muted p-3">{__ui("生成预览中…")}</p>;
   }
   return (
     <div className="p-3 text-xs text-muted">
       <p>{file.name}</p>
-      <a className="text-primary" href={rawUrl(scope, file.path, true)}>下载</a>
+      <a className="text-primary" href={rawUrl(scope, file.path, true)}>{__ui("下载")}</a>
     </div>
   );
 }

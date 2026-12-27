@@ -13,7 +13,8 @@
     "build:css-legacy": "python tools/build_css.py",
     "convert:images": "python tools/convert_images.py",
     "convert:videos": "python tools/convert_videos.py",
-    "inject:partials-legacy": "python tools/inject_partials.py"
+    "inject:partials-legacy": "python tools/inject_partials.py",
+    "test": "node --import ./tools/test-locale.mjs --test console/tests/*.test.mjs account/links.test.mjs shorts/catalog.test.mjs tools/i18n.test.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",

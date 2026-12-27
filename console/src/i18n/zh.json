@@ -1369,6 +1369,8 @@
   "dept.dept-series.member.continuity-reviewer": "一致性检查",
   "dept.dept-investment.name": "股票投研部",
   "dept.dept-investment.desc": "个股研究、估值与风险报告",
-"dept.dept-memory.name": "记忆与知识部",
-"dept.dept-memory.desc": "知识生成、整理、检索与对话记忆"
+  "dept.dept-memory.name": "记忆与知识部",
+  "dept.dept-memory.desc": "知识生成、整理、检索与对话记忆",
+  "dept.dept-novel.name": "小说创作部",
+  "dept.dept-novel.desc": "构思、创作和审核小说，发布定稿章节。"
 }

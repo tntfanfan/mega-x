@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 import { useEffect, useRef, useState } from "react";
 import {
   availablePersonas,
@@ -78,8 +79,8 @@ export function ResearchDialogue({
     >
       {showModeSwitch && <div className="flex flex-wrap gap-2 px-5 pt-5">
         {[
-          ["single", "单人对话"],
-          ["roundtable", "投资圆桌"],
+          ["single", __ui("单人对话")],
+          ["roundtable", __ui("投资圆桌")],
         ].map(([kind, label]) => (
           <button
             key={kind}
@@ -232,12 +233,12 @@ export function ResearchDialogue({
                     .map((p) => personaLabel(p, language).name)
                     .join(language === "en" ? ", " : "、")
                 : persona
-                  ? tr`${persona.name} · 方法版本 ${persona.version || "—"}`
+                  ? __ui("{{v0}} · 方法版本 {{v1}}", { v0: (persona.name), v1: (persona.version || "—") })
                   : tr("选择角色")}
             </h3>
             {binding ? (
               <>
-                <p className="mt-2 text-xs text-muted">{tr`报告对话 · ${conversation?.evidence?.ticker || binding.task_id} · 固定版本 ${binding.run_id}`}</p>
+                <p className="mt-2 text-xs text-muted">{__ui("报告对话 · {{v0}} · 固定版本 {{v1}}", { v0: (conversation?.evidence?.ticker || binding.task_id), v1: (binding.run_id) })}</p>
                 {conversation?.evidence && (
                   <>
                     <p className="mt-1 text-xs text-muted">

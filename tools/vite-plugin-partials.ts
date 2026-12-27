@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 /**
  * Vite plugin — partial injection + locale emission for mega-x marketing pages.
  *
@@ -61,8 +62,8 @@ type Translations = Record<string, string>;
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Locales the build currently ships. Add "ar" here once i18n/ar.json is filled.
-const ENABLED_LOCALES = ["en", "zh"] as const;
+// Ship matching English, Chinese and Arabic page trees.
+const ENABLED_LOCALES = ["en", "zh", "ar"] as const;
 const DEFAULT_LOCALE = "en";
 
 /**
@@ -125,7 +126,7 @@ export function megaxPartials(opts: MegaxPartialsOptions): Plugin {
     if (cfg.homeInNav !== false) {
       tpl = tpl.replace(
         "{{home-li}}",
-        `<li><a href="index.html"${activeAttr("home", cfg.active)}>{{t:nav.home}}</a></li>`,
+        `<li><a href="/"${activeAttr("home", cfg.active)}>{{t:nav.home}}</a></li>`,
       );
     } else {
       tpl = tpl.replace(/\n[ \t]*\{\{home-li\}\}/, "");
@@ -139,7 +140,7 @@ export function megaxPartials(opts: MegaxPartialsOptions): Plugin {
   const renderMobile = (cfg: PageCfg): string => {
     let tpl = loadPartial("mobile-menu");
     if (cfg.homeInMobile !== false) {
-      tpl = tpl.replace("{{home-link}}", '<a href="index.html">{{t:nav.home}}</a>');
+      tpl = tpl.replace("{{home-link}}", '<a href="/">{{t:nav.home}}</a>');
     } else {
       tpl = tpl.replace(/\n[ \t]*\{\{home-link\}\}/, "");
     }
@@ -211,7 +212,9 @@ export function megaxPartials(opts: MegaxPartialsOptions): Plugin {
     const defaults = (pages._default ?? {}) as Defaults;
     const cfg = pages[rel] as PageCfg | undefined;
     if (!cfg) return html; // page not configured (e.g. console/index.html) — skip
-    let out = html;
+    let out = html.replace("</head>", `<style>${readFileSync(path.join(root, "i18n/layout.css"), "utf8")}</style></head>`);
+    const scriptVersion = createHash("sha256").update(readFileSync(path.join(root, "public/js/main.js"))).digest("hex").slice(0, 12);
+    out = out.replaceAll('src="/js/main.js"', `src="/js/main.js?v=${scriptVersion}"`);
     if (cfg.renderNav !== false) {
       out = replaceBetweenMarkers(out, "nav", renderNav(cfg));
       out = replaceBetweenMarkers(out, "mobile-menu", renderMobile(cfg));
@@ -243,10 +246,10 @@ export function megaxPartials(opts: MegaxPartialsOptions): Plugin {
     fallback: Translations,
   ): string {
     return html.replace(TOKEN_RE, (_, key) => {
-      const val = primary[key] ?? fallback[key];
+      const val = primary[key];
       if (val == null) {
         // Surface missing keys as a comment-like marker; visible but easy to grep
-        return `«MISSING:${locale}:${key}»`;
+        throw new Error(`Missing ${locale} marketing translation: ${key}`);
       }
       return val;
     });
@@ -266,6 +269,7 @@ export function megaxPartials(opts: MegaxPartialsOptions): Plugin {
     const tags = [
       `<link rel="alternate" hreflang="en" href="${baseUrl}${enPath}">`,
       `<link rel="alternate" hreflang="zh" href="${baseUrl}/zh${enPath}">`,
+      `<link rel="alternate" hreflang="ar" href="${baseUrl}/ar${enPath}">`,
       `<link rel="alternate" hreflang="x-default" href="${baseUrl}${enPath}">`,
     ];
     return html.replace(/<\/head>/i, tags.join("\n  ") + "\n  </head>");
@@ -273,8 +277,8 @@ export function megaxPartials(opts: MegaxPartialsOptions): Plugin {
 
   /** Set the <html lang="..."> attribute. */
   function setHtmlLang(html: string, locale: string): string {
-    return html.replace(/<html(\s[^>]*?)?\s*lang="[^"]*"/i, (m) =>
-      m.replace(/lang="[^"]*"/, `lang="${locale}"`),
+    return html.replace(/<html\b([^>]*)>/i, (_, attributes: string) =>
+      `<html${attributes.replace(/\s(?:lang|dir)="[^"]*"/gi, '')} lang="${locale}" dir="${locale === "ar" ? "rtl" : "ltr"}">`,
     );
   }
 
@@ -294,6 +298,7 @@ export function megaxPartials(opts: MegaxPartialsOptions): Plugin {
   ]);
 
   function rewriteHrefsForLocale(html: string, locale: string): string {
+    html = html.replace(/(href=")(\/console\/)(?=["#])/g, `$1$2?lang=${locale}`);
     if (locale === DEFAULT_LOCALE) return html;
     return html.replace(/(\shref=")(\/[^"]*)/g, (m, attr: string, url: string) => {
       // url is the path starting with /. Skip protocol-relative //...

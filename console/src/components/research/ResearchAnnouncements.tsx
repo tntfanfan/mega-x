@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowDownToLine, Sparkles, Plus, X, Search, RefreshCw, FileText, Bookmark, ChevronLeft, ChevronRight, CheckCircle2, Info} from 'lucide-react';
 import {api} from '../../lib/api';
@@ -49,10 +50,10 @@ export function ResearchAnnouncements({companyId,active,tr}:{companyId:string;ac
       await state.act(async()=>{
         const result: {job_ids:string[];failed_count?:number}=await (kind==='collect'?client.collect(companyId):client.analyze(companyId));
         setNotice(result.failed_count
-          ?(result.job_ids.length?'分析任务已提交；部分失败公告需管理员检查后重试。':'公告分析曾失败，请联系管理员检查后重试。')
+          ?(result.job_ids.length?__ui("分析任务已提交；部分失败公告需管理员检查后重试。"):__ui("公告分析曾失败，请联系管理员检查后重试。"))
           :result.job_ids.length
-          ?(kind==='collect'?'近7天采集任务已提交，已有公告自动去重。':'分析任务已提交，可在公告列表查看处理状态。')
-          :'没有需要处理的关注股票或公告。');
+          ?(kind==='collect'?__ui("近7天采集任务已提交，已有公告自动去重。"):__ui("分析任务已提交，可在公告列表查看处理状态。"))
+          :__ui("没有需要处理的关注股票或公告。"));
       });
     }finally{setAction(null);}
   }

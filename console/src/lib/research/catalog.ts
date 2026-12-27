@@ -1,3 +1,4 @@
+import { locale, ui } from "../../../../i18n/runtime.ts";
 // Display catalog snapshot from UZI investor_db.py (2026-10-03).
 // CN marks China-market schools, not ethnicity. Chat availability follows the reviewed dialogue profiles.
 export const schools = [
@@ -306,8 +307,8 @@ export function catalogForLanguage(language: ResearchLanguage = "zh") {
     .filter((g) => language !== "en" || g.region !== "CN")
     .map((g) => ({
       id: g.id,
-      name: g.name[language],
-      description: g.description[language],
+      name: locale === "ar" ? ui(g.name.zh) : g.name[language],
+      description: locale === "ar" ? ui(g.description.zh) : g.description[language],
       members: g.members.map((p) => ({
         id: p.id,
         name: p.name[language],

@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Clock3, LoaderCircle } from "lucide-react";
@@ -49,12 +50,12 @@ export function TaskActivity({ task, events, actions }: { task: TaskRecord; even
   const last = rows[rows.length - 1];
   useEffect(() => { if (log.current && follows.current) log.current.scrollTop = log.current.scrollHeight; }, [last?.seq, last?.text, rows.length]);
   if (!working && !rows.length) return null;
-  const label = preparing ? preparation === "clarifying" ? "整理需求" : "生成计划" : state === "queued" ? "排队中" : state === "verifying" || current?.status === "verifying" ? "核验交付" : current?.title || current?.label || "执行任务";
-  const history = <div ref={log} role="log" aria-live={working ? "polite" : "off"} aria-relevant="additions text" aria-label="工作进展记录" onScroll={() => { const el = log.current; if (el) follows.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32; }} className="max-h-60 space-y-2 overflow-y-auto text-xs leading-relaxed text-muted">
+  const label = preparing ? preparation === "clarifying" ? __ui("整理需求") : __ui("生成计划") : state === "queued" ? __ui("排队中") : state === "verifying" || current?.status === "verifying" ? __ui("核验交付") : current?.title || current?.label || __ui("执行任务");
+  const history = <div ref={log} role="log" aria-live={working ? "polite" : "off"} aria-relevant="additions text" aria-label={__ui("工作进展记录")} onScroll={() => { const el = log.current; if (el) follows.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32; }} className="max-h-60 space-y-2 overflow-y-auto text-xs leading-relaxed text-muted">
     {rows.map((event, index) => <p key={event.message_id || event.seq || `${event.ts}:${index}`} className={`flex items-start gap-2 ${working && index === rows.length - 1 ? "text-body" : ""}`}><span aria-hidden className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary/50" /><span className="min-w-0 whitespace-pre-wrap break-words">{event.text}</span></p>)}
   </div>;
-  if (!working) return <details className="rounded-lg border border-border-solid bg-surface/40 p-4 text-xs text-muted"><summary className="min-h-7 cursor-pointer">工作进展记录</summary><div className="mt-2">{history}</div></details>;
-  return <section aria-label="任务进展" className="space-y-3 rounded-lg border border-border-solid bg-surface/40 p-4">
+  if (!working) return <details className="rounded-lg border border-border-solid bg-surface/40 p-4 text-xs text-muted"><summary className="min-h-7 cursor-pointer">{__ui("工作进展记录")}</summary><div className="mt-2">{history}</div></details>;
+  return <section aria-label={__ui("任务进展")} className="space-y-3 rounded-lg border border-border-solid bg-surface/40 p-4">
     <WorkingIndicator key={`${task.id}:${state}:${current?.key || ""}`} label={label} since={preparing ? stage?.ts || task.created_at : stage?.ts || run?.started_at || run?.queued_at} actions={actions} />
     <div aria-hidden className="task-working-track h-0.5 overflow-hidden rounded-full bg-primary/10"><span className="block h-full w-1/3 rounded-full bg-primary/60" /></div>
     {rows.length > 0 && history}

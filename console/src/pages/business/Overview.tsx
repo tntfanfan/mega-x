@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 /**
  * /business/ — Global overview.
  *
@@ -289,7 +290,7 @@ function CompanyCard({
             {activity.map((a) => (
               <li key={a.id} className="text-xs text-body truncate">
                 <span className="text-muted">{fmtTimeAgo(a.ts, locale)} · </span>
-                {a.text}
+                {a.text === "手动重启：容器重建中" ? __ui("手动重启：容器重建中") : a.text}
               </li>
             ))}
           </ul>

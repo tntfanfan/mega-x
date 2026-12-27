@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../../i18n/runtime";
 /**
  * /dev/depts/:deptId/studio — For Builders Studio (Recruiter WS).
  *
@@ -981,9 +982,9 @@ export default function DevStudio() {
               availability={{
                 waiting: canTry && !cellFailed,
                 attempt: cellReady ? tryProgress?.attempt : undefined,
-                title: cellFailed ? "测试环境初始化未成功" : !canTry ? "部门尚未准备就绪"
+                title: cellFailed ? __ui("测试环境初始化未成功") : !canTry ? __ui("部门尚未准备就绪")
                   : tryStartup.title,
-                detail: cellFailed ? "请重新初始化测试环境，聊天和任务暂时不可用。"
+                detail: cellFailed ? __ui("请重新初始化测试环境，聊天和任务暂时不可用。")
                   : !canTry ? t("dev.studio.chat.try-disabled") : tryStartup.detail,
               }}
               connectError={canTry ? tryConnectError : t("dev.studio.chat.try-disabled")}

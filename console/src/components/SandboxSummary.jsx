@@ -1,12 +1,10 @@
+import { ui as __ui } from "../../../i18n/runtime";
 import React, { useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 
 export default function SandboxSummary({ t, wallet, send, busy }) {
   const [text, edit] = useState(
-    t(
-      "本周团队完成了游戏商店的移动端适配。游戏商店和 AI Native 现在共用一个测试钱包。下周将继续收集玩家反馈。",
-      "The team completed the mobile layout this week. The game store and AI Native now share one test wallet. We will review user feedback next week.",
-    ),
+    __ui("本周团队完成了游戏商店的移动端适配。游戏商店和 AI Native 现在共用一个测试钱包。下周将继续收集玩家反馈。"),
   );
   const [result, show] = useState("");
   const attempt = useRef(null);
@@ -27,16 +25,13 @@ export default function SandboxSummary({ t, wallet, send, busy }) {
   return (
     <form className="mxTask" onSubmit={run}>
       <h2>
-        <Sparkles size={20} /> {t("提取摘要", "Extract a summary")}
+        <Sparkles size={20} /> {__ui("提取摘要")}
       </h2>
       <p>
-        {t(
-          "测试服务从原文提取一句摘要。成功后扣除测试点，不调用付费模型。",
-          "The test service extracts a sentence locally. Only successful tasks use test points. No paid model is called.",
-        )}
+        {__ui("测试服务从原文提取一句摘要。成功后扣除测试点，不调用付费模型。")}
       </p>
       <label>
-        {t("原文", "Source text")}
+        {__ui("原文")}
         <textarea
           maxLength={700}
           value={text}
@@ -53,17 +48,17 @@ export default function SandboxSummary({ t, wallet, send, busy }) {
         className="mxPay"
         disabled={busy || !text.trim() || wallet.points < cost}
       >
-        {t("生成摘要", "Summarize")} · {cost} {t("测试点", "test pt")}
+        {__ui("生成摘要")} · {cost} {__ui("测试点")}
       </button>
       {wallet.points < cost && (
         <a href="#wallet">
-          {t("余额不足，前往充值", "Insufficient balance. Add test points")}
+          {__ui("余额不足，前往充值")}
         </a>
       )}
       {result && (
         <div role="status" className="mxOutput">
           <strong>
-            {t("摘要", "Summary")} · −{cost} {t("测试点", "test pt")}
+            {__ui("摘要")} · −{cost} {__ui("测试点")}
           </strong>
           <p>{result}</p>
         </div>
