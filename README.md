@@ -18,10 +18,13 @@ See [DEPLOY.md](DEPLOY.md) for the AWS Amplify / static-host recipes.
 | `/fann-gaming-ai/`               | Product: FannX Gaming AI |
 | `/nuclear-fusion-energy/`        | Initiative: nuclear fusion |
 | `/console/`                      | Phyntom X8 Console (React SPA) |
+| `/shorts/`                       | Short-drama audience app: discover, follow and watch; shared Mega X account and wallet |
 | `/zh/...`                        | Chinese mirror of every page above |
 | `/404.html`                      | Custom error page |
 
 ## Tech stack
+
+Short-drama app, canonical series export and validation: [shorts/README.md](shorts/README.md).
 
 * HTML5 + CSS3 + Vanilla JavaScript (ES2017+)
 * Google Fonts (async-loaded; see [CONTRIBUTING.md](CONTRIBUTING.md#google-fonts-loading))

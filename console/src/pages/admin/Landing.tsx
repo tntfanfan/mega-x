@@ -62,6 +62,7 @@ export default function AdminLanding() {
         </h1>
         <p className="text-body max-w-2xl">{t("admin.landing.body")}</p>
         <div className="pt-4 flex flex-wrap gap-3">
+          <a href="/zh/shorts/?view=admin" className="rounded-md border border-border-solid px-5 py-2 text-sm text-heading hover:text-primary">{i18n.language.startsWith("zh") ? "短剧管理与分账" : "Short drama operations and revenue"}</a>
           <Link to="/admin/announcements" className="rounded-md border border-border-solid px-5 py-2 text-sm text-heading hover:text-primary">{i18n.language.startsWith("zh") ? "公告采集与分析中心" : "Announcement collection and analysis"}</Link>
           <Link
             to="/admin/review-queue"

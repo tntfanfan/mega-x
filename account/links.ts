@@ -1,5 +1,5 @@
 // Shared by the website, the Console hash router and both store builds.
-const pages = /^\/(?:zh\/)?(?:(?:company|contact|nuclear-fusion-energy|phyntom-x8|fann-gaming-ai)\/)?$/;
+const pages = /^\/(?:zh\/)?(?:(?:company|contact|nuclear-fusion-energy|phyntom-x8|fann-gaming-ai|shorts)\/)?$/;
 const store = /^\/store-test\/(?:zh\/)?fann-gaming-ai\/$/;
 
 export function safeReturn(raw: string | null): string {

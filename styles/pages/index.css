@@ -2147,3 +2147,14 @@
       .hg-pill { padding:12px 24px; gap:10px; }
       .hg-pill-text, .hg-pill-sec { font-size:1.05rem; }
     }
+
+/* Short drama entry uses the homepage's existing gold and dark palette. */
+.home-shorts { position:relative; background:#10100f; border-block:1px solid rgba(212,168,78,.22); padding:48px 0; }
+.home-shorts-inner { display:flex; align-items:center; justify-content:space-between; gap:28px; }
+.home-shorts-label { color:#d4a84e; font:500 .76rem var(--font-body); letter-spacing:.2em; }
+.home-shorts h2 { margin:10px 0; color:#f6f0e4; font-size:clamp(1.8rem,3vw,2.8rem); }
+.home-shorts p { color:#aaa79f; margin:0; max-width:42rem; line-height:1.7; }
+.home-shorts-link { flex-shrink:0; display:inline-flex; gap:24px; align-items:center; padding:16px 24px; border:1px solid #d4a84e; border-radius:999px; color:#f6e3b8; text-decoration:none; transition:background .2s; }
+.home-shorts-link:hover { background:rgba(212,168,78,.14); }
+.home-shorts-link:focus-visible { outline:2px solid #f6e3b8; outline-offset:5px; }
+@media(max-width:640px) { .home-shorts-inner { align-items:flex-start; flex-direction:column; } .home-shorts { padding:32px 0; } }

@@ -33,6 +33,7 @@ const API_TARGET = apiTarget();
 import { megaxPartials } from "./tools/vite-plugin-partials";
 import { consoleSpaFallback } from "./tools/vite-plugin-console-fallback";
 import { consoleSpaPaths } from "./tools/vite-plugin-console-spa-paths";
+import { accountPages } from "./tools/vite-plugin-account-pages";
 
 /**
  * Unified Vite config for the whole Mega X site.
@@ -62,9 +63,10 @@ export default defineConfig({
   // The React plugin only matters for the console subtree; marketing pages
   // are plain HTML/CSS/JS and pass through untouched.
   plugins: [
-    react({ include: ["console/**/*.{ts,tsx,jsx}", "account/**/*.{ts,tsx,jsx}"] }),
+    react({ include: ["console/**/*.{ts,tsx,jsx}", "account/**/*.{ts,tsx,jsx}", "shorts/**/*.{ts,tsx,jsx}"] }),
     megaxPartials({ root: __dirname }),
     consoleSpaFallback(),   // dev-only: rewrites /console/* to console/index.html
+    accountPages(),         // dev-only: localized account + short-drama entry points
     consoleSpaPaths(),      // build-only: emits dist/console/<route>/index.html for static hosting
   ],
 
@@ -101,6 +103,7 @@ export default defineConfig({
         "fann-gaming-ai": resolve(__dirname, "fann-gaming-ai/index.html"),
         "nuclear-fusion-energy": resolve(__dirname, "nuclear-fusion-energy/index.html"),
         account: resolve(__dirname, "account/index.html"),
+        shorts: resolve(__dirname, "shorts/index.html"),
         // Console SPA shell
         console: resolve(__dirname, "console/index.html"),
       },

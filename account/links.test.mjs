@@ -8,6 +8,7 @@ globalThis.location = new URL('https://180.184.177.162/zh/');
 test('preserve section and deep links for both localizations', () => {
   for (const next of [
     '/', '/zh/', '/zh/company/', '/nuclear-fusion-energy/', '/phyntom-x8/',
+    '/shorts/', '/shorts/#show=fog-harbor', '/zh/shorts/#show=moon-letter',
     '/zh/fann-gaming-ai/#exchange', '/store-test/zh/fann-gaming-ai/#play/metal-max',
     '/console/#/business/c/acme/chat?tab=3', '/console/?lang=zh#/solo/', '/console/#/dev/',
   ]) {

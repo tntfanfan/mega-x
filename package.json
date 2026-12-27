@@ -8,6 +8,7 @@
     "fann:local": "node fann-gaming-ai/build.mjs && python fann-gaming-ai/local.py",
     "dev": "vite",
     "build": "vite build",
+    "build:cn": "vite build --mode cn",
     "preview": "vite preview",
     "build:css-legacy": "python tools/build_css.py",
     "convert:images": "python tools/convert_images.py",

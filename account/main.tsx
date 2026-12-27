@@ -2,7 +2,7 @@ import React, { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight,
-  Copy, Eye, EyeOff, Gamepad2, Globe2, LogOut, Mail, RefreshCw, WalletCards, X,
+  Copy, Eye, EyeOff, Film, Gamepad2, Globe2, LogOut, Mail, RefreshCw, WalletCards, X,
 } from "lucide-react";
 import { AuthProvider, useAuth } from "../console/src/lib/auth";
 import { api, ApiError, type Me, type Wallet } from "../console/src/lib/api";
@@ -21,6 +21,7 @@ const back = next.startsWith("/console/") ? root + "phyntom-x8/"
   : /#(play\/|exchange)/.test(next) ? next.split("#")[0] : next || root;
 const consoleLink = "/console/?lang=" + t("zh", "en") + "#/business/";
 const destination = next.startsWith("/console/") ? "Phyntom X8"
+  : next.includes("/shorts/") ? t("短剧剧场", "Short Drama")
   : next.includes("/fann-gaming-ai/") ? t("游戏商店", "Game Store") : t("原页面", "previous page");
 
 function Header({ signed }: { signed: boolean }) {
@@ -87,7 +88,7 @@ function SignIn() {
     <section className="signature" aria-label="Mega X">
       <div className="orbits" aria-hidden="true"><i/><i/><i/><img src="/assets/logo-loader.webp" alt=""/></div>
       <h2>{t("一个账号，畅享 Mega X","One account for Mega X")}</h2>
-      <p>{t("使用同一账号进入 AI Native 和游戏商店，在钱包管理余额。","Access AI Native and games, and manage your balance in one wallet.")}</p>
+      <p>{t("使用同一账号进入 AI Native、游戏商店和短剧剧场，在钱包管理余额。","Access AI Native, games and short dramas, and manage your balance in one wallet.")}</p>
     </section>
     <section className="formBox">
       <div className="tabs">
@@ -202,6 +203,8 @@ function Dashboard({ user }: { user: Me["user"] }) {
     </section>
     <h2>{t("我的服务","My services")}</h2>
     <section className="products">
+      <a className="panel" href={root + "shorts/?view=creator"}><Film/><div><strong>{t("短剧创作者中心", "Short Drama Creator Studio")}</strong><p>{t("管理上架、每集定价与分账收益。", "Manage publication, episode prices and earnings.")}</p></div><ChevronRight/></a>
+      <a className="panel" href={root + "shorts/"}><Film/><div><strong>{t("Mega X 短剧", "Mega X Short Drama")}</strong><p>{t("发现原创故事，继续你的追剧。", "Discover original stories and continue watching.")}</p></div><ChevronRight/></a>
       <a className="panel" href={consoleLink}><BriefcaseBusiness/><div><strong>AI Native · Phyntom X8</strong><p>{t("进入工作台，使用 Mega X 余额。","Open your workspace with Mega X billing.")}</p></div><ChevronRight/></a>
       <a className="panel" href={store + "#exchange"}><Gamepad2/><div><strong>{t("游戏商店 · 兑换游戏币","Game Store · Exchange")}</strong><p>{t("当前使用独立测试点，正式余额不变。","Test credits only. Your live balance stays unchanged.")}</p></div><ChevronRight/></a>
     </section>
