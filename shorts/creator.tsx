@@ -1,3 +1,4 @@
+import { LanguageMenu } from "../i18n/LanguageMenu";
 import { locale, localizedHref } from "../i18n/runtime";
 import { ui as __ui } from "../i18n/runtime";
 import React, { useEffect, useState } from "react";
@@ -45,7 +46,7 @@ export function Creator() {
   }, [auth.me?.user.id, reload, offset]);
   const project = projects.find(p => p.id === selected);
   return <div className="creator-shell">
-    <header className="creator-header"><a href={localizedHref("/zh/shorts/")}>MEGA X <span>{__ui("短剧")}</span></a><nav>{auth.me?.roles.includes("admin") && <a href="?view=admin">{__ui("平台管理")}</a>}<a href={localizedHref("/zh/shorts/")}>{__ui("观众剧场")}</a><a href={accountHref(locale)}>{__ui("账号与钱包")}</a></nav></header>
+    <header className="creator-header"><a href={localizedHref("/zh/shorts/")}>MEGA X <span>{__ui("短剧")}</span></a><nav>{auth.me?.roles.includes("admin") && <a href="?view=admin">{__ui("平台管理")}</a>}<a href={localizedHref("/zh/shorts/")}>{__ui("观众剧场")}</a><a href={accountHref(locale)}>{__ui("账号与钱包")}</a></nav><LanguageMenu/></header>
     <main className="creator-main"><div className="creator-intro"><div><span className="creator-kicker">{__ui("创作者中心")}</span><h1>{__ui("把作品带到观众面前。")}</h1><p>{__ui("管理网剧部作品的发行、定价与分账收益。")}</p></div><a className="creator-secondary" href={localizedHref("/console/?lang=zh#/business/")}>{__ui("进入网剧工作台 ↗")}</a></div>
       {auth.status === "loading" ? <p role="status">{__ui("正在连接 Mega X…")}</p> : !auth.me ? <section className="creator-panel"><h2>{__ui("登录创作者账号")}</h2><p>{__ui("使用现有 Mega X 账号，管理你所属公司的网剧部作品。")}</p><a className="creator-primary" href={accountHref(locale, "login")}>{__ui("登录 / 注册")}</a></section> : <>
         <div className="creator-tabs"><button aria-pressed={tab === "works"} onClick={() => setTab("works")}>{__ui("作品发行")}</button><button aria-pressed={tab === "earnings"} onClick={() => setTab("earnings")}>{__ui("分账收益")}</button><button className="creator-refresh" disabled={loading} onClick={() => refresh(n => n + 1)}>{__ui("刷新")}</button></div>

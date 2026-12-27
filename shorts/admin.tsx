@@ -1,3 +1,4 @@
+import { LanguageMenu } from "../i18n/LanguageMenu";
 import { locale, localizedHref } from "../i18n/runtime";
 import { ui as __ui } from "../i18n/runtime";
 import React, { useEffect, useState } from "react";
@@ -66,7 +67,7 @@ export function PlatformAdmin() {
   }
   function saved(text: string) { select(null); setNotice(text); bump(n => n + 1); }
   const creatorName = (id: string) => creators.find(c => c.id === id)?.name || id;
-  return <div className="creator-shell admin-shell"><header className="creator-header"><a href={localizedHref("/zh/shorts/")}>MEGA X <span>{__ui("平台管理")}</span></a><nav><a href={localizedHref("/console/?lang=zh#/admin/")}>{__ui("管理后台")}</a><a href="?view=creator">{__ui("创作者中心")}</a><a href={accountHref(locale)}>{__ui("账号")}</a></nav></header>
+  return <div className="creator-shell admin-shell"><header className="creator-header"><a href={localizedHref("/zh/shorts/")}>MEGA X <span>{__ui("平台管理")}</span></a><nav><a href={localizedHref("/console/?lang=zh#/admin/")}>{__ui("管理后台")}</a><a href="?view=creator">{__ui("创作者中心")}</a><a href={accountHref(locale)}>{__ui("账号")}</a></nav><LanguageMenu/></header>
     <main className="creator-main"><div className="creator-intro"><div><span className="creator-kicker">{__ui("平台运营")}</span><h1>{__ui("短剧管理与分账")}</h1><p>{__ui("管理全平台作品，追踪每笔订单与收益。")}</p></div><span className="admin-badge">{__ui("管理员专属")}</span></div>
       {auth.status === "loading" ? <p role="status">{__ui("正在验证权限…")}</p> : !auth.me ? <a className="creator-primary" href={accountHref(locale, "login")}>{__ui("登录管理员账号")}</a> : !allowed ? <section className="creator-panel"><h2>{__ui("需要平台管理员权限")}</h2><p>{__ui("当前账号不能查看其他创作者的作品、订单或收益。")}</p><a href="?view=creator">{__ui("返回自己的创作者中心 ↗")}</a></section> : <>
         <div className="creator-tabs">{([["releases", __ui("作品管理")], ["orders", __ui("订单查询")], ["revenue", __ui("收益统计")], ["audit", __ui("操作记录")]] as [Tab, string][]).map(([key, label]) => <button key={key} aria-pressed={tab === key} onClick={() => changeTab(key)}>{label}</button>)}<button className="creator-refresh" disabled={loading} onClick={() => { select(null); bump(n => n + 1); }}>{__ui("刷新")}</button></div>
