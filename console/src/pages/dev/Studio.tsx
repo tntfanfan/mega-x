@@ -768,7 +768,7 @@ export default function DevStudio() {
   const cellDetail = cellStatus === "running"
     ? t("dev.studio.cell.running")
     : cellFailed
-      ? t("dev.studio.cell.failed", { error: cellError || cellStatus })
+      ? t("dev.studio.cell.failed", { error: /^(?:service_unavailable|unavailable|error|frozen|unknown)$/.test(cellError || cellStatus) ? t("auth.error.unavailable") : (cellError || cellStatus) })
       : cellStatus === "provisioning" || cellStatus === "starting"
         ? t("dev.studio.cell.provisioning")
         : t("dev.studio.cell.status", { status: cellStatus || "unknown" });

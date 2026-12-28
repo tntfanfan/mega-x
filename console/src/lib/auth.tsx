@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../i18n/runtime";
 import {
   createContext,
   useCallback,
@@ -40,13 +41,13 @@ async function fetchMe(): Promise<{ me: Me | null; status: AuthStatus; errorMess
       }
       if (e.status === 403) {
         // Identity present but not allowed — keep any prior me? Spec: don't clear me.
-        return { me: null, status: "forbidden", errorMessage: "没有访问权限" };
+        return { me: null, status: "forbidden", errorMessage: __ui("没有访问权限") };
       }
       if (e.status === 503) {
-        return { me: null, status: "unavailable", errorMessage: "服务暂时不可用，请稍后重试" };
+        return { me: null, status: "unavailable", errorMessage: __ui("服务暂时不可用，请稍后重试") };
       }
     }
-    return { me: null, status: "unavailable", errorMessage: "网络异常，请稍后重试" };
+    return { me: null, status: "unavailable", errorMessage: __ui("网络异常，请稍后重试") };
   }
 }
 

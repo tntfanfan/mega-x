@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../i18n/runtime";
 /**
  * Studio try-run WebSocket: live tokens from the department lead and
  * every OpenClaw sub-agent.
@@ -76,7 +77,7 @@ export class TryChatWs {
     this.handlers.onStatus?.(`connecting ${url}`);
     const ws = new WebSocket(url);
     this.ws = ws;
-    this.readinessTimer = setTimeout(() => this.disconnect("服务连接超时，正在重试"), 45000);
+    this.readinessTimer = setTimeout(() => this.disconnect(__ui("服务连接超时，正在重试")), 45000);
     ws.onopen = () => {
       this.progress("waiting_services");
       this.handlers.onStatus?.("connected");
@@ -106,8 +107,8 @@ export class TryChatWs {
       }
     };
     ws.onerror = () => {
-      this.handlers.onStatus?.("WebSocket error");
-      this.disconnect("服务连接中断，正在重新连接");
+      this.handlers.onStatus?.(__ui("连接失败，请稍后重试。"));
+      this.disconnect(__ui("服务连接中断，正在重新连接"));
     };
   }
 
@@ -149,10 +150,10 @@ export class TryChatWs {
     this.heartbeatTimer = setTimeout(() => {
       if (!this.ready) return;
       if (!this.send({ type: "ping" })) {
-        this.disconnect("服务连接中断，正在重新连接");
+        this.disconnect(__ui("服务连接中断，正在重新连接"));
         return;
       }
-      this.heartbeatDeadline = setTimeout(() => this.disconnect("服务没有响应，正在重新连接"), 8000);
+      this.heartbeatDeadline = setTimeout(() => this.disconnect(__ui("服务没有响应，正在重新连接")), 8000);
     }, 10000);
   }
 
@@ -160,11 +161,11 @@ export class TryChatWs {
     const payload = typeof value === "string" ? { text: value, refs: [], clientMessageId: messageId() } : value;
     if (!this.ready || !this.ws || this.ws.readyState !== WebSocket.OPEN) return false;
     if (payload.refs.length && !this.supportsOutputRefs) {
-      this.handlers.onError?.("当前环境尚不支持产出物引用", { clientMessageId: payload.clientMessageId, code: "unsupported_refs" });
+      this.handlers.onError?.(__ui("当前环境尚不支持产出物引用"), { clientMessageId: payload.clientMessageId, code: "unsupported_refs" });
       return false;
     }
     if (this.busy) {
-      this.handlers.onError?.("busy: wait for the current turn to finish");
+      this.handlers.onError?.(__ui("请等待当前回复完成。"));
       return false;
     }
     this.busy = true;
@@ -182,13 +183,13 @@ export class TryChatWs {
   private send(obj: Record<string, unknown>): boolean {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
       this.busy = false;
-      this.handlers.onError?.("not connected", { clientMessageId: obj.client_message_id as string | undefined });
+      this.handlers.onError?.(__ui("尚未连接，请稍后重试。"), { clientMessageId: obj.client_message_id as string | undefined });
       return false;
     }
     try { this.ws.send(JSON.stringify(obj)); return true; }
     catch {
       this.busy = false;
-      this.handlers.onError?.("not connected", { clientMessageId: obj.client_message_id as string | undefined });
+      this.handlers.onError?.(__ui("尚未连接，请稍后重试。"), { clientMessageId: obj.client_message_id as string | undefined });
       return false;
     }
   }
@@ -272,7 +273,7 @@ export class TryChatWs {
       this.busy = false;
       const message = String(msg.message ?? "error");
       if (msg.code === "gateway_unavailable" || !this.ready || /^流式通道(不可用|已断开)/.test(message)) {
-        this.disconnect("服务正在启动或恢复连接，请稍候");
+        this.disconnect(__ui("服务正在启动或恢复连接，请稍候"));
         return;
       }
       const now = Date.now();

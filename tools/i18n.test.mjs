@@ -66,3 +66,27 @@ test('authored UI catalogs preserve every interpolation and have no draft marker
     assert.doesNotMatch(data[key], /ZXQ|«MISSING:/, key);
   }
 });
+
+
+test('authored UI calls include translations even in error and confirmation branches', () => {
+  const en = read('i18n/ui.en.json'), ar = read('i18n/ui.ar.json');
+  const missing = [];
+  function visitDirectory(dir) {
+    for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) { if (!['node_modules', 'dist'].includes(entry.name)) visitDirectory(file); continue; }
+      if (!/\.[tj]sx?$/.test(file) || /\.test\./.test(file)) continue;
+      const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+      function visit(node) {
+        if (ts.isCallExpression(node) && node.expression.getText(ast) === '__ui' && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) {
+          const key = node.arguments[0].text;
+          if (/[\u3400-\u9fff]/.test(key) && (!(key in en) || !(key in ar))) missing.push(`${path.relative(root, file)}: ${key}`);
+        }
+        ts.forEachChild(node, visit);
+      }
+      visit(ast);
+    }
+  }
+  for (const folder of ['console/src', 'account', 'shorts', 'novels']) visitDirectory(path.join(root, folder));
+  assert.deepEqual(missing, []);
+});

@@ -1,3 +1,4 @@
+import { loadUiLocale } from "./localeRuntime.mjs";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -22,7 +23,7 @@ function lib(name) {
   if (modules.has(name)) return modules.get(name);
   const source = readFileSync(new URL(`../src/lib/${name}.ts`, import.meta.url), "utf8").replaceAll("import.meta.env.VITE_API_BASE", "undefined");
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const context = vm.createContext({ exports: {}, require: path => lib(path.replace("./", "")), crypto: webcrypto,
+  const context = vm.createContext({ exports: {}, require: path => path.endsWith("i18n/runtime") ? loadUiLocale() : lib(path.replace("./", "")), crypto: webcrypto,
     URL, Set, Map, WebSocket: Socket, location: { protocol: "https:", host: "example.test" },
     setTimeout: () => 1, clearTimeout: () => {},
     localStorage: { getItem: k => storage.get(k) || null, setItem: (k, v) => storage.set(k, v) } });
@@ -267,7 +268,7 @@ test("session queries reach both same-origin and configured WebSocket API routes
   const source = readFileSync(new URL("../src/lib/tryChatWs.ts", import.meta.url), "utf8")
     .replaceAll("import.meta.env.VITE_API_BASE", JSON.stringify("https://api.example.test"));
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const context = vm.createContext({ exports: {}, require: path => lib(path.replace("./", "")), URL, WebSocket: Socket, setTimeout: () => 1, clearTimeout: () => {} });
+  const context = vm.createContext({ exports: {}, require: path => path.endsWith("i18n/runtime") ? loadUiLocale() : lib(path.replace("./", "")), URL, WebSocket: Socket, setTimeout: () => 1, clearTimeout: () => {} });
   vm.runInContext(js, context);
   const remote = new context.exports.TryChatWs(path, {});
   remote.connect();

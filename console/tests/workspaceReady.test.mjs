@@ -1,10 +1,12 @@
+import { loadUiLocale } from "./localeRuntime.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
 
-function setup() {
+function setup(locale = "zh") {
+  const errors = [];
   const timers = new Map();
   let timerId = 0;
   const sockets = [];
@@ -25,19 +27,19 @@ function setup() {
     location: { protocol: "https:", host: "mega-x.ai" },
     setTimeout: (fn, delay) => { timers.set(++timerId, { fn, delay }); return timerId; },
     clearTimeout: id => timers.delete(id),
-    require: () => ({ normalizeRefs: refs => refs || [], refsForApi: refs => refs, messageId: () => "message-1" }),
+    require: name => name.endsWith("i18n/runtime") ? loadUiLocale(locale) : ({ normalizeRefs: refs => refs || [], refsForApi: refs => refs, messageId: () => "message-1" }),
   });
   vm.runInContext(compiled, context);
   let availability = false;
   const client = new context.exports.TryChatWs("/v1/companies/c-test/chat/ws", {
     onReady: () => { availability = true; },
     onClose: () => { availability = false; },
-    onError: () => { if (!client.ready) availability = false; },
+    onError: (message) => { errors.push(message); if (!client.ready) availability = false; },
   });
   client.connect();
   const socket = sockets[0];
   socket.open();
-  return { client, socket, sockets, timers, available: () => availability,
+  return { client, socket, sockets, timers, errors, available: () => availability,
     tick: delay => { const [id, timer] = [...timers].find(([, value]) => value.delay === delay) || []; assert.ok(timer); timers.delete(id); timer.fn(); } };
 }
 
@@ -73,4 +75,16 @@ test("an unresponsive connection disables the workspace and clears heartbeat tim
   assert.equal(s.available(), false);
   s.client.close();
   assert.equal(s.timers.size, 0);
+});
+
+for (const locale of ['en','ar']) test(`connection errors use ${locale} while preserving readiness behavior`, () => {
+  const s = setup(locale);
+  s.socket.receive({type:'ready'});
+  s.socket.receive({type:'error',code:'gateway_unavailable',message:'gateway unreachable'});
+  assert.equal(s.available(),false);
+  assert.equal(s.client.sendPrompt('hello'),false);
+  assert.ok(s.errors.length);
+  for (const message of s.errors) assert.doesNotMatch(message, /[\u3400-\u9fff]|WebSocket error/);
+  if (locale === 'ar') assert.match(s.errors[0], /[\u0600-\u06ff]/);
+  s.client.close();
 });

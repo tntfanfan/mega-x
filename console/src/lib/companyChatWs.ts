@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../i18n/runtime";
 /**
  * Company chat WebSocket: OpenClaw lead + sub-agent tokens as they are
  * generated, instead of waiting for the whole `openclaw agent` process.
@@ -106,7 +107,7 @@ export class CompanyChatWs {
 
   sendPrompt(prompt: CompanyChatPrompt): void {
     if (!this.ready || !this.ws || this.ws.readyState !== WebSocket.OPEN) {
-      this.handlers.onError?.("not connected");
+      this.handlers.onError?.(__ui("尚未连接，请稍后重试。"));
       return;
     }
     this.busy = true;

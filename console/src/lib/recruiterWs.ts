@@ -1,3 +1,4 @@
+import { ui as __ui } from "../../../i18n/runtime";
 /**
  * Recruiter WebSocket client for Builder Studio.
  *
@@ -96,7 +97,7 @@ export class RecruiterWs {
       }
     };
     ws.onerror = () => {
-      this.handlers.onError?.("WebSocket error");
+      this.handlers.onError?.(__ui("连接失败，请稍后重试。"));
     };
   }
 
@@ -118,7 +119,7 @@ export class RecruiterWs {
 
   sendPrompt(text: string): void {
     if (this.busy) {
-      this.handlers.onError?.("busy: wait for the current turn to finish");
+      this.handlers.onError?.(__ui("请等待当前回复完成。"));
       return;
     }
     this.busy = true;
@@ -140,7 +141,7 @@ export class RecruiterWs {
   private send(obj: Record<string, unknown>): void {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
       this.busy = false;
-      this.handlers.onError?.("not connected");
+      this.handlers.onError?.(__ui("尚未连接，请稍后重试。"));
       return;
     }
     this.ws.send(JSON.stringify(obj));

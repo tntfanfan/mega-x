@@ -1,3 +1,4 @@
+import { resolveDeptDisplay, resolveDeptDesc } from "../../lib/depts";
 /**
  * /dev/home — MyDepts gallery (For Builders). Lists the builder's departments
  * (draft / in-review / published) and links into the Studio. v0 mock-driven.
@@ -161,11 +162,11 @@ export default function DevHome() {
                 <div className="flex items-start justify-between">
                   <span className="text-2xl">{d.emoji}</span>
                   {d.edit && (
-                    <span className="text-[11px] text-spark-flare">{d.edit.state}</span>
+                    <span className="text-[11px] text-spark-flare">{t(`admin.templates.state.${d.edit.state}`, {defaultValue:d.edit.state})}</span>
                   )}
                 </div>
-                <h3 className="font-display text-lg text-heading mt-2 group-hover:text-primary">{d.name}</h3>
-                <p className="text-[11px] text-muted mt-1 line-clamp-2">{d.short_desc}</p>
+                <h3 className="font-display text-lg text-heading mt-2 group-hover:text-primary">{resolveDeptDisplay(d.id, [d], t).name}</h3>
+                <p className="text-[11px] text-muted mt-1 line-clamp-2">{resolveDeptDesc(d, t)}</p>
                 <span className="mt-3 text-xs text-primary self-start">{t("dev.mydepts.official-edit")}</span>
               </button>
             ))}
