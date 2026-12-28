@@ -24,3 +24,5 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.book-card:hover,.spotlight-cover:hover{transform:none}}
 
 #book-list{scroll-margin-top:100px}@media(max-width:1050px){#book-list{scroll-margin-top:140px}}
+
+.edition-preview{display:flex;align-items:center;gap:28px;margin:24px 0}.edition-preview>div{flex:1}.edition-preview .studio-cover{width:160px;aspect-ratio:2/3;object-fit:cover;box-shadow:0 16px 40px #0006}@media(max-width:600px){.edition-preview{align-items:flex-start;flex-direction:column}}
