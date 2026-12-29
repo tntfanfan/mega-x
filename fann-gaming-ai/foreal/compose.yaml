@@ -13,6 +13,7 @@ services:
     pids_limit: 48
     restart: unless-stopped
     tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    env_file: ./providers.env
     environment:
       PYTHONDONTWRITEBYTECODE: "1"
       FOREAL_MEGAX_URL: http://127.0.0.1:30801/v1/me

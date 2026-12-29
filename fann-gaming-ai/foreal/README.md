@@ -16,7 +16,7 @@ Foreal 在独立窗口打开，避免现有商店 iframe 的沙箱阻止登录�
 
 设置 `FOREAL_MEGAX_URL` 后，游戏的每次 API 请求都向官网 `/v1/me` 验证 HttpOnly Cookie。岛屿归属由官网返回的账号编号确定；客户端发送的账号编号不作为身份凭据。换号、登出、跨来源写请求均被拒绝。WebSocket 每次消息也复核身份。该模式关闭匿名建档，独立原生部署不设置此变量则保持设备会话方式。
 
-生成服务未配置时明确显示待配置；上线不会把内置画稿标记为 AI 生成成功。当前没有 iOS App Store 下载链接。
+图片与对白使用真实生成服务；声音按用户确认沿用原 HTML 的角色音节音效，不接 Crystal TTS。密钥仅放在 `/srv/foreal/providers.env`（0600），由 Compose 的 `env_file` 注入，不能包含在 Web 导出或提交中。配置名称见 `foreal-server/.env.example`。首次启用配置时使用 `docker compose -f /srv/foreal/compose.yaml up -d --force-recreate game`，单纯 restart 不会重新加载环境变量。当前没有 iOS App Store 下载链接。
 
 ## 验收与回退
 
