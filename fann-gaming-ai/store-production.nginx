@@ -19,7 +19,7 @@
         proxy_set_header Host $host;
         proxy_redirect off;
     }
-    location ~ ^/(?:zh/|ar/)?fann-gaming-ai/(?:index.html)?$ {
+    location ~ ^/(?:zh/|ar/)?(?:fann-gaming-ai|account)/(?:index.html)?$ {
         try_files $uri $uri/index.html =404;
         add_header Cache-Control "no-cache" always;
     }
