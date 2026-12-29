@@ -52,9 +52,17 @@ class TestExchange(unittest.TestCase):
         self.assertEqual(c.get("/zh/fann-gaming-ai/").status_code, 200)
         self.assertTrue(c.get("/store-api/catalog").json()["identity"])
         current = c.get("/store-api/catalog?guandan_client=1").json()["games"]
-        self.assertEqual([g["id"] for g in current[:2]], ["metal-max","guandan"])
-        self.assertEqual(current[1]["web"], "/store-test/guandan/")
-        self.assertNotIn("guandan", [g["id"] for g in c.get("/store-api/catalog").json()["games"]])
+        self.assertEqual([g["id"] for g in current[:3]], ["metal-max","foreal","guandan"])
+        self.assertEqual(current[1]["web"], "/foreal/")
+        self.assertEqual(current[2]["web"], "/store-test/guandan/")
+        public = [g["id"] for g in c.get("/store-api/catalog").json()["games"]]
+        self.assertEqual(public[:3], ["metal-max", "foreal", "guandan"])
+        self.assertEqual(public.count("guandan"), 1)
+        self.assertEqual(public, [g["id"] for g in current])
+        legacy = c.get("/store-api/catalog?guandan_client=0").json()["games"]
+        self.assertEqual(public, [g["id"] for g in legacy])
+        self.assertNotIn("wyqxx", public)
+        self.assertNotIn("wyqxx", [g["id"] for g in current])
         self.assertEqual(c.get("/offline/guandan").status_code, 404)
         for p in ["auth/login", "save", "upload", "auth/trial", "revert/orbit"]:
             self.assertIn(c.post("/store-api/" + p).status_code, (404, 405))

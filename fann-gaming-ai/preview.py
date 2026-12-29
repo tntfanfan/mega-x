@@ -107,9 +107,9 @@ async def protect(request: Request, call_next):
 
 
 @app.get("/store-api/catalog")
-def catalog(guandan_client: bool = False, wyqxx_client: bool = False):
-    # Only the test build opts in. The public storefront keeps its existing catalog.
-    tables = [guandan()] if guandan_client else []
+def catalog(wyqxx_client: bool = False):
+    # Guandan is visible in both storefronts; cultivation still requires test opt-in.
+    tables = [guandan()]
     if wyqxx_client and sects.client.is_file() and sects.rules.is_file():
         tables.append(wyqxx())
     return dict(
