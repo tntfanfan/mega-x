@@ -33,6 +33,7 @@ import orbit from "./art/orbit.png";
 import atlas from "./art/atlas.png";
 import guandanArt from "./art/guandan.svg";
 import GameCredits from "./GameCredits.jsx";
+import GameCommerce from "./GameCommerce.jsx";
 import { accountHref, watchSession } from "../account/links";
 import "./store.css";
 
@@ -83,7 +84,7 @@ async function api(url, data) {
       "auth/wallet": "/v1/me/wallet",
     }[url];
   const r = await fetch(
-    platform || storeApi + "/store-api/" + url,
+    platform || (hosted && url.startsWith("commerce/") ? "/v1/game-commerce/" + url.slice(9) : storeApi + "/store-api/" + url),
     data === undefined
       ? {}
       : {
@@ -383,13 +384,18 @@ function Store({ data }) {
     document.title = (g ? label(g) : views[v] || "Store") + " · FannX Games";
   }, [route]);
   useEffect(() => {
-    if (["exchange", "wallet", "diamonds", "jade", "ai-native"].includes(v)) location.replace(accountUrl("wallet"));
+    if (["wallet", "jade", "ai-native"].includes(v)) location.replace(accountUrl("wallet"));
   }, [v]);
   if (v === "admin-credits") {
     if (user === undefined) return <div className="empty">{__ui("正在连接…")}</div>;
     if (!user) return <GoToAccount />;
     if (!roles.includes("admin")) return <div className="empty">{t("仅管理员可操作", "Administrators only")}<a href={home}>{__ui("返回商店")}</a></div>;
-    return <GameCredits {...{api, t, home}} userId={user.id} />;
+    return <GameCredits key={user.id} {...{api, t, home}} userId={user.id} />;
+  }
+  if (["exchange", "diamonds"].includes(v)) {
+    if (user === undefined) return <div className="empty">{__ui("正在连接…")}</div>;
+    if (!user) return <GoToAccount />;
+    return <GameCommerce key={user.id} {...{api, t, home}} userId={user.id} initialGame={v === "diamonds" ? "guandan" : g?.id}/>;
   }
   if (v === "play" && g && playable(g) && !g.external) {
     if (user === undefined)
@@ -512,6 +518,8 @@ function Store({ data }) {
               }}
             />
           </label>
+          <a className="walletLink" href="#exchange">{t("兑换游戏币", "Buy currency")}</a>
+          {roles.includes("admin") && <a className="walletLink" href="#admin-credits">{t("游戏币管理", "Game currency")}</a>}
           {exchangeGame && (
             <button
               className="walletLink"
@@ -746,6 +754,7 @@ function Store({ data }) {
         )}
       </main>
       <footer className="wrap">
+        <a href="#exchange">{t("兑换游戏币", "Buy game currency")}</a>
         <a href={root}>↖ Mega X</a>
         <span>© FannX Games</span>
         <LanguageMenu/>

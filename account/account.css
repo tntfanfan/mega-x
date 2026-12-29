@@ -100,3 +100,8 @@ h2 { font-size:20px; font-weight:600 }
  .recharge { padding:24px }
 }
 @media(max-height:760px) { .gate { padding:8px 0 24px } .tabs { margin-bottom:16px } form { gap:12px } }
+.recharge { max-height:90vh; overflow-y:auto; }
+.recharge select { width:100%; padding:12px; border:1px solid #333b4a; border-radius:8px; background:#151b25; color:inherit; font:inherit; }
+.checkoutReview { margin-block:18px; padding-block:12px; border-top:1px solid #333b4a; }
+.checkoutReview small { display:block; overflow-wrap:anywhere; margin-top:14px; }
+.rechargeHistory { display:grid; gap:8px; }

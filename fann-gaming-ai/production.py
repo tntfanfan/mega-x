@@ -1,6 +1,9 @@
 """Public game catalog. No test wallet, simulated payments or test game mounts."""
 
 import httpx
+import os
+from pathlib import Path
+import secrets
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import Response
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -23,9 +26,10 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["180.184.177.162"])
 @app.middleware("http")
 async def protect(request: Request, call_next):
     if request.method not in ("GET", "HEAD"):
-        if not request.url.path.startswith("/store-api/admin/"):
+        bridge = request.url.path.startswith("/store-api/bridge/")
+        if not bridge and not request.url.path.startswith("/store-api/admin/"):
             return Response(status_code=405)
-        if request.headers.get("origin") != "https://180.184.177.162" or request.headers.get("x-fann") != "1":
+        if not bridge and (request.headers.get("origin") != "https://180.184.177.162" or request.headers.get("x-fann") != "1"):
             return Response(status_code=403)
     response = await call_next(request)
     response.headers.update({
@@ -53,6 +57,30 @@ def health():
 
 app.get("/demo/{key}")(online)
 app.get("/offline/{key}")(offline)
+
+
+@app.post("/store-api/bridge/{game}")
+async def game_bridge(game: str, request: Request):
+    token_path = os.environ.get("MEGAX_COMMERCE_TOKEN_FILE", "")
+    token = Path(token_path).read_text().strip() if token_path else ""
+    supplied = request.headers.get("authorization", "").removeprefix("Bearer ")
+    if len(token) < 32 or not secrets.compare_digest(token.encode(), supplied.encode()):
+        raise HTTPException(401)
+    endpoint = {"metal-max": "http://127.0.0.1:8000/api/store/commerce",
+                "guandan": "http://172.17.0.1:7336/api/commerce",
+                "foreal": "http://172.17.0.1:7334/v1/commerce"}.get(game)
+    if not endpoint:
+        raise HTTPException(404)
+    raw = await request.body()
+    if len(raw) > 4096:
+        raise HTTPException(413)
+    try:
+        async with httpx.AsyncClient(timeout=22, trust_env=False) as client:
+            result = await client.post(endpoint, content=raw, headers={
+                "Authorization": "Bearer " + token, "Content-Type": "application/json"})
+        return Response(result.content, status_code=result.status_code, media_type="application/json")
+    except httpx.HTTPError:
+        raise HTTPException(503, "Game outcome pending") from None
 
 
 async def administrator(request):

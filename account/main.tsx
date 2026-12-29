@@ -12,6 +12,7 @@ import { AuthProvider, useAuth } from "../console/src/lib/auth";
 import { api, ApiError, type Me, type Wallet } from "../console/src/lib/api";
 import { safeReturn } from "./links";
 import "./account.css";
+import Recharge from "./Recharge.jsx";
 
 const zh = locale === "zh";
 const t = (cn: string, en: string) => zh ? cn : en;
@@ -124,35 +125,12 @@ function SignIn() {
   </main>;
 }
 
-function Recharge({ user, close }: { user: Me["user"]; close: () => void }) {
-  const [amount, set] = useState("");
-  const [copied, copy] = useState(false);
-  const valid = /^\d{1,8}(\.\d{1,2})?$/.test(amount) && Number(amount) > 0;
-  const note = __ui("请协助为我的 Mega X 账号充值。") +
-    "\n" + user.email + "\n" + user.id + "\nCNY " + amount;
-  return <div className="veil" onClick={close}>
-    <section className="panel recharge" role="dialog" aria-modal="true" aria-labelledby="rechargeTitle" onClick={e => e.stopPropagation()}>
-      <button className="dismiss" onClick={close} aria-label={__ui("关闭")}><X/></button>
-      <h2 id="rechargeTitle">{__ui("联系管理员充值")}</h2>
-      <p className="sub">{__ui("目前由管理员处理充值。复制申请或打开邮件，发送后等待管理员确认。此页面不会扣款。")}</p>
-      <label>{__ui("充值金额（元）")}<input autoFocus inputMode="decimal" value={amount} placeholder="0.00"
-        onChange={e => { set(e.target.value); copy(false); }}/></label>
-      <p className="sub">{__ui("收款账号")}　{user.email}</p>
-      <a className="cta" aria-disabled={!valid} href={valid ? "mailto:info@megaxholdings.com?subject=" +
-        encodeURIComponent(__ui("Mega X 充值咨询")) + "&body=" + encodeURIComponent(note) : undefined}><Mail size={17}/>{__ui("打开邮件")}</a>
-      <button className="back" disabled={!valid} onClick={async () => {
-        try { await navigator.clipboard.writeText(note); copy(true); } catch { window.prompt(__ui("复制申请"), note); }
-      }}>{copied ? <Check size={16}/> : <Copy size={16}/>}{copied ? __ui("已复制") : __ui("复制申请")}</button>
-      <p className="support">info@megaxholdings.com</p>
-    </section>
-  </div>;
-}
 
 function Dashboard({ user }: { user: Me["user"] }) {
   const { logout } = useAuth();
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [version, refresh] = useState(0);
-  const [charging, charge] = useState(false);
+  const [charging, charge] = useState(query.get("recharge") === "1");
   const [leaving, leave] = useState(false);
   const [error, fail] = useState(false);
   const ready = wallet?.status === "ready" ? wallet : null;
@@ -212,9 +190,9 @@ function Dashboard({ user }: { user: Me["user"] }) {
       <a className="panel" href={root + "shorts/?view=creator"}><Film/><div><strong>{__ui("短剧创作者中心")}</strong><p>{__ui("管理上架、每集定价与分账收益。")}</p></div><ChevronRight/></a>
       <a className="panel" href={root + "shorts/"}><Film/><div><strong>{__ui("Mega X 短剧")}</strong><p>{__ui("发现原创故事，继续你的追剧。")}</p></div><ChevronRight/></a>
       <a className="panel" href={consoleLink}><BriefcaseBusiness/><div><strong>AI Native · Phyntom X8</strong><p>{__ui("进入工作台，使用 Mega X 余额。")}</p></div><ChevronRight/></a>
-      <a className="panel" href={store}><Gamepad2/><div><strong>{__ui("游戏商店")}</strong><p>{__ui("开始游戏")}</p></div><ChevronRight/></a>
+      <a className="panel" href={store + "#exchange"}><Gamepad2/><div><strong>{t("兑换游戏币", "Buy game currency")}</strong><p>{t("选择游戏和角色，使用钱包余额兑换。", "Choose a game and character, then pay with your wallet.")}</p></div><ChevronRight/></a>
     </section>
-    {charging && <Recharge user={user} close={() => charge(false)}/>}
+    {charging && <Recharge user={user} close={() => { charge(false); refresh(n => n + 1); }}/>}
   </main>;
 }
 

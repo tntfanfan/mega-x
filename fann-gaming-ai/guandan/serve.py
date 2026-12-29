@@ -19,6 +19,7 @@ from game_server.accounts import Session
 from game_server.game_service import clone
 from diamonds import DIAMONDS_PER_POINT, MAX_POINTS, player_id
 from megax_admin import AdminCredit
+from megax_commerce import GameCommerce
 
 HOST = "180.184.177.162"
 ORIGIN = "https://" + HOST
@@ -266,12 +267,33 @@ class AdministratorCredit(web.RequestHandler):
             updated["account"][order.currency] = balance
             receipt = dict(request_id=order.request_id, player=order.player, currency=order.currency,
                            amount=order.amount, before=before, balance=balance, actor=actor)
-            journal = game.ledger(uid, updated, current["account"], "管理员游戏币充值",
+            label = "Mega X 钱包兑换" if getattr(order, "purpose", "") == "purchase" else "管理员游戏币充值"
+            journal = game.ledger(uid, updated, current["account"], label,
                                   {"admin_credit": payload, "receipt": json.dumps(receipt)}, ref)
             await game.db.write([("u", uid, 0, updated), journal,
                                  ("c", ref, 0, {"payload": payload, "receipt": receipt})])
             game.users[uid] = updated
             return dict(receipt, replayed=False)
+
+
+class CommerceHandler(web.RequestHandler):
+    async def post(self):
+        self.set_header("Cache-Control", "no-store")
+        action, identity, actor, order = GameCommerce.request(self)
+        game = self.settings["game"]
+        uid = player_id(identity["id"])
+        if action == "characters":
+            rows = await game.db.call(game.db.rows, 'u', uid)
+            if not rows:
+                self.finish({"characters": []})
+                return
+            account = (await game.load(uid))["account"]
+            self.finish({"characters": [dict(id=identity["id"], name=account.get("name") or "掼蛋玩家",
+                detail="掼蛋账号", balances={key: account[key] for key in ("diamonds", "eggs")})]})
+            return
+        if order.player != identity["id"] or order.currency not in ("diamonds", "eggs"):
+            raise web.HTTPError(409)
+        self.finish(await AdministratorCredit.grant(game, actor, order))
 
 
 class Health(web.RequestHandler):
@@ -287,6 +309,7 @@ def application(game, accounts, production=False):
         [
             (r"/api/health", Health),
             (r"/api/admin-credit", AdministratorCredit),
+            (r"/api/commerce", CommerceHandler),
             (r"/return.js", ReturnScript, {"home":
                 "/zh/fann-gaming-ai/" if production else "/store-test/zh/fann-gaming-ai/"}),
             (r"/ws/([0-9]{6})", Socket),

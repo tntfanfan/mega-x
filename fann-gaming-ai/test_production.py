@@ -1,4 +1,7 @@
 import json
+import os
+import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 import httpx
@@ -7,6 +10,20 @@ import production
 
 
 class ProductionTest(unittest.TestCase):
+    def test_commerce_relay_requires_internal_token_and_fixed_game(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            token = Path(tmp) / 'token'
+            token.write_text('x' * 64)
+            with patch.dict(os.environ, {'MEGAX_COMMERCE_TOKEN_FILE': str(token)}):
+                self.client.cookies.set('phyntom_session', 'admin')
+                self.assertEqual(self.client.post('/store-api/bridge/metal-max', json={}).status_code, 401)
+                self.assertEqual(self.calls, [])
+                headers = {'Authorization': 'Bearer ' + 'x' * 64}
+                self.assertEqual(self.client.post('/store-api/bridge/arbitrary-host', json={}, headers=headers).status_code, 404)
+                self.assertEqual(self.client.post('/store-api/bridge/metal-max', json={'action':'characters'}, headers=headers).status_code, 200)
+                self.assertEqual(self.calls[-1].url.path, '/api/store/commerce')
+                self.assertEqual(self.calls[-1].headers['Authorization'], headers['Authorization'])
+
     def setUp(self):
         self.calls = []
         original = httpx.AsyncClient

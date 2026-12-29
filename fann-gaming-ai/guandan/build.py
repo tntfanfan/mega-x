@@ -91,6 +91,7 @@ def build(out, production=False):
         (HERE / "serve.py", "guandan-server/serve.py"),
         (HERE.parent / "diamonds.py", "guandan-server/diamonds.py"),
         (ROOT / "plugins/megax_admin.py", "guandan-server/megax_admin.py"),
+        (ROOT / "plugins/megax_commerce.py", "guandan-server/megax_commerce.py"),
     ]
     for group, glob in [("game_server", "*.py"), ("data", "*.json")]:
         files.extend(

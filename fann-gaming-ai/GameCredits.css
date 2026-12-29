@@ -11,3 +11,14 @@
 .gameCredits fieldset:disabled { opacity: .65; }
 .gameCredits [role="status"] { color: #b3fa51; }
 .gameCredits [role="alert"] { color: #ffb8b8; }
+.gameCredits fieldset { display: grid; gap: 16px; border: 0; padding: 0; margin: 0 0 20px; }
+.gameCredits .accountSearch { margin-bottom: 20px; display: grid; gap: 14px; }
+.accountResults { display: grid; gap: 8px; }
+.accountResults button { text-align: start; display: grid; gap: 6px; padding: 14px; background: #19222d; color: inherit; border: 1px solid #415165; border-radius: 8px; }
+.accountResults button[aria-pressed="true"] { border-color: #b3fa51; }
+.accountResults span, .commerceHistory small { overflow-wrap: anywhere; opacity: .8; }
+.commerceHistory { display: grid; gap: 10px; }
+.commerceHistory article { display: grid; gap: 8px; padding: 16px; border: 1px solid #2d3845; border-radius: 10px; }
+.orderReview { border-top: 1px solid #415165; padding-top: 16px; }
+.orderReview button { margin-inline-end: 10px; }
+.gameCredits button:disabled { opacity: .5; cursor: not-allowed; }

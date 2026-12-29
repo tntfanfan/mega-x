@@ -5,16 +5,16 @@
 - Metal Max 使用 `:8443/?embed=megax`，保留官网登录、角色和真实游戏消费。
 - 掼蛋使用 `/games/guandan/`，沿用原账号、存档和游戏币账本，不复制模拟积分。
 - Foreal 使用 `/foreal/`。
-- 官网钱包 `/v1/me/wallet` 和已有正常充值、消费流程保持独立；不将模拟点数兑换改作真钱购买。
+- 官网钱包 `/v1/me/wallet` 使用真实 NewAPI 余额；充值入口 `/zh/account/?view=wallet&recharge=1`，游戏兑换入口 `#exchange`。支付渠道或原子扣款接口未配置时明确显示未开放。
 - 原 `/store-test/` 和 `:8443/store-test.html` 下线。历史账本留存备份，模拟充值、测试点兑换与公开测试入口不再发布。
 
 ## 管理员游戏币直充
 
-管理员在游戏板块页脚打开「游戏币管理」。服务端重新校验 Mega X 会话的 admin 角色，各游戏在入账前再次校验，不接受请求里的角色或操作者。
+管理员在游戏板块顶部或页脚打开「游戏币管理」，搜索邮箱或昵称，选择账号、游戏和角色，再填写数量与原因并确认。无需手填玩家 ID。服务端重新校验 Mega X 会话的 admin 角色，各游戏在入账前再次校验角色归属。
 
-支持 Metal Max 的 ISC（目标 Player-ID）、掼蛋的钻石和金蛋（目标 Mega X user-ID）、Foreal 的岛币（目标小岛 ID）。目标必须已存在。每笔填入数量和原因；请求编号、操作者、目标、币种、金额、前后余额与真实游戏账本一并提交。原订单重试只回读回执，参数不同则拒绝。这项管理操作不扣用户钱包余额。
+支持 Metal Max 的 ISC、掼蛋的钻石和金蛋、Foreal 的岛币。目标必须已存在。请求编号、操作者、目标、币种、金额、前后余额与真实游戏账本一并提交。原订单重试只回读回执，参数不同则拒绝。这项管理操作不扣用户钱包余额。
 
-共享鉴权与请求约定位于 `plugins/megax_admin.py`。掼蛋构建器自动打包；Foreal 发布时复制到 server/ 并设 `FOREAL_MEGAX_ADMIN=1`。Metal Max 从 plugins 直接加载。开发机无需开启 Foreal 管理端点。
+订单和支付服务位于 `platform/game_commerce`，共享内部协议位于 `plugins/megax_commerce.py`。掼蛋构建器自动打包；Foreal 发布时同时复制 `megax_admin.py` 和 `megax_commerce.py` 到 server/。平台、发行服务与游戏通过独立 token 连接，配置见 `platform/game_commerce/README.md`。
 
 ## 构建与上线
 
@@ -53,7 +53,9 @@ npm run fann:local
 
 local.py 只监听 127.0.0.1。运营接口没有正式角色鉴权，禁止将本地应用代理到公网。文件上传只做类型和大小初筛，已知文件地址可直接读取。
 
-## 官网同域测试
+## 历史测试方案（已下线，仅供研发参考）
+
+以下入口与模拟账本不属于当前官网，不得恢复到公开发行环境。
 
 [我要去修行](https://180.184.177.162/store-test/zh/fann-gaming-ai/#game/wyqxx)提供竖屏网页试玩，登录 Mega X 后可创建宗门，进度按账号保存。每个测试点兑换 10 仙玉。构建、试玩限制和验收流程见[修行接入说明](wyqxx/README.md)。
 
