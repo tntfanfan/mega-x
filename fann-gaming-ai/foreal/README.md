@@ -18,6 +18,8 @@ Foreal 在独立窗口打开，避免现有商店 iframe 的沙箱阻止登录�
 
 图片与对白使用真实生成服务；声音按用户确认沿用原 HTML 的角色音节音效，不接 Crystal TTS。密钥仅放在 `/srv/foreal/providers.env`（0600），由 Compose 的 `env_file` 注入，不能包含在 Web 导出或提交中。配置名称见 `foreal-server/.env.example`。首次启用配置时使用 `docker compose -f /srv/foreal/compose.yaml up -d --force-recreate game`，单纯 restart 不会重新加载环境变量。当前没有 iOS App Store 下载链接。
 
+原生端使用 `/foreal/v1/native/start`、`poll`、`revoke` 和 `/foreal/native/approve`，在系统浏览器核对授权码并由官网账号确认。Nginx 只透传官网身份 Cookie 与 `foreal_device_csrf`，后者是授权表单的 CSRF 防护，不能省略。设备 Bearer 会话单独存储哈希、到期时间和撤销状态，不依赖把浏览器 Cookie 复制到 Godot。
+
 ## 验收与回退
 
 检查 `/foreal/health`、`/foreal/index.wasm`、官网游戏目录中的 `foreal` 条目；匿名 `/foreal/v1/islands` 应为 401。通过官网账号进入游戏后验证建岛、刷新续档及账号隔离。
