@@ -1,0 +1,30 @@
+name: guandan-production
+services:
+  game:
+    image: human.cycyai.com:5001/lgh:0.0.3
+    pull_policy: never
+    restart: unless-stopped
+    network_mode: host
+    user: "65534:65534"
+    working_dir: /game/guandan-server
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 224m
+    cpus: 0.5
+    pids_limit: 48
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    volumes:
+      - ./app:/game:ro
+      - ./secrets/mysql.json:/config/mysql.json:ro
+      - /root/workspace/.container/game-venv:/workspace/LGH2/.container/game-venv:ro
+      - /root/workspace/.container/uv-python:/workspace/LGH2/.container/uv-python:ro
+    environment:
+      GUANDAN_ENV: production
+      TTIGD_MYSQL_CONFIG: /config/mysql.json
+      PYTHONDONTWRITEBYTECODE: "1"
+    entrypoint: ["/workspace/LGH2/.container/game-venv/bin/python","serve.py"]
+    logging:
+      options:
+        max-size: 3m
+        max-file: "2"

@@ -1,0 +1,13 @@
+.gameCredits { max-width: 680px; padding-block: 32px; }
+.gameCredits h1 { font-size: clamp(28px, 5vw, 42px); }
+.gameCredits p { line-height: 1.7; overflow-wrap: anywhere; }
+.gameCredits form { padding: 24px; background: #111820; border: 1px solid #2d3845; border-radius: 14px; }
+.gameCredits label { display: grid; gap: 7px; }
+.gameCredits select, .gameCredits input:not([type="checkbox"]) {
+  color: #f2f5f8; background: #19222d; border: 1px solid #415165;
+  border-radius: 7px; padding: 11px; width: 100%; font: inherit; margin: 0;
+}
+.gameCredits :is(select,input):focus-visible { outline: 2px solid #b3fa51; outline-offset: 2px; }
+.gameCredits fieldset:disabled { opacity: .65; }
+.gameCredits [role="status"] { color: #b3fa51; }
+.gameCredits [role="alert"] { color: #ffb8b8; }

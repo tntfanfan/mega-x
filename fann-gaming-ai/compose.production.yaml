@@ -1,0 +1,28 @@
+name: fann-production
+services:
+  store:
+    image: human.cycyai.com:5001/lgh:0.0.3
+    pull_policy: never
+    network_mode: host
+    user: "65534:65534"
+    working_dir: /app
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    cpus: 0.25
+    pids_limit: 32
+    restart: unless-stopped
+    tmpfs: ["/tmp:size=8m,noexec,nosuid"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./app:/app:ro
+      - /root/workspace/.container/game-venv:/workspace/LGH2/.container/game-venv:ro
+      - /root/workspace/.container/uv-python:/workspace/LGH2/.container/uv-python:ro
+    entrypoint: ["/workspace/LGH2/.container/game-venv/bin/python","-m","uvicorn"]
+    command: ["production:app","--host","172.17.0.1","--port","7335","--no-access-log","--no-proxy-headers"]
+    logging:
+      options:
+        max-size: 3m
+        max-file: "2"

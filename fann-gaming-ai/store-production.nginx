@@ -1,0 +1,25 @@
+    # Production game catalog and arcade packages; no sandbox ledger routes.
+    location = /store-test { return 410; }
+    location ^~ /store-test/ { return 410; }
+    location = /games/ { return 302 /zh/fann-gaming-ai/; }
+    location ^~ /games/guandan/ {
+        client_max_body_size 4k;
+        proxy_pass http://host.docker.internal:7336/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Cookie "phyntom_session=$cookie_phyntom_session";
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 75s;
+        proxy_redirect off;
+    }
+    location ^~ /games/ {
+        client_max_body_size 4k;
+        proxy_pass http://host.docker.internal:7335/;
+        proxy_set_header Host $host;
+        proxy_redirect off;
+    }
+    location ~ ^/(?:zh/|ar/)?fann-gaming-ai/(?:index.html)?$ {
+        try_files $uri $uri/index.html =404;
+        add_header Cache-Control "no-cache" always;
+    }

@@ -1,6 +1,8 @@
 """Private Mega X test entry. The original game entrypoint keeps local logins."""
 
 import asyncio
+import json
+import os
 from collections import defaultdict
 import mimetypes
 import re
@@ -16,6 +18,7 @@ from game_server import guandan_server as gd
 from game_server.accounts import Session
 from game_server.game_service import clone
 from diamonds import DIAMONDS_PER_POINT, MAX_POINTS, player_id
+from megax_admin import AdminCredit
 
 HOST = "180.184.177.162"
 ORIGIN = "https://" + HOST
@@ -163,11 +166,14 @@ class Socket(Hosted, gd.RoomSocket):
 
 
 class ReturnScript(web.RequestHandler):
+    def initialize(self, home):
+        self.home = home
+
     def get(self):
         self.set_header("Content-Type", "text/javascript")
         self.finish(
             "if(parent!==window)parent.postMessage('guandan:login',location.origin);"
-            "else location.replace('/store-test/zh/fann-gaming-ai/#play/guandan')"
+            f"else location.replace('{self.home}#play/guandan')"
         )
 
 
@@ -228,24 +234,68 @@ def delivery_server(game, path):
     return server
 
 
+class AdministratorCredit(web.RequestHandler):
+    async def post(self):
+        self.set_header("Cache-Control", "no-store")
+        actor = await AdminCredit.authorize(self)
+        order = AdminCredit.parse(self.request.body)
+        if order.currency not in ("diamonds", "eggs") or not re.fullmatch(r"user-[a-f0-9]{24}", order.player):
+            raise web.HTTPError(400)
+        self.finish(await self.grant(self.settings["game"], actor, order))
+
+    @staticmethod
+    async def grant(game, actor, order):
+        uid, ref, payload = player_id(order.player), order.reference(actor), order.payload(actor)
+        async with game.locks["admin:" + ref], game.locks[uid]:
+            prior = await game.db.call(game.db.rows, "c", ref)
+            if prior:
+                record = prior[0][2]
+                if record["payload"] != payload:
+                    raise web.HTTPError(409)
+                return dict(record["receipt"], replayed=True)
+            rows = await game.db.call(game.db.rows, 'u', uid)
+            if not rows:
+                raise web.HTTPError(404, reason="Player has not entered this game")
+            current = await game.load(uid)
+            updated = clone(current)
+            before = updated["account"][order.currency]
+            balance = before + order.amount
+            if balance > 9_007_199_254_740_991:
+                raise web.HTTPError(409)
+            updated["rev"] += 1
+            updated["account"][order.currency] = balance
+            receipt = dict(request_id=order.request_id, player=order.player, currency=order.currency,
+                           amount=order.amount, before=before, balance=balance, actor=actor)
+            journal = game.ledger(uid, updated, current["account"], "管理员游戏币充值",
+                                  {"admin_credit": payload, "receipt": json.dumps(receipt)}, ref)
+            await game.db.write([("u", uid, 0, updated), journal,
+                                 ("c", ref, 0, {"payload": payload, "receipt": receipt})])
+            game.users[uid] = updated
+            return dict(receipt, replayed=False)
+
+
 class Health(web.RequestHandler):
     def get(self):
         if self.settings["game"].db.failed:
             raise web.HTTPError(503)
-        self.finish({"status": "ok", "version": gd.VERSION})
+        self.finish({"status": "ok", "version": gd.VERSION,
+                     "environment": self.settings["environment"]})
 
 
-def application(game, accounts):
+def application(game, accounts, production=False):
     return web.Application(
         [
             (r"/api/health", Health),
-            (r"/return.js", ReturnScript),
+            (r"/api/admin-credit", AdministratorCredit),
+            (r"/return.js", ReturnScript, {"home":
+                "/zh/fann-gaming-ai/" if production else "/store-test/zh/fann-gaming-ai/"}),
             (r"/ws/([0-9]{6})", Socket),
             (r"/api/(.*)", API),
             (r"/(.*)", Public, {"path": str(gd.PUBLIC)}),
         ],
         game=game,
         accounts=accounts,
+        environment="production" if production else "test",
         websocket_max_message_size=4096,
         websocket_ping_interval=25,
         websocket_ping_timeout=20,
@@ -253,11 +303,16 @@ def application(game, accounts):
 
 
 async def run():
+    mode = os.environ.get("GUANDAN_ENV", "test")
+    if mode not in ("test", "production"):
+        raise ValueError("GUANDAN_ENV must be test or production")
+    production = mode == "production"
+    # Preserve the existing account namespace and currency ledger during promotion.
     game = gd.Game("guandan")
     accounts = Portal()
-    server = HTTPServer(application(game, accounts), max_body_size=8192)
-    credit = delivery_server(game, "/delivery/credit.sock")
-    server.listen(7332, address="172.17.0.1")
+    server = HTTPServer(application(game, accounts, production), max_body_size=8192)
+    credit = None if production else delivery_server(game, "/delivery/credit.sock")
+    server.listen(7336 if production else 7332, address="172.17.0.1")
     for fn, interval in [
         (accounts.sweep, 25000),
         (game.db.keepalive, 60000),
@@ -268,7 +323,8 @@ async def run():
     try:
         await asyncio.Event().wait()
     finally:
-        credit.stop()
+        if credit:
+            credit.stop()
         server.stop()
         game.db.close()
 

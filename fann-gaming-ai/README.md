@@ -1,3 +1,37 @@
+# FannX 游戏发行
+
+官网游戏板块只使用正式入口，目录与发行接口位于 `/games/store-api/`。
+
+- Metal Max 使用 `:8443/?embed=megax`，保留官网登录、角色和真实游戏消费。
+- 掼蛋使用 `/games/guandan/`，沿用原账号、存档和游戏币账本，不复制模拟积分。
+- Foreal 使用 `/foreal/`。
+- 官网钱包 `/v1/me/wallet` 和已有正常充值、消费流程保持独立；不将模拟点数兑换改作真钱购买。
+- 原 `/store-test/` 和 `:8443/store-test.html` 下线。历史账本留存备份，模拟充值、测试点兑换与公开测试入口不再发布。
+
+## 管理员游戏币直充
+
+管理员在游戏板块页脚打开「游戏币管理」。服务端重新校验 Mega X 会话的 admin 角色，各游戏在入账前再次校验，不接受请求里的角色或操作者。
+
+支持 Metal Max 的 ISC（目标 Player-ID）、掼蛋的钻石和金蛋（目标 Mega X user-ID）、Foreal 的岛币（目标小岛 ID）。目标必须已存在。每笔填入数量和原因；请求编号、操作者、目标、币种、金额、前后余额与真实游戏账本一并提交。原订单重试只回读回执，参数不同则拒绝。这项管理操作不扣用户钱包余额。
+
+共享鉴权与请求约定位于 `plugins/megax_admin.py`。掼蛋构建器自动打包；Foreal 发布时复制到 server/ 并设 `FOREAL_MEGAX_ADMIN=1`。Metal Max 从 plugins 直接加载。开发机无需开启 Foreal 管理端点。
+
+## 构建与上线
+
+```powershell
+node fann-gaming-ai/build-production.mjs
+python fann-gaming-ai/guandan/build.py --production
+python -m unittest discover -s fann-gaming-ai -p test_production.py -v
+```
+
+发行接口使用 `compose.production.yaml`，监听 172.17.0.1:7335；掼蛋使用 `guandan/compose.production.yaml`，监听 7336。切换前备份页面、服务代码、SQLite 与掼蛋数据库，停止旧模拟商店的重试任务。掼蛋沿用原数据库配置与 namespace，先停止旧 game 进程再启动正式 game，数据库服务保持运行。按 `store-production.nginx` 更新游戏 location，保留账号 API、Foreal 代理和其他站点配置；nginx -t 通过后 reload。
+
+前端只同步本次构建的 `_fann/` 和三个语言的 `fann-gaming-ai/index.html`，不覆盖官网其他页面。旧测试构建脚本与下面的历史说明仅供研发追溯，不用于公开发行。
+
+---
+
+## 历史研发记录（已下线）
+
 # FannX 游戏商店
 
 ## 本地预览
@@ -23,7 +57,7 @@ local.py 只监听 127.0.0.1。运营接口没有正式角色鉴权，禁止将�
 
 [我要去修行](https://180.184.177.162/store-test/zh/fann-gaming-ai/#game/wyqxx)提供竖屏网页试玩，登录 Mega X 后可创建宗门，进度按账号保存。每个测试点兑换 10 仙玉。构建、试玩限制和验收流程见[修行接入说明](wyqxx/README.md)。
 
-掼蛋已进入官网与测试商店的默认游戏目录，无需 `guandan_client` 参数。官网[详情页](https://180.184.177.162/zh/fann-gaming-ai/#game/guandan)和[开始游戏](https://180.184.177.162/zh/fann-gaming-ai/#play/guandan)连接现有独立掼蛋测试服；测试商店入口继续可用。使用官网账号进入，支持电脑和手机横屏。游戏自带的金蛋、钻石和练习存档仅存在于独立的掼蛋测试库中。子模块和服务的构建、验收、回退见[掼蛋接入说明](guandan/README.md)。
+历史版本中，掼蛋进入官网与测试商店的默认游戏目录，无需 `guandan_client` 参数。官网[详情页](https://180.184.177.162/zh/fann-gaming-ai/#game/guandan)和[开始游戏](https://180.184.177.162/zh/fann-gaming-ai/#play/guandan)连接现有独立掼蛋测试服；测试商店入口继续可用。使用官网账号进入，支持电脑和手机横屏。游戏自带的金蛋、钻石和练习存档仅存在于独立的掼蛋测试库中。子模块和服务的构建、验收、回退见[掼蛋接入说明](guandan/README.md)。
 
 - [官网测试商店](https://180.184.177.162/store-test/zh/fann-gaming-ai/) 提供固定目录、在线试玩、离线包、模拟充值和测试兑换。没有管理、上传或注册测试身份的接口。
 - 通过 Mega X 账号中心登录，浏览器沿用官网 HttpOnly Cookie。账号退出会同时结束这个浏览器的官网会话。游戏商店服务不接收官网登录密码。
