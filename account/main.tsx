@@ -212,7 +212,7 @@ function Dashboard({ user }: { user: Me["user"] }) {
       <a className="panel" href={root + "shorts/?view=creator"}><Film/><div><strong>{__ui("短剧创作者中心")}</strong><p>{__ui("管理上架、每集定价与分账收益。")}</p></div><ChevronRight/></a>
       <a className="panel" href={root + "shorts/"}><Film/><div><strong>{__ui("Mega X 短剧")}</strong><p>{__ui("发现原创故事，继续你的追剧。")}</p></div><ChevronRight/></a>
       <a className="panel" href={consoleLink}><BriefcaseBusiness/><div><strong>AI Native · Phyntom X8</strong><p>{__ui("进入工作台，使用 Mega X 余额。")}</p></div><ChevronRight/></a>
-      <a className="panel" href={store + "#exchange"}><Gamepad2/><div><strong>{__ui("游戏商店 · 兑换游戏币")}</strong><p>{__ui("当前使用独立测试点，正式余额不变。")}</p></div><ChevronRight/></a>
+      <a className="panel" href={store}><Gamepad2/><div><strong>{__ui("游戏商店")}</strong><p>{__ui("开始游戏")}</p></div><ChevronRight/></a>
     </section>
     {charging && <Recharge user={user} close={() => charge(false)}/>}
   </main>;

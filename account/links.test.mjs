@@ -9,7 +9,7 @@ test('preserve section and deep links for both localizations', () => {
   for (const next of [
     '/', '/zh/', '/zh/company/', '/nuclear-fusion-energy/', '/phyntom-x8/',
     '/novels/', '/zh/novels/#book=abc&chapter=2', '/novels/#view=creator', '/shorts/', '/shorts/#show=fog-harbor', '/zh/shorts/#show=moon-letter',
-    '/zh/fann-gaming-ai/#exchange', '/store-test/zh/fann-gaming-ai/#play/metal-max',
+    '/zh/fann-gaming-ai/#play/metal-max',
     '/console/#/business/c/acme/chat?tab=3', '/console/?lang=zh#/solo/', '/console/#/dev/',
   ]) {
     assert.equal(safeReturn(next), next);
@@ -23,7 +23,7 @@ test('preserve section and deep links for both localizations', () => {
 
 test('reject offsite addresses, login loops, API paths and invalid destinations', () => {
   for (const target of [
-    null, 'https://elsewhere.example', '//outside.example', '/\\outside.example',
+    null, '/store-test/zh/fann-gaming-ai/#play/metal-max', 'https://elsewhere.example', '//outside.example', '/\\outside.example',
     '/%2Foutside.example', '/account/', '/zh/account/?view=login', '/v1/me', '/console/#/login',
     '/console/#//outside.example', '/unknown', '/zh/\n', '/aaa/../v1/me', '/%5c%5cno',
   ]) assert.equal(safeReturn(target), '');

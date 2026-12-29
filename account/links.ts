@@ -1,6 +1,5 @@
 // Shared by the website, the Console hash router and both store builds.
 const pages = /^\/(?:(?:zh|ar)\/)?(?:(?:company|contact|nuclear-fusion-energy|phyntom-x8|fann-gaming-ai|shorts|novels)\/)?$/;
-const store = /^\/store-test\/(?:(?:zh|ar)\/)?fann-gaming-ai\/$/;
 
 export function safeReturn(raw: string | null): string {
   if (!raw || raw.length > 3000 || !raw.startsWith("/") || /[\\\u0000-\u001f]/.test(raw)) return "";
@@ -9,7 +8,7 @@ export function safeReturn(raw: string | null): string {
     if (url.origin !== location.origin || raw.startsWith("//")) return "";
     if (url.pathname === "/console/") {
       if (url.hash && !/^#\/(?:$|(?:business|dev|solo|admin)(?:[/?]|$))/.test(url.hash)) return "";
-    } else if (!pages.test(url.pathname) && !store.test(url.pathname)) return "";
+    } else if (!pages.test(url.pathname)) return "";
     return url.pathname + url.search + url.hash;
   } catch {
     return "";
