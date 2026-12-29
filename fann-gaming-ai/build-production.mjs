@@ -4,6 +4,12 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 const outDir = process.env.FANN_BUILD_OUT || "node_modules/.fann-production";
 await build({
   configFile: false,
+  // This deployment uses the CN edge. Do not inherit legacy Amplify API origins.
+  envDir: false,
+  define: {
+    "import.meta.env.VITE_API_BASE": JSON.stringify(""),
+    "import.meta.env.VITE_USE_MOCK": JSON.stringify("false"),
+  },
   base: "/",
   build: {
     outDir, emptyOutDir: true, copyPublicDir: false,
