@@ -1,0 +1,30 @@
+services:
+  game:
+    image: human.cycyai.com:5001/lgh:0.0.3
+    pull_policy: never
+    network_mode: host
+    user: "65534:65534"
+    working_dir: /app/server
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.4
+    pids_limit: 48
+    restart: unless-stopped
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      FOREAL_MEGAX_URL: http://127.0.0.1:30801/v1/me
+      FOREAL_PUBLIC_ORIGIN: https://180.184.177.162
+      FOREAL_ALLOWED_ORIGINS: https://180.184.177.162
+      FOREAL_WEB_ROOT: /app/web
+    volumes:
+      - ./app:/app:ro
+      - ./data:/data
+      - /root/workspace/.container/game-venv:/workspace/LGH2/.container/game-venv:ro
+      - /root/workspace/.container/uv-python:/workspace/LGH2/.container/uv-python:ro
+    entrypoint: ["/workspace/LGH2/.container/game-venv/bin/python", "service.py"]
+    command: ["--host", "172.17.0.1", "--port", "7334", "--data", "/data"]
+    logging:
+      options: {max-size: 3m, max-file: "2"}

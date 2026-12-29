@@ -14,6 +14,16 @@ demos = {g["id"] for g in seed}
 MEGA = "https://180.184.177.162"
 METAL_MAX = MEGA + ":8443"
 
+def foreal():
+    """Published Godot game; deliberately separate from local arcade demos."""
+    return dict(
+    id="foreal", name="Foreal · 小岛一起生活", en="Foreal · Island Life",
+    genre="生活模拟 · 朋友养成", genreEn="Life sim · Friendship",
+    desc="制作分身、喂食送礼、许愿找伴，在小岛一起生活。使用 Mega X 账号保存进度。",
+    descEn="Create island residents, share meals, make wishes and build friendships. Progress follows your Mega X account.",
+    cover="/foreal/cover.webp", web="/foreal/", mobile=True, published=True, version="0.1.0 · Godot Web",
+    )
+
 
 def wyqxx():
     return dict(

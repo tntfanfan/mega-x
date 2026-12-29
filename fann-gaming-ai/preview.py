@@ -18,6 +18,7 @@ from websockets.asyncio.client import connect
 from billing import Decision, DiamondOrder, SandboxBilling, SummaryTask, TopUp
 from diamonds import player_id
 from exchange import Order, TestWallet
+from games import foreal
 from games import MEGA, METAL_MAX, guandan, metal_max, offline, online, seed, wyqxx
 from cultivation import Cultivation, JadeOrder, Progress
 
@@ -112,7 +113,7 @@ def catalog(guandan_client: bool = False, wyqxx_client: bool = False):
     if wyqxx_client and sects.client.is_file() and sects.rules.is_file():
         tables.append(wyqxx())
     return dict(
-        games=[metal_max(), *tables, *seed], identity=True, metal=METAL_MAX, files={}
+        games=[metal_max(), foreal(), *tables, *seed], identity=True, metal=METAL_MAX, files={}
     )
 
 
