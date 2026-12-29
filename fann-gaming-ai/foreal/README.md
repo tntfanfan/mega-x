@@ -1,6 +1,6 @@
 # Foreal 官网接入
 
-源代码由 `frontend/godot/foreal` 和 `frontend/godot/foreal-server` 两个子模块维护。游戏入口 `/foreal/`，目录条目由 `games.py` 提供，中英文官网与测试商店都会读取。Godot 使用无多线程的 Web 导出，保留原生 iOS 导出。
+源代码由 `frontend/godot/foreal` 和 `backend/foreal-server` 两个子模块维护。游戏入口 `/foreal/`，目录条目由 `games.py` 提供，中英文官网与测试商店都会读取。Godot 使用无多线程的 Web 导出，保留原生 iOS 导出。
 
 Foreal 在独立窗口打开，避免现有商店 iframe 的沙箱阻止登录跳转。未登录时先跳到官网账号中心，登录后回到游戏详情，再点开始游戏即可进入；存档始终归属官网账号。
 
