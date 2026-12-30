@@ -1232,3 +1232,16 @@ form input[type="file"] {
   .testFlyout { padding: 9px 15px; max-height: calc(100dvh - 56px); }
   .testLine { padding: 2px 0; }
 }
+
+.modal:has(.gameCredits) {
+  width: min(94vw, 640px);
+  padding: clamp(14px, 3vw, 26px);
+}
+.modal .gameCredits {
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+}
+.modal .gameCredits h1 { font-size: 1.5rem; }
+.modal .gameCredits select { max-width: 100%; }

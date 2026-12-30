@@ -51,14 +51,14 @@ class Cultivation:
             "SELECT * FROM test_wyqxx_save WHERE account=?", (uid,)
         ).fetchone()
 
-    def jade(self, uid, request_id=None, order=None):
+    def jade(self, uid, request_id=None, order=None, *, online=False):
         with self.billing.wallet.database() as db:
             now = self.billing.begin(db, uid, order.account if order else uid)
             select = """SELECT request_id,points,jade,created AS delivered
                         FROM test_wyqxx_orders WHERE account=? AND request_id=?"""
             receipt = db.execute(select, (uid, request_id)).fetchone()
             if order:
-                if not self.client.is_file() or not self.rules.is_file():
+                if not self.client.is_file() or (not online and not self.rules.is_file()):
                     raise HTTPException(503, "试玩服务尚未就绪")
                 if receipt:
                     if receipt["points"] != order.points:

@@ -7,7 +7,7 @@ export function resolveLocale(): Locale {
   if (typeof location === 'undefined') return 'en';
   const explicit = new URLSearchParams(location.search).get('lang') as Locale;
   if (locales.includes(explicit)) return explicit;
-  const prefix = location.pathname.match(/^\/(zh|ar)(?:\/|$)/)?.[1] as Locale;
+  const prefix = location.pathname.match(/^\/(?:store-test\/)?(zh|ar)(?:\/|$)/)?.[1] as Locale;
   if (prefix) return prefix;
   if (location.pathname.startsWith('/console/')) {
     try { const stored = (localStorage.getItem('phyntom.locale') || localStorage.getItem('mx.locale')) as Locale; if (locales.includes(stored)) return stored; } catch { /* blocked storage */ }

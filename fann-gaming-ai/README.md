@@ -5,6 +5,7 @@
 - Metal Max 使用 `:8443/?embed=megax`，保留官网登录、角色和真实游戏消费。
 - 掼蛋使用 `/games/guandan/`，沿用原账号、存档和游戏币账本，不复制模拟积分。
 - Foreal 使用 `/foreal/`。
+- [我要去修行](../../../third_party/output/wyqxx/README.md) 使用 `/games/store-api/wyqxx/play`。商店应用打包 `wyqxx_gateway.py`，游戏服务从 `third_party/output/wyqxx-service/megax/server.cjs` 启动。私有资源包取自 `third_party/output/wyqxx/h5/.cache/online/`，发布时保留 `audio`、`fairy`、`promo` 及封面。
 - 官网钱包 `/v1/me/wallet` 使用真实 NewAPI 余额；充值入口 `/zh/account/?view=wallet&recharge=1`，游戏兑换入口 `#exchange`。支付渠道或原子扣款接口未配置时明确显示未开放。
 - 原 `/store-test/` 和 `:8443/store-test.html` 下线。历史账本留存备份，模拟充值、测试点兑换与公开测试入口不再发布。
 
@@ -57,7 +58,7 @@ local.py 只监听 127.0.0.1。运营接口没有正式角色鉴权，禁止将�
 
 以下入口与模拟账本不属于当前官网，不得恢复到公开发行环境。
 
-[我要去修行](https://180.184.177.162/store-test/zh/fann-gaming-ai/#game/wyqxx)提供竖屏网页试玩，登录 Mega X 后可创建宗门，进度按账号保存。每个测试点兑换 10 仙玉。构建、试玩限制和验收流程见[修行接入说明](wyqxx/README.md)。
+[我要去修行](https://180.184.177.162/store-test/zh/fann-gaming-ai/#game/wyqxx)提供竖屏网页试玩，登录 Mega X 后可创建宗门，进度按账号保存。每个测试点兑换 10 仙玉。构建、试玩限制和验收流程见[修行接入说明](../../../third_party/output/wyqxx/h5/README.md)。
 
 历史版本中，掼蛋进入官网与测试商店的默认游戏目录，无需 `guandan_client` 参数。官网[详情页](https://180.184.177.162/zh/fann-gaming-ai/#game/guandan)和[开始游戏](https://180.184.177.162/zh/fann-gaming-ai/#play/guandan)连接现有独立掼蛋测试服；测试商店入口继续可用。使用官网账号进入，支持电脑和手机横屏。游戏自带的金蛋、钻石和练习存档仅存在于独立的掼蛋测试库中。子模块和服务的构建、验收、回退见[掼蛋接入说明](guandan/README.md)。
 

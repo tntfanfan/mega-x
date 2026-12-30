@@ -34,6 +34,7 @@ import atlas from "./art/atlas.png";
 import guandanArt from "./art/guandan.svg";
 import GameCredits from "./GameCredits.jsx";
 import GameCommerce from "./GameCommerce.jsx";
+import Diamonds from "./Diamonds.jsx";
 import { accountHref, watchSession } from "../account/links";
 import "./store.css";
 
@@ -42,6 +43,8 @@ const megaOrigin = "https://180.184.177.162";
 const metalOrigin = megaOrigin + ":8443";
 const hosted = location.origin === megaOrigin;
 const storeApi = hosted ? "/games" : prefix;
+const localPreview = import.meta.env.BASE_URL === "/store-test/" &&
+  ["127.0.0.1", "localhost"].includes(location.hostname);
 const path = location.pathname.slice(prefix.length);
 const admin = path.startsWith("/fann-admin");
 const english = locale === "en";
@@ -273,6 +276,9 @@ function Downloads({ g, files, close }) {
 function Runner({ g, user }) {
   const frame = useRef(), [reload, set] = useState(0), [err, fail] = useState("");
   const linked = hosted && g.id === "metal-max" && g.web === metalOrigin;
+  const [buying, setBuying] = useState(false);
+  const previewJade = localPreview && g.id === "wyqxx" && g.web === "/store-test/store-api/wyqxx/play";
+  const cultivation = previewJade || (hosted && g.id === "wyqxx" && g.web === "/games/store-api/wyqxx/play");
   const table = hosted && g.id === "guandan" && g.web === "/games/guandan/";
   const src = isDemo(g) ? storeApi + g.web + "?lang=" + t("zh", "en")
     : linked ? metalOrigin + "/?embed=megax" : g.web;
@@ -282,6 +288,14 @@ function Runner({ g, user }) {
     const target = frame.current;
     const ready = async e => {
       if (e.source !== target.contentWindow) return;
+      if (cultivation && e.origin === location.origin) {
+        if (e.data === "wyqxx:exit") location.hash = "game/wyqxx";
+        if (e.data === "wyqxx:jade") {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          setBuying(true);
+        }
+        return;
+      }
       if (table && e.origin === location.origin) {
         if (e.data === "guandan:exit") location.hash = "game/guandan";
         if (e.data === "guandan:wallet") location.assign(accountUrl("wallet"));
@@ -310,11 +324,17 @@ function Runner({ g, user }) {
     <header>
       <a href={"#game/" + g.id}><ArrowLeft />{__ui("返回")}</a><b>{label(g)}</b>
       {user && <small>{user.display_name || user.email.split("@")[0]}</small>}
+      {cultivation && <button onClick={() => setBuying(true)}>{t("兑换", "Exchange")}</button>}
       <button title={__ui("重新开始")} onClick={() => { fail(""); set(reload + 1); }}><RotateCw /></button>
       {!linked && <a href={src} title={__ui("独立窗口")} target="_blank" rel="noopener noreferrer"><ExternalLink /></a>}
       <button title={__ui("全屏")} onClick={() => document.fullscreenElement ? document.exitFullscreen?.() : frame.current.requestFullscreen?.()}><Maximize /></button>
     </header>
     {err && <div className="empty" role="alert">{err}<button onClick={() => location.reload()}>{__ui("重试")}</button></div>}
+    {cultivation && buying && user && <Modal close={() => setBuying(false)}>
+      {previewJade
+        ? <Diamonds {...{api, t, home, user}} jade close={() => setBuying(false)} />
+        : <GameCommerce {...{api, t, home}} userId={user.id} initialGame="wyqxx" onBack={() => setBuying(false)} />}
+    </Modal>}
     <iframe hidden={!!err} ref={frame} key={reload} title={label(g)} sandbox={isDemo(g) ? undefined : "allow-scripts allow-same-origin allow-pointer-lock allow-forms"} allowFullScreen />
   </div>;
 }
@@ -605,7 +625,7 @@ function Store({ data }) {
               </div>
               <div>
                 <small>
-                  {isDemo(g) || g.id==="wyqxx"
+                  {isDemo(g) || (g.id==="wyqxx" && !g.network)
                     ? (g.id==="wyqxx" ? "FannX Games · " : "FannX Arcade · ") + __ui("试玩版")
                     : "FannX Games"}
                   {" · "}{g.id === "metal-max" ? "Live" : "v" + g.version}
@@ -617,6 +637,8 @@ function Store({ data }) {
                 </div>
                 <p>{desc(g)}</p>
                 {actions(g)}
+                {hosted && g.id==="wyqxx" && g.network &&
+                  <a className="walletLink" href="#exchange/wyqxx">{t("兑换仙玉或代币", "Exchange jade or tokens")}</a>}
                 {!playable(g) && g.web && (
                   <p>{__ui("请使用电脑浏览器游玩")}</p>
                 )}
@@ -642,6 +664,8 @@ function Store({ data }) {
               <p>
                 {isDemo(g)
                   ? __ui("本地街机试玩，封面为概念美术。支持触摸和鼠标操作，进入后可查看玩法。")
+                  : g.id === "wyqxx" && g.network
+                    ? t(g.desc, g.descEn)
                   : g.id === "wyqxx"
                     ? __ui("竖屏网页试玩，每个 Mega X 账号可建一个宗门，自动保存修行进度。")
                   : g.id === "guandan"
@@ -964,7 +988,7 @@ function App() {
   const [data, set] = useState(null),
     [err, fail] = useState(false);
   async function reload() {
-    set(await api("catalog" + (admin ? "?admin=true" : "")));
+    set(await api("catalog" + (admin ? "?admin=true" : localPreview ? "?wyqxx_client=1" : "")));
   }
   useEffect(() => {
     reload().catch(() => fail(true));

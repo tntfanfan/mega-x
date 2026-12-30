@@ -16,8 +16,9 @@ await build({
 });
 await mkdir(outDir + "/zh/fann-gaming-ai", { recursive: true });
 // The authenticated game and replay rules stay outside the public site.
-const wy = ".cache/wyqxx/build";
-if (existsSync(wy + "/wyqxx.html.gz")) {
+const wyRoot = "../../third_party/output/wyqxx/h5/.cache";
+const wy = existsSync(wyRoot + "/online/wyqxx-login.png") ? wyRoot + "/online" : wyRoot + "/build";
+if (existsSync(wy + "/wyqxx-login.png") && existsSync(wy + "/wyqxx-title.png")) {
   for (const art of ["wyqxx-login.png","wyqxx-title.png"]) {
     await copyFile(wy + "/" + art, outDir + "/assets/" + art);
   }

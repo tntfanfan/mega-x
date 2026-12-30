@@ -1,14 +1,17 @@
 """Public game catalog. No test wallet, simulated payments or test game mounts."""
 
 import httpx
+import re
+import json
 import os
 from pathlib import Path
 import secrets
-from fastapi import FastAPI, Request, HTTPException
+from fastapi import FastAPI, Request, HTTPException, Depends
+from fastapi.responses import FileResponse
 from fastapi.responses import Response
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from games import METAL_MAX, foreal, guandan, metal_max, offline, online, seed
+from games import MEGA, METAL_MAX, foreal, guandan, metal_max, offline, online, seed, wyqxx
 
 GAMES = {
     "metal-max": dict(name="Metal Max", currencies={"ISC": "ISC"}, target="Player-10001",
@@ -23,13 +26,50 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["180.184.177.162"])
 
 
+async def game_account(request: Request):
+    cookie = request.cookies.get("phyntom_session")
+    if not cookie:
+        raise HTTPException(401, "请登录 Mega X")
+    try:
+        async with httpx.AsyncClient(timeout=6, trust_env=False) as client:
+            response = await client.get("http://127.0.0.1:30801/v1/me", headers={
+                "Host": "180.184.177.162", "Origin": MEGA, "X-Forwarded-Proto": "https",
+                "Cookie": "phyntom_session=" + cookie,
+            })
+        if response.status_code in (401,403):
+            raise HTTPException(401, "请重新登录")
+        response.raise_for_status()
+        uid = response.json()["user"]["id"]
+        if not isinstance(uid,str) or not re.fullmatch(r"user-[a-f0-9]{24}",uid):
+            raise ValueError()
+        return uid
+    except (KeyError, TypeError, ValueError, httpx.HTTPError):
+        raise HTTPException(503, "账号服务暂不可用") from None
+
+
+network = None
+if os.environ.get("WY_HTML"):
+    from wyqxx_gateway import Online
+    network = Online(None)
+    network.mount(app, game_account)
+
+    @app.get("/store-api/wyqxx/play")
+    async def play(uid: str = Depends(game_account)):
+        return FileResponse(network.client, media_type="text/html", headers={"Content-Encoding":"gzip"})
+
+    @app.get("/store-api/wyqxx/cover")
+    def cover():
+        return FileResponse(network.client.parent/"wyqxx-login.png",media_type="image/png")
+
+
 @app.middleware("http")
 async def protect(request: Request, call_next):
     if request.method not in ("GET", "HEAD"):
         bridge = request.url.path.startswith("/store-api/bridge/")
-        if not bridge and not request.url.path.startswith("/store-api/admin/"):
+        game = network and request.url.path.startswith("/store-api/wyqxx/")
+        if not bridge and not game and not request.url.path.startswith("/store-api/admin/"):
             return Response(status_code=405)
-        if not bridge and (request.headers.get("origin") != "https://180.184.177.162" or request.headers.get("x-fann") != "1"):
+        if not bridge and (request.headers.get("origin") != MEGA or request.headers.get("x-fann") != "1"):
             return Response(status_code=403)
     response = await call_next(request)
     response.headers.update({
@@ -39,13 +79,30 @@ async def protect(request: Request, call_next):
         "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; "
         "style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'self'",
     })
+    if network and request.url.path.startswith("/store-api/wyqxx/"):
+        if request.url.path == "/store-api/wyqxx/play":
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+                "img-src data: 'self'; font-src data:; connect-src 'self' " + network.ws +
+                "; media-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
+        elif response.status_code in (200,206) and request.url.path.startswith(
+                ("/store-api/wyqxx/fairy/","/store-api/wyqxx/audio/")):
+            response.headers["Cache-Control"] = "private, max-age=31536000, immutable"
     return response
 
 
 @app.get("/store-api/catalog")
 def catalog():
+    games = [metal_max(), foreal(), guandan(production=True)]
+    if network:
+        game = wyqxx()
+        game.update(network=True, version="0.0.1689 · H5", cover="/games/store-api/wyqxx/cover",
+                    web="/games/store-api/wyqxx/play",
+                    desc="使用 Mega X 账号进入联网一区，开宗立派，招募弟子。官网 1 点可兑换 10 仙玉或 1 代币。",
+                    descEn="Build a sect with your Mega X account. One point buys 10 jade or 1 token.")
+        games.append(game)
     return dict(
-        games=[metal_max(), foreal(), guandan(production=True), *seed],
+        games=[*games, *seed],
         identity=True, metal=METAL_MAX, files={}, environment="production",
     )
 
@@ -66,6 +123,20 @@ async def game_bridge(game: str, request: Request):
     supplied = request.headers.get("authorization", "").removeprefix("Bearer ")
     if len(token) < 32 or not secrets.compare_digest(token.encode(), supplied.encode()):
         raise HTTPException(401)
+    if network and game == "wyqxx":
+        raw = await request.body()
+        if len(raw)>4096:
+            raise HTTPException(413)
+        try:
+            body = json.loads(raw)
+            uid, actor, action = body["identity"]["id"], body["actor"], body["action"]
+            if not all(re.fullmatch(r"user-[a-f0-9]{24}", x) for x in (uid, actor)):
+                raise ValueError()
+            if action not in ("purchase", "grant", "characters") or (action=="purchase" and actor!=uid):
+                raise ValueError()
+        except (KeyError, ValueError, TypeError):
+            raise HTTPException(400, "游戏订单无效") from None
+        return await network.send(uid,"/commerce",actor=actor,action=action,credit=body.get("credit"))
     endpoint = {"metal-max": "http://127.0.0.1:8000/api/store/commerce",
                 "guandan": "http://172.17.0.1:7336/api/commerce",
                 "foreal": "http://172.17.0.1:7334/v1/commerce"}.get(game)

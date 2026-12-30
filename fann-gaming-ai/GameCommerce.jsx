@@ -3,10 +3,10 @@ import "./GameCredits.css";
 const terminal = new Set(["delivered", "refunded", "rejected"]);
 const money = fen => (fen / 100).toFixed(2);
 
-export default function GameCommerce({ api, t, home, userId, admin = false, initialGame }) {
+export default function GameCommerce({ api, t, home, userId, admin = false, initialGame, onBack }) {
   const storageKey = `megax-commerce:${admin ? "admin" : "player"}:${userId}`;
   const [games, setGames] = useState([]), [game, setGame] = useState(""), [currency, setCurrency] = useState("");
-  const [ready, setReady] = useState(false), [wallet, setWallet] = useState(null);
+  const [defaultReady, setReady] = useState(false), [wallet, setWallet] = useState(null);
   const [query, setQuery] = useState(""), [accounts, setAccounts] = useState([]), [account, setAccount] = useState(null);
   const [characters, setCharacters] = useState([]), [player, setPlayer] = useState(""), [loading, setLoading] = useState(false);
   const [amount, setAmount] = useState(""), [reason, setReason] = useState("");
@@ -14,6 +14,7 @@ export default function GameCommerce({ api, t, home, userId, admin = false, init
   const [receipt, setReceipt] = useState(null), [history, setHistory] = useState([]), [version, refresh] = useState(0);
   const [pending, setPending] = useState(() => { try { return JSON.parse(sessionStorage.getItem(storageKey)) || null; } catch { return null; } });
   const selected = games.find(g => g.id === game), role = characters.find(r => r.id === player), unit = selected?.currencies[currency];
+  const ready = selected?.exchange_ready ?? defaultReady;
   const validAmount = /^\d+$/.test(amount) && Number(amount) >= 1 && Number(amount) <= (admin ? 1000000 : 1000);
   const valid = !!role && validAmount && (admin ? !!account && !!reason.trim() : ready);
   const count = Number(amount) * (admin ? 1 : unit?.per_yuan || 0);
@@ -46,11 +47,18 @@ export default function GameCommerce({ api, t, home, userId, admin = false, init
     return () => { live = false; };
   }, [game, account, version]);
   useEffect(() => {
-    if (!pending?.orderId) return;
+    if (!pending?.orderId || busy) return;
     let live = true;
-    api(`commerce/orders/${pending.orderId}`).then(o => { if (live) { setReceipt(o); if (terminal.has(o.state)) remember(null); } }).catch(e => live && setError(e.message));
+    api(`commerce/orders/${pending.orderId}`).then(o => { if (live) { showOrder(o); if (terminal.has(o.state)) remember(null); } }).catch(e => live && setError(e.message));
     return () => { live = false; };
-  }, []);
+  }, [pending?.orderId, busy]);
+  function showOrder(order) {
+    setReceipt(order);
+    setHistory(previous => previous.some(item => item.id === order.id)
+      ? previous.map(item => item.id === order.id ? order : item)
+      : [order, ...previous].slice(0, 50));
+    refresh(v => v + 1);
+  }
   async function search(e) {
     e.preventDefault(); setBusy(true); setError(""); setAccounts([]); setAccount(null);
     try { const d = await api("commerce/admin/accounts?q=" + encodeURIComponent(query.trim())); setAccounts(d.accounts); if (!d.accounts.length) setError(t("没有找到匹配账号", "No matching accounts")); }
@@ -63,14 +71,15 @@ export default function GameCommerce({ api, t, home, userId, admin = false, init
     remember(command); setBusy(true); setError(""); setReview(false);
     try {
       const order = await api(command.orderId ? `commerce/orders/${command.orderId}/retry` : command.path, command.orderId ? {} : command.body);
-      setReceipt(order); refresh(v => v + 1); remember(terminal.has(order.state) ? null : { ...command, orderId: order.id });
+      showOrder(order); remember(terminal.has(order.state) ? null : { ...command, orderId: order.id });
       if (terminal.has(order.state)) { setAmount(""); setReason(""); }
     } catch (e) { setError(e.message); if (!command.orderId && [400,404,409,422].includes(e.status)) remember(null); }
     finally { setBusy(false); }
   }
   const stateName = state => ({ delivered: t("已到账", "Delivered"), refunded: t("已退款", "Refunded"), rejected: t("未发放", "Rejected"), created: t("待付款", "Awaiting payment"), insufficient: t("余额不足", "Insufficient balance"), paid: t("等待到账确认", "Confirming delivery"), payment_pending: t("付款确认中", "Confirming payment"), refund_pending: t("退款确认中", "Confirming refund") }[state] || state);
   return <main className="wrap gameCredits">
-    <a href={home}>← {t("返回商店", "Back to games")}</a>
+    {onBack ? <button type="button" onClick={onBack}>← {t("返回游戏", "Back to game")}</button> :
+      <a href={home}>← {t("返回商店", "Back to games")}</a>}
     <h1>{admin ? t("游戏币管理", "Game currency management") : t("兑换游戏币", "Buy game currency")}</h1>
     <p>{admin ? t("搜索账号，选择该账号的角色后发放游戏币。此操作不扣玩家钱包，操作原因会记录在订单中。", "Find an account and choose its character. Grants do not debit the player's wallet and are audited.") : t("选择自己的游戏角色，核对金额后使用 Mega X 钱包兑换。", "Choose your character and pay with your Mega X wallet.")}</p>
     {!admin && <p>{t("钱包余额", "Wallet balance")}: {wallet?.status === "ready" ? `¥${wallet.balance_cny}` : "—"}　<a href={walletUrl}>{t("充值钱包", "Top up wallet")}</a></p>}
@@ -90,7 +99,7 @@ export default function GameCommerce({ api, t, home, userId, admin = false, init
         {game && (!admin || account) && !loading && !characters.length && <p>{t("这个账号还没有该游戏的角色或存档，请先进入游戏创建。", "Enter this game first to create a character or save.")}</p>}
         <label>{t("币种", "Currency")}<select value={currency} onChange={e => { setCurrency(e.target.value); setReview(false); }}>{Object.entries(selected?.currencies || {}).map(([id, item]) => <option key={id} value={id}>{item.name}</option>)}</select></label>
         {role && <p>{t("当前游戏币", "Current balance")}: {role.balances?.[currency] ?? "—"} {unit?.name}</p>}
-        {!admin && unit && <p>¥1 = {unit.per_yuan} {unit.name}</p>}
+        {!admin && unit && <p>¥1 = {game === "wyqxx" && t("1 点 = ", "1 point = ")}{unit.per_yuan} {unit.name}</p>}
         <label>{admin ? t("发放数量", "Grant amount") : t("使用钱包金额（元）", "Wallet amount (CNY)")}<input required type="number" min="1" max={admin ? "1000000" : "1000"} step="1" value={amount} onChange={e => { setAmount(e.target.value); setReview(false); }}/></label>
         {admin && <label>{t("操作原因", "Reason")}<input required value={reason} onChange={e => { setReason(e.target.value); setReview(false); }} maxLength={200}/></label>}
         {!admin && validAmount && <p>{t("预计到账", "You receive")}: {count} {unit?.name}</p>}
@@ -105,9 +114,9 @@ export default function GameCommerce({ api, t, home, userId, admin = false, init
       {pending && <p>{t("有一笔订单正在确认，重试不会重复扣款或发币。", "An order is pending. Retrying uses the same payment and delivery identifiers.")}<button type="button" className="primary" disabled={busy} onClick={() => submit()}>{t("重试原订单", "Retry order")}</button></p>}
     </form>
     {error && <p role="alert">{error}</p>}
-    {receipt && <section role="status"><strong>{stateName(receipt.state)}</strong><p>{receipt.recipient.name} · {receipt.amount} {receipt.currency}<br/>{receipt.message}<br/>{t("订单号", "Order")}: {receipt.id}</p></section>}
+    {receipt && <section role="status"><strong>{stateName(receipt.state)}</strong><p>{receipt.recipient.name} · {receipt.amount} {games.find(g => g.id === receipt.game)?.currencies[receipt.currency]?.name || receipt.currency}<br/>{receipt.message}<br/>{t("订单号", "Order")}: {receipt.id}</p></section>}
     <h2>{t("我的订单", "My orders")}</h2><div className="commerceHistory">{!history.length && <p>{t("暂无订单", "No orders yet")}</p>}
-      {history.map(o => <article key={o.id}><strong>{o.recipient.name} · {o.amount} {o.currency}</strong><span>{stateName(o.state)} · {o.kind === "grant" ? t("管理员发放", "Admin grant") : `¥${money(o.price_fen)}`}</span><small>{o.created_at} · {o.id}</small>
+      {history.map(o => <article key={o.id}><strong>{o.recipient.name} · {o.amount} {games.find(g => g.id === o.game)?.currencies[o.currency]?.name || o.currency}</strong><span>{stateName(o.state)} · {o.kind === "grant" ? t("管理员发放", "Admin grant") : `¥${money(o.price_fen)}`}</span><small>{o.created_at} · {o.id}</small>
         {!terminal.has(o.state) && <button disabled={busy || (!!pending && pending.orderId !== o.id)} onClick={() => submit({ orderId: o.id })}>{t("查询并重试", "Check and retry")}</button>}</article>)}
     </div>
   </main>;

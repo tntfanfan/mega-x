@@ -13,6 +13,16 @@
         proxy_read_timeout 75s;
         proxy_redirect off;
     }
+    location = /games/store-api/wyqxx/ws {
+        proxy_pass http://host.docker.internal:7335/store-api/wyqxx/ws;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Cookie "phyntom_session=$cookie_phyntom_session";
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 90s;
+        proxy_redirect off;
+    }
     location ^~ /games/ {
         client_max_body_size 4k;
         proxy_pass http://host.docker.internal:7335/;

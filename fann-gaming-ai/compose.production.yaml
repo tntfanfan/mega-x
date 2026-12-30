@@ -9,19 +9,55 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    mem_limit: 96m
-    cpus: 0.25
+    mem_limit: 192m
+    cpus: 0.40
     pids_limit: 32
     restart: unless-stopped
     tmpfs: ["/tmp:size=8m,noexec,nosuid"]
     environment:
+      MEGAX_COMMERCE_TOKEN_FILE: /run/game-commerce.token
+      WY_HTML: /client/wyqxx-online.html.gz
+      WY_CONTROL_PORT: "7338"
+      WY_GAME_PORT: "7339"
+      WY_KEY_FILE: /run/wyqxx.key
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
+      - /root/workspace/lgh/.runtime-secrets/game-commerce.token:/run/game-commerce.token:ro
+      - ./secrets/wyqxx.key:/run/wyqxx.key:ro
+      - ./client:/client:ro
       - ./app:/app:ro
       - /root/workspace/.container/game-venv:/workspace/LGH2/.container/game-venv:ro
       - /root/workspace/.container/uv-python:/workspace/LGH2/.container/uv-python:ro
     entrypoint: ["/workspace/LGH2/.container/game-venv/bin/python","-m","uvicorn"]
     command: ["production:app","--host","172.17.0.1","--port","7335","--no-access-log","--no-proxy-headers"]
+    logging:
+      options:
+        max-size: 3m
+        max-file: "2"
+  wyqxx:
+    image: human.cycyai.com:5001/lgh:0.0.3
+    pull_policy: never
+    network_mode: host
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 0.65
+    pids_limit: 48
+    restart: unless-stopped
+    stop_grace_period: 25s
+    environment:
+      WY_KEY_FILE: /run/wyqxx.key
+      WY_DATA: /data
+      WY_CONTROL_PORT: "7338"
+      WY_GAME_PORT: "7339"
+    volumes:
+      - ./game:/release:ro
+      - ./saves:/data
+      - ./secrets/wyqxx.key:/run/wyqxx.key:ro
+      - /root/workspace/.container/game-venv/lib/python3.11/site-packages/playwright/driver/node:/opt/wyqxx-node:ro
+    entrypoint: ["/opt/wyqxx-node", "--max-old-space-size=350", "/release/third_party/output/wyqxx-service/megax/server.cjs", "--official"]
     logging:
       options:
         max-size: 3m

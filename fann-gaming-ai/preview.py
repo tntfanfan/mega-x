@@ -18,8 +18,8 @@ from websockets.asyncio.client import connect
 from billing import Decision, DiamondOrder, SandboxBilling, SummaryTask, TopUp
 from diamonds import player_id
 from exchange import Order, TestWallet
-from games import foreal
 from games import MEGA, METAL_MAX, guandan, metal_max, offline, online, seed, wyqxx
+from games import foreal
 from cultivation import Cultivation, JadeOrder, Progress
 
 DIAMOND_SOCKET = Path(os.environ["FANN_DATA"]) / "guandan" / "credit.sock"
@@ -75,6 +75,12 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["180.184.177.162"])
 wallet = TestWallet(Path(os.environ["FANN_DATA"]) / "credits.sqlite")
 billing = SandboxBilling(wallet)
 sects = Cultivation(billing, os.environ.get("FANN_WYQXX", Path(__file__).parent))
+network = None
+if os.environ.get("WY_HTML"):
+    from wyqxx_gateway import Online
+
+    network = Online(sects)
+    sects.client = network.client
 COOKIE = "phyntom_session"
 # This preview runs one Uvicorn worker. Events contain no identity or balance.
 # Every snapshot still requires a current session and an account match.
@@ -88,7 +94,8 @@ async def protect(request: Request, call_next):
     ):
         return Response(status_code=403)
     res = await call_next(request)
-    res.headers["Cache-Control"] = "private, no-store"
+    if not (network and request.url.path.startswith(("/store-api/wyqxx/audio/","/store-api/wyqxx/fairy/")) and res.status_code in (200,206)):
+        res.headers["Cache-Control"] = "private, no-store"
     res.headers["X-Content-Type-Options"] = "nosniff"
     res.headers["X-Frame-Options"] = "SAMEORIGIN"
     res.headers["Content-Security-Policy"] = (
@@ -98,9 +105,12 @@ async def protect(request: Request, call_next):
         + "; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
     )
     if request.url.path == "/store-api/wyqxx/play":
+        connect = "connect-src 'self'" + (" " + network.ws if network else "")
+        media = "media-src 'self'; " if network else ""
+        images = "img-src data: 'self'" if network else "img-src data:"
         res.headers["Content-Security-Policy"] = (
             "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
-            "img-src data:; font-src data:; connect-src 'self'; frame-ancestors 'self'; "
+            f"{images}; font-src data:; {connect}; {media}frame-ancestors 'self'; "
             "base-uri 'none'; form-action 'none'"
         )
     return res
@@ -110,8 +120,15 @@ async def protect(request: Request, call_next):
 def catalog(wyqxx_client: bool = False):
     # Guandan is visible in both storefronts; cultivation still requires test opt-in.
     tables = [guandan()]
-    if wyqxx_client and sects.client.is_file() and sects.rules.is_file():
-        tables.append(wyqxx())
+    if wyqxx_client and sects.client.is_file() and (network or sects.rules.is_file()):
+        game = wyqxx()
+        if network:
+            game.update(
+                network=True, version="0.0.1689 · H5",
+                desc="使用 Mega X 账号进入联网一区。角色进度由游戏服务器保存，1 个测试点可兑换 10 仙玉。",
+                descEn="Join the shared server with Mega X. One test point grants 10 jade. Progress saves on the game server.",
+            )
+        tables.append(game)
     return dict(
         games=[metal_max(), foreal(), *tables, *seed], identity=True, metal=METAL_MAX, files={}
     )
@@ -155,6 +172,10 @@ async def account(request: Request):
     return (await platform(request))["user"]["id"]
 
 
+if network:
+    network.mount(app, account)
+
+
 @app.get("/store-api/wallet/{game}")
 def view(game: str, uid: str = Depends(account)):
     return wallet.view(uid, game)
@@ -187,23 +208,32 @@ def wyqxx_client(uid: str = Depends(account)):
 
 
 @app.get("/store-api/wyqxx/state")
-def cultivation_state(uid: str = Depends(account)):
-    return sects.state(uid)
+async def cultivation_state(uid: str = Depends(account)):
+    if network:
+        return await network.balance(uid)
+    return await run_in_threadpool(sects.state, uid)
 
 
 @app.post("/store-api/wyqxx/save")
 def save_sect(update: Progress, uid: str = Depends(account)):
+    if network:
+        raise HTTPException(409, "联网版由游戏服务端自动存档")
     return sects.state(uid, update)
 
 
 @app.get("/store-api/billing/wyqxx")
-def jade_balance(request_id: str | None = None, uid: str = Depends(account)):
-    return sects.jade(uid, request_id)
+async def jade_balance(request_id: str | None = None, uid: str = Depends(account)):
+    if network:
+        return await network.balance(uid, request_id)
+    return await run_in_threadpool(sects.jade, uid, request_id)
 
 
 @app.post("/store-api/billing/wyqxx")
 async def jade_exchange(order: JadeOrder, uid: str = Depends(account)):
-    result = await run_in_threadpool(sects.jade, uid, order.request_id, order)
+    result = (
+        await network.balance(uid, order.request_id, order)
+        if network else await run_in_threadpool(sects.jade, uid, order.request_id, order)
+    )
     notify(uid)
     return result
 
